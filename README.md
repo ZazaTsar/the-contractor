@@ -6,7 +6,8 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%201-eafff2?style=for-the-badge" alt="Version 2.0 beta 1">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%202-eafff2?style=for-the-badge" alt="Version 2.0 beta 2">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
 <h3 align="center">Your phone buzzes. A name, a place, a price.<br>How it ends is up to you.</h3>
@@ -86,7 +87,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`Zazatsar-Hitman-Mod-Beta.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.2.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 
@@ -130,8 +131,11 @@ Open an **[issue](../../issues/new/choose)** and attach **`vise.log`**, which si
 
 ## Credits & terms
 
-**The Contractor by ZazaTsar** © 2026 ZazaTsar. All rights reserved.
-You're welcome to download, install and play it. Please **don't re-upload, sell, or publish changed copies** of it without permission. Link people to this page instead.
+**The Contractor by ZazaTsar** © 2026 ZazaTsar. **Free and open source** under the [GNU GPL v3.0 or later](LICENSE).
+
+The full source is in this repository: the scripts in [`src/scripts`](src/scripts), the two plugins' C code in [`src/plugins`](src/plugins), and the installer in [`installer`](installer). [SOURCE.md](SOURCE.md) explains what each file in the download is, what the plugins do, how to build them, and the checksums to check a download against.
+
+You may share, study and change it. If you publish a changed version, the GPL asks you to keep it under the same licence, publish its source, and keep the credit to ZazaTsar.
 
 - **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
 - **drug-inv.asi** comes from the Drug Dealer mod and belongs to its author.

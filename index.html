@@ -230,7 +230,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
   </ul>
   <a class="get js-download" href="#download">Download beta</a>
 </nav>
-<div class="beta-strip">EARLY BETA &middot; v2.0 beta 1 &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
+<div class="beta-strip">EARLY BETA &middot; v2.0 beta 2 &middot; open source &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
 
 <header class="hero">
   <img src="img/hero-yacht.jpg" width="1920" height="1026" alt="A white superyacht at anchor off Vice City's beach, the player's speedboat alongside. The message at top left reads: CONTRACTOR: You're close. Enzo Reyes is around here. Give me a moment to spot them.">
@@ -525,8 +525,8 @@ h4.ic{display:flex;align-items:center;gap:12px}
   <div class="wrap">
     <span class="label">Out of character</span>
     <h2 id="h-download">Download and install</h2>
-    <div class="warnbox"><p><b>Early beta (v2.0 beta 1).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
-    <p><a class="js-download" href="#download"><b>Download Zazatsar-Hitman-Mod-Beta.zip</b></a> from the Releases page.</p>
+    <div class="warnbox"><p><b>Early beta (v2.0 beta 2).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
+    <p><a class="js-download" href="#download"><b>Download The-Contractor-by-ZazaTsar-v2.0-beta.2.zip</b></a> from the Releases page.</p>
     <h3>What you need</h3>
     <ul>
       <li>GTA VI (build 1.0.2.1) running on PC through <a href="https://github.com/skuza-oss/vodka">VODKA</a>.</li>
@@ -540,7 +540,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
     </ol>
     <p>To uninstall, close the game and double-click <code>Uninstall.cmd</code>. Nothing of VODKA's is changed and nothing goes into the game folder.</p>
     <h3>Credits and terms</h3>
-    <p>The Contractor by ZazaTsar (the Zazatsar Hitman Mod) &copy; 2026 ZazaTsar. All rights reserved. You are welcome to download, install and play it. Please do not re-upload it, sell it, or publish changed copies without permission. Link people here instead.</p>
+    <p>The Contractor by ZazaTsar &copy; 2026 ZazaTsar. Free and open source under the GNU General Public License v3.0 or later. The full source, what every file in the download is, and how to build and check it are on <a class="js-repo" href="#download">GitHub</a>. You may share, study and change it; a changed version you publish stays under the same licence, with its source, and keeps the credit.</p>
     <ul>
       <li>VISE, the VI Script Extender, and Luau: MIT licence, included in the download.</li>
       <li><code>drug-inv.asi</code> comes from the Drug Dealer mod and belongs to its author.</li>
@@ -568,6 +568,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
   if (!m || !repo) return;
   var base = 'https://github.com/' + m[1] + '/' + repo;
   document.querySelectorAll('.js-download').forEach(function (a) { a.href = base + '/releases'; });
+  document.querySelectorAll('.js-repo').forEach(function (a) { a.href = base + '/blob/main/SOURCE.md'; });
   document.querySelectorAll('.js-issues').forEach(function (a) { a.href = base + '/issues/new/choose'; });
 })();
 // Picture viewer: every .shot link opens in the dialog, with prev/next.

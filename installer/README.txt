@@ -1,0 +1,177 @@
+ZAZATSAR HITMAN MOD (BETA) for GTA VI, on VODKA
+===============================================
+Hit contracts from the Contractor, an app on the game's phone: hits, stealth, kidnappings &
+interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay into Buckme, and
+disguises taken from a body. This folder installs it on VODKA
+(https://github.com/skuza-oss/vodka).
+
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 2 (14 December 2026): open source (GPL-3.0), the same game as beta 1:
+VISE 0.5.0, marks made for each contract with their own bodyguards, ratings, ranks and a
+debrief. A BETA: see "KNOWN ISSUES" below, and send vise.log with any report.
+
+
+WHAT YOU NEED
+-------------
+  * GTA VI (build 1.0.2.1) running on PC through VODKA. That is all: everything else the mod
+    uses (the VISE script extender, its plugins, the scripts) is in this folder, and
+    Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else.
+  * Install: close the game, double-click Install.cmd, start the game as you always do. In the
+    game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN VERSION 2
+------------------------
+  * The app is grouped by kind of work, each with its own pixel picture in the cicada style:
+    HITS, STEALTH, KIDNAPPINGS & INTERROGATIONS, LONG SHOTS, DRIVE-BYS, then RECORD.
+  * Drive-bys, a new kind: the mark is on the road, and the kill counts only from a car.
+  * Work at sea, a new kind: yacht parties, the mark's party on a superyacht (a Calder Dibnah or
+    Yakuruna) out at sea, guests in swimwear, security on every deck, the mark the one in a suit;
+    and speedboat chases, the mark on a Speeder 700 GT with boats of security behind. At a party,
+    in a guest's or security's clothes nobody looks twice (within limits), and an unseen kill
+    brings no police at all; go loud and it is five stars, held there, and more security.
+  * The app has its own tile on the phone's home screen, a green cicada in the app's colours.
+  * The mark is made for the contract (VISE 0.5.0's spawning): they walk the area and stop now
+    and then to take a call, or drive, and on the bigger files they have bodyguards (one to
+    three, armoured like the mark). Get too close as a stranger and the detail warns you; keep
+    coming, draw on the mark in front of them, or start a fight, and they turn on you while
+    the mark runs.
+  * Disguises have roles, as in Hitman: a bodyguard's clothes let you walk with the detail, a
+    police uniform gets you close while they are calm. Their lead, the enforcer, sees through
+    any disguise if you linger in front of him: a SUSPICION meter shows it filling. Running, a
+    gun raised or standing over a body fills it too.
+  * Bodies get found: a bodyguard or the mark who sees one puts the detail on alert, and the
+    mark is moved somewhere new. A found body costs you SILENT ASSASSIN. Now and then one
+    bodyguard walks the perimeter alone: the moment to take him and his clothes.
+  * On take-alive files the client's crew (and their car, where one can be made) waits at the
+    meet. A hot file leaves you an unlocked getaway car near the body.
+  * Harder, and the money has to be earned: more police on the kill (two stars from file 02,
+    five on the last three), the pay climbs slowly to the big money of the last files, and a
+    file taken again pays 40%. A disguise clears every wanted star (the police lose your
+    description) until your cover is blown, and the next one waits 75 seconds.
+  * Every paid contract is rated, and the rating decides the pay: SILENT ASSASSIN (nobody
+    alerted, nobody warned you, no body found, nobody else died, no police) gets the file's
+    full price, PROFESSIONAL 80%, CONTRACTOR 60%, BUTCHER 35%. Each bodyguard killed takes 5% off. Ranks follow your hits and silent assassin ratings: UNKNOWN, ASSET,
+    OPERATIVE, SPECIALIST, PHANTOM, CICADA.
+  * The app: a dossier on each contract (the detail, the routine), the detail's state on the
+    job page, a debrief after every payout, and RECORD with your rank. Same look as before.
+  * Disguises, as in Hitman: take the clothes of someone of your own sex you have knocked out
+    or killed (women's for Lucia, men's for Jason): their very garments, cut and colours.
+  * Disguises (clothes from a body) work for Lucia and Jason as themselves. With the
+    Protagonist Swap mod set to play as someone else, the app says so and you keep your
+    clothes: pick Lucia or Jason again in its menu (F5).
+  * The agency kit: a boat at the shore for work at sea, an inside man with a spare uniform on
+    stealth files with a bodyguard detail (and the detail marked on your map once you wear
+    it).
+  * The objective is written at the bottom of the screen, as in the game's own missions, and
+    the area is marked on your map. Your own map waypoint is never touched.
+  * Should spawning not work on your setup, nothing breaks: the mark is picked out of the
+    crowd as in version 1, and nobody guards them. CONFIG.spawn = false in contractor.luau
+    does that on purpose; CONFIG.spawn_cars = false leaves out only the cars.
+
+
+INSTALL
+-------
+1. Close the game.
+2. Double-click Install.cmd.
+   It finds VODKA (the AmericasLauncher's copy, or an installed one). If it cannot, it asks for
+   the folder vodka.exe is in; you can also drag that folder onto Install.cmd.
+3. Start the game the way you always do.
+
+In the game: take the phone out (Up arrow, or D-pad up), then choose the Contractor's cicada
+tile among the phone's apps, or press RB (Q, or mouse button 5).
+How it plays is in files\scripts\contractor.readme.txt (after the install: scripts\ beside
+vodka.exe).
+
+If VODKA is updated and the mod stops showing, run Install.cmd again: it puts back what is
+missing and leaves your progress and settings alone.
+
+
+WHAT IT PUTS BESIDE vodka.exe
+-----------------------------
+Everything in the "files" folder, as it is:
+
+  xinput1_4.dll, vise_core.dll, vise.ini   VISE 0.5.0, the script extender (MIT licence). VODKA
+  profiles\, licenses\                     loads xinput1_4.dll by itself; that
+  plugins\vise-luau.asi, scripts\lib\      file is VISE's loader and passes the controller on.
+  plugins\drug-inv.asi                     the Drug Dealer mod's helper: draws the app into the
+                                           phone, reads the controller, satnav path, the pay
+  plugins\contractor-pay.asi               the Contractor's own plugin: the pay into Buckme
+  plugins\contractor-dress.asi             and the one that puts a body's clothes on you
+  scripts\contractor.luau                  the mod (its settings are at the top)
+  scripts\contractor_cover.luau            cover and clothes from a body
+  scripts\lib\contractor_*.luau            its screen and letters, its files, the long shots,
+                                           the people it makes, the ratings, the work at sea,
+                                           the agency kit, the phone tile
+  scripts\contractor.readme.txt            how it plays, what it stands on
+
+and contractor-install.json, the list Uninstall.cmd works from. Nothing of VODKA's own is
+changed, nothing goes into the game's folder, and your saves are not touched. The installer
+stops, changing nothing, if another mod already has an xinput1_4.dll there; it keeps a VISE
+that is already there, a vise.ini of yours, and a drug-inv.asi of yours. An older VISE kept
+that way (0.3.2) cannot make people: the marks then come from the crowd, without bodyguards.
+
+Only VISE's Luau host is installed, not VISE's menu, its mouse-and-keyboard plugin or its file
+plugin: the Contractor does not use them, and VODKA has its own controls.
+
+
+CONTROLS AND OPTIONS
+--------------------
+  * The app opens on Q or mouse button 5 (VODKA's keys for RB), or RB / R1 on a controller.
+    If you change RB in VODKA's bindings.ini, change keys_open in contractor.luau to match.
+  * A disguise is taken by holding B (or both sticks pressed in) over a body.
+  * VISE's overlay starts OFF, so the small on-screen tracker is not drawn (it has not been
+    tried on VODKA). Tracker-Overlay-On.cmd turns it on, Tracker-Overlay-Off.cmd off; close the
+    game first. The app, LOCATE TARGET and the messages say the same things without it.
+
+
+UNINSTALL
+---------
+Close the game, double-click Uninstall.cmd. It removes what Install.cmd put there and the mod's
+logs. Your progress and the ledger stay for a later install ("Uninstall.cmd purge" from a
+command prompt removes them too). If other scripts or plugins of yours need VISE, VISE stays.
+
+
+WHAT HAS BEEN TRIED, AND WHAT HAS NOT (13 December 2026)
+-------------------------------------------------------
+Played on VODKA with the game: the phone app and its tile, contracts, the made marks and their
+bodyguards, cars, disguises (the clothes plugin), the pay into Buckme, the objective line and the
+yacht parties (the yacht, its guests and security).
+Newer, checked offline only so far (a stand-in game that runs the scripts): reading a yacht's
+decks up close and settling the party onto them, the leftover-yacht clean-up, speedboat chases,
+the agency's boat and inside man, the disguise's cover rules, and the fixes of this beta.
+
+
+KNOWN ISSUES
+------------
+  * Yacht parties: the game only loads a yacht's full shape when you are close, so from far off
+    the party can look as if it stands above the yacht; within about 130 m it is read again and
+    everyone is put on the decks. Tell us if anyone still floats (send vise.log).
+  * Reloading the scripts in the middle of a contract drops that contract.
+  * If the game ever closes on you, vise.log beside vodka.exe shows a line "live native
+    trampoline faulted" just before: please send it, it names the call.
+  * Keep some free space on the drive the game and VODKA are on (C: for most): with the drive
+    full, the game and its logs cannot write.
+
+
+IF SOMETHING DOES NOT SHOW
+--------------------------
+Read vise.log beside vodka.exe.
+  * It is missing or empty after a start: VISE did not start. Is xinput1_4.dll still there?
+  * No "matched target image" line: VISE did not find the game (another game build?).
+  * No "contractor: loaded" line: the script did not load; the line above it says why.
+  * "contractor: loaded" is there but the phone shows nothing: look for "drug_inv" lines near
+    the top (the helper plugin), and in contractor-pay.log for the pay.
+The mod's own readme (scripts\contractor.readme.txt) has more.
+
+
+SOURCE AND CREDITS
+------------------
+The Contractor by ZazaTsar (c) 2026 ZazaTsar. Free and open source under the GNU General
+Public License v3.0 or later (LICENSE.txt): the mod's scripts, its plugins (contractor-pay.asi,
+contractor-dress.asi), installer and pictures. Source code, and how to build every file of
+ours from it: https://github.com/ZazaTsar/the-contractor . You may share and change it; changed
+copies must stay under the same licence, with their source, and keep this credit.
+  * VISE, the VI Script Extender, and Luau: MIT licence, texts in files\licenses. The VISE
+    helper libraries in scripts\lib (game_ui, vise_helpers and the other *_helpers) are VISE's.
+  * drug-inv.asi comes from the Drug Dealer mod and belongs to it; it is the same file.
+  * VODKA by skuza, GPL-3.0-or-later; nothing of it is in this folder.
