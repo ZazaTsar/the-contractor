@@ -12,7 +12,7 @@
 <h3 align="center">Your phone buzzes. A name, a place, a price.<br>How it ends is up to you.</h3>
 
 <p align="center">
-  <b><a href="../../releases/latest">⬇ Download the beta</a></b> ·
+  <b><a href="../../releases">⬇ Download the beta</a></b> ·
   <a href="#install-in-one-minute">Install</a> ·
   <a href="#-this-is-an-early-beta">Beta notes</a> ·
   <a href="../../issues/new/choose">Report a bug</a>
@@ -86,7 +86,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`Zazatsar-Hitman-Mod-Beta.zip`** from **[Releases](../../releases/latest)** and unzip it anywhere.
+2. Download **`Zazatsar-Hitman-Mod-Beta.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 
