@@ -1,0 +1,2 @@
+# Keep every file byte for byte as released (the checksums in SOURCE.md depend on it).
+* -text
