@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Contractor by ZazaTsar: a hitman mod for GTA VI (early beta)</title>
+<meta name="description" content="Hit contracts on your phone for GTA VI on PC (VODKA): marks with bodyguards, disguises taken from bodies, yacht parties, long shots and drive-bys. Early beta.">
+<meta property="og:title" content="The Contractor by ZazaTsar (early beta)">
+<meta property="og:description" content="No names. No faces. Only numbers. Hit contracts, disguises and silent kills for GTA VI on PC.">
+<meta property="og:image" content="img/hero-yacht.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2306120c'/%3E%3Cpath d='M20 7l-6 6h12z' fill='%237ee8c4'/%3E%3Cpath d='M14 13q-9 8-4 20q5-6 8-18zM26 13q9 8 4 20q-5-6-8-18z' fill='%237ee8c4' opacity='.55'/%3E%3Cpath d='M17 13h6l-1 18q-2 3-4 0z' fill='%237ee8c4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#07090a; --panel:#0f1413; --row:#18201e; --row-2:#131a18;
+  --text:#f2f5f4; --text-2:#b3bdb9; --text-3:#7d8985;
+  --accent:#7ee8c4; --accent-2:#2fb58a; --warn:#ff4d6a; --hair:rgba(126,232,196,.12);
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"Cascadia Mono","Consolas","SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--sans)}
+img,video{display:block;max-width:100%;height:auto}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:16px;top:12px;z-index:30;background:var(--panel);padding:8px 12px;border-radius:8px}
+
+/* Top bar: the app's header row */
+.tabs{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;background:rgba(10,14,13,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--hair)}
+.mark{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:600 13px/1 var(--mono);letter-spacing:.18em;white-space:nowrap}
+.mark svg{width:28px;height:28px;flex:none}
+.tabs ul{display:flex;gap:2px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.tabs ul::-webkit-scrollbar{display:none}
+.tabs ul a{display:block;padding:7px 11px;border-radius:6px;color:var(--text-2);text-decoration:none;white-space:nowrap;font:13px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.tabs ul a:hover{background:var(--row);color:var(--accent)}
+.tabs .get{margin-left:auto;padding:7px 14px;border-radius:6px;background:var(--accent);color:#04110b;font:600 13px/1.2 var(--mono);letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+
+/* Beta strip */
+.beta-strip{background:var(--warn);color:#fff;text-align:center;font:600 13px/1.4 var(--mono);letter-spacing:.08em;padding:7px 16px}
+.beta-strip a{color:#fff}
+
+/* Hero */
+.hero{position:relative;background:#000}
+.hero > img{width:100%;max-height:calc(100vh - 88px);object-fit:cover}
+.hero-copy{position:absolute;left:24px;bottom:24px;width:min(560px,calc(100% - 48px));padding:28px 32px;background:rgba(7,9,10,.92);border:1px solid var(--hair);border-radius:14px}
+.hero-brand{display:flex;align-items:center;gap:14px;margin:0 0 4px;font:400 clamp(40px,5.4vw,70px)/1 var(--serif)}
+.hero-brand svg{width:.8em;height:.8em;flex:none}
+.serial{margin:0 0 14px;font:12px/1 var(--mono);letter-spacing:.22em;color:var(--accent)}
+.slogan{margin:0 0 16px;font:400 clamp(24px,2.7vw,33px)/1.2 var(--serif)}
+.hero-sub{margin:0 0 18px;color:var(--text-2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;font:600 14px/1 var(--mono);letter-spacing:.06em;text-decoration:none;text-transform:uppercase}
+.btn.go{background:var(--accent);color:#04110b}
+.btn.ghost{border:1px solid var(--hair);color:var(--text)}
+.badge{display:inline-block;margin:0 0 14px;padding:4px 10px;border-radius:5px;background:var(--warn);color:#fff;font:700 12px/1.3 var(--mono);letter-spacing:.16em}
+.pictured{margin:0;font-size:14px;color:var(--text-3)}
+
+/* Sections */
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+main section,.fine{padding:96px 0;border-top:1px solid var(--hair);scroll-margin-top:56px}
+.kicker{margin:0 0 12px;color:var(--accent);font:13px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+h2{margin:0 0 32px;max-width:21ch;font:400 clamp(34px,5vw,60px)/1.08 var(--serif)}
+h3{margin:72px 0 24px;max-width:30ch;font:400 clamp(26px,3.2vw,37px)/1.15 var(--serif)}
+h4{margin:28px 0 8px;font:600 15px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+.cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:56px;align-items:start}
+.copy p{margin:0 0 16px;max-width:62ch;color:var(--text-2)}
+.copy p.lede{color:var(--text);font-size:21px;line-height:1.45}
+.copy p.small{font-size:14px;color:var(--text-3)}
+.copy strong{color:var(--text);font-weight:600}
+.term{font:14px/1 var(--mono);color:var(--accent);letter-spacing:.04em}
+
+/* Dossier cards, styled like the app's rows */
+.dossier{background:var(--panel);border:1px solid var(--hair);border-radius:14px;padding:10px 12px 12px;font-family:var(--mono)}
+.dossier table{width:100%;border-collapse:separate;border-spacing:0 6px}
+.dossier caption{caption-side:top;text-align:left;padding:8px 6px 4px;color:var(--text-3);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.dossier th,.dossier td{background:var(--row);padding:10px 13px;vertical-align:top;font-weight:400;font-size:14px;line-height:1.4}
+.dossier th{text-align:left;border-radius:8px 0 0 8px;color:var(--text)}
+.dossier td{text-align:right;white-space:nowrap;border-radius:0 8px 8px 0;font-variant-numeric:tabular-nums;color:var(--accent)}
+.dossier th span,.dossier td span{display:block;margin-top:3px;color:var(--text-3);font-size:12px;white-space:normal;font-family:var(--sans)}
+.dossier th a{color:var(--text);text-decoration:none}
+.dossier th a:hover{color:var(--accent)}
+.dossier + .dossier{margin-top:16px}
+.dossier .hl th,.dossier .hl td{background:var(--accent);color:#04110b}
+.dossier .hl th span,.dossier .hl td span{color:#0b3a2a}
+
+/* Quotes */
+.quote{margin:40px 0 0;padding:2px 0 2px 20px;border-left:2px solid var(--accent)}
+.quote p{margin:0 0 8px;font:400 23px/1.35 var(--serif);color:var(--text)}
+.quote footer{font-size:15px;color:var(--text-3)}
+
+/* Galleries */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 16px;margin:48px 0 0;padding:0;list-style:none}
+.gallery figure{margin:0}
+.shot{display:block;overflow:hidden;background:#000;border:1px solid var(--hair);border-radius:10px;cursor:zoom-in}
+.gallery .shot img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:opacity .2s}
+.shot:hover img{opacity:.85}
+figcaption{margin-top:10px;font-size:14px;line-height:1.45;color:var(--text-2)}
+.banner{margin:0 0 48px}
+.banner .shot{border-radius:14px}
+.banner img{width:100%}
+
+/* Footage */
+.reel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px;margin:48px 0 0}
+.reel figure{margin:0}
+.reel video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--hair);border-radius:10px}
+
+/* Ranks */
+.ranks{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px;padding:0;list-style:none;font:13px/1 var(--mono);letter-spacing:.12em}
+.ranks li{padding:10px 14px;border:1px solid var(--hair);border-radius:8px;background:var(--row-2);color:var(--text-2)}
+.ranks li:last-child{border-color:var(--accent);color:var(--accent)}
+
+/* Fine print */
+.fine{background:var(--panel)}
+.fine h2{margin-bottom:8px}
+.fine .sub{margin:0 0 40px;color:var(--text-3)}
+.fine ol{margin:0;padding-left:22px;columns:2 340px;column-gap:56px;color:var(--text-2);font-size:15px}
+.fine li{margin:0 0 14px;break-inside:avoid}
+.fine li b{color:var(--text);font-weight:600}
+
+/* Out of character: plain and light */
+.about{background:#eef2f1;color:#121816;padding:80px 0;scroll-margin-top:56px}
+.about h2{max-width:none;margin:0 0 20px;font:600 30px/1.25 var(--sans);color:#121816}
+.about h3{max-width:none;margin:36px 0 12px;font:600 21px/1.3 var(--sans);color:#121816}
+.about p,.about li{max-width:72ch;color:#27302d;font-size:17px}
+.about ol,.about ul{padding-left:22px}
+.about li{margin:0 0 8px}
+.about a{color:#0f6b4a}
+.about code{background:#dfe6e3;border-radius:4px;padding:1px 6px;font:15px var(--mono)}
+.about .label{display:inline-block;margin:0 0 16px;padding:3px 10px;border:1px solid #c3ccc8;border-radius:8px;font-size:14px;color:#46514d}
+.about .warnbox{margin:0 0 28px;padding:16px 20px;border-left:4px solid var(--warn);background:#fff;border-radius:6px;max-width:72ch}
+.about .warnbox p{margin:0}
+.site-foot{padding:32px 0 48px;color:var(--text-3);font-size:14px}
+
+/* Picture viewer */
+#lb{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:60px 16px 20px;border:0;background:rgba(0,0,0,.95);color:var(--text)}
+#lb::backdrop{background:rgba(0,0,0,.7)}
+#lb figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;margin:0}
+#lb img{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 170px);object-fit:contain}
+#lb figcaption{max-width:900px;text-align:center;color:var(--text-2);font-size:15px}
+#lb button{position:absolute;padding:10px 14px;background:var(--row);color:var(--text);border:1px solid var(--hair);border-radius:8px;font:13px var(--mono);letter-spacing:.06em;cursor:pointer}
+#lb .lb-close{top:12px;right:12px}
+#lb .lb-prev{top:12px;left:12px}
+#lb .lb-next{top:12px;left:104px}
+
+/* The Contractor's header, as the app draws it */
+.serial{display:flex;justify-content:space-between;margin:0 0 6px;font:12px/1 var(--mono);letter-spacing:.18em;color:var(--text-3)}
+.logo{display:block;width:170px;height:89px;margin:6px auto 14px;color:#dae8e0;filter:drop-shadow(0 0 14px rgba(0,224,110,.28))}
+.brand{margin:0;text-align:center;font-family:var(--mono);font-weight:500;line-height:1}
+.brand .the{display:block;margin:0 0 10px;font-size:13px;letter-spacing:.7em;color:var(--accent)}
+.brand .name{display:block;font-size:clamp(27px,3.3vw,40px);letter-spacing:.3em;margin-right:-.3em;color:var(--text);text-shadow:0 0 22px rgba(126,232,196,.25)}
+.brand .by{display:flex;align-items:center;gap:12px;margin:14px 0 0;font-size:13px;letter-spacing:.42em;color:var(--accent)}
+.brand .by::before,.brand .by::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}
+.brand .by::after{background:linear-gradient(90deg,var(--accent),transparent)}
+.hero-copy .slogan{margin:14px 0 18px;text-align:center;font:13px/1.4 var(--mono);letter-spacing:.12em;color:var(--text-2)}
+.hero-copy .badge{display:table;margin:0 auto 16px}
+/* The app's pixel pictures */
+.px{display:inline-block;width:26px;height:26px;flex:none;image-rendering:pixelated}
+.dossier th.ic{position:relative;padding-left:54px}
+.dossier th.ic .px{position:absolute;left:14px;top:10px}
+.dossier .hl th.ic .px rect{fill:#04110b}
+h4.ic{display:flex;align-items:center;gap:12px}
+.kicker .px{width:20px;height:20px;vertical-align:-5px;margin-right:8px}
+/* The disguise system */
+.feature-video{margin:0}
+.feature-video video{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--accent);border-radius:12px;box-shadow:0 0 40px rgba(126,232,196,.12)}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin:56px 0 56px;padding:0;list-style:none}
+.steps li{padding:22px 24px;background:var(--panel);border:1px solid var(--hair);border-radius:12px}
+.steps .n{font:13px/1 var(--mono);letter-spacing:.14em;color:var(--accent)}
+.steps h4{margin:10px 0 8px}
+.steps p{margin:0;color:var(--text-2);font-size:15px}
+.sig{display:inline-block;margin:0 0 12px;padding:4px 10px;border:1px solid var(--accent);border-radius:5px;font:600 12px/1.3 var(--mono);letter-spacing:.16em;color:var(--accent)}
+/* Coming soon */
+.soon{background:linear-gradient(180deg,rgba(126,232,196,.05),transparent 70%)}
+.soon-tag{display:inline-block;margin-right:10px;padding:3px 9px;border-radius:5px;background:var(--accent);color:#04110b;font-weight:700}
+.icon-row{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 20px;padding:0;list-style:none}
+.icon-row li{display:flex;align-items:center;justify-content:center;width:52px;height:52px;background:var(--row);border:1px solid var(--hair);border-radius:10px}
+.icon-row li.q{color:var(--accent);font:600 20px var(--mono);border-style:dashed}
+
+@media (min-width:1001px){.hero > img{min-height:720px}}
+@media (max-width:1000px){
+  .hero > img{max-height:none}
+  .hero-copy{position:static;width:auto;border:0;border-radius:0;padding:28px 24px 8px;background:var(--bg)}
+  .cols{grid-template-columns:1fr;gap:32px}
+  .reel{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .tabs{padding:0 12px;gap:12px}
+  .mark span,.tabs .get{display:none}
+  .wrap{padding:0 16px}
+  .hero-copy{padding:24px 16px 4px}
+  main section,.fine{padding:64px 0}
+  h3{margin-top:56px}
+  .copy p.lede{font-size:19px}
+  .quote p{font-size:20px}
+  .about{padding:56px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to the content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cicada" viewBox="76 12 78 41">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M120 22L151 30L145 50L120 28M110 22L79 30L85 50L110 28M110 29L115 50L120 29"/>
+      <path d="M120 24L146 42M110 24L84 42" stroke-opacity=".45" stroke-width="1"/>
+      <path d="M111 33.5h8M112 37.5h6M113 41.5h4" stroke-opacity=".5" stroke-width="1"/>
+    </g>
+    <rect x="111" y="16" width="8" height="5" fill="currentColor"/><rect x="110" y="21" width="10" height="8" fill="currentColor"/>
+    <rect x="107" y="17" width="3" height="3" fill="#00e06e"/><rect x="120" y="17" width="3" height="3" fill="#00e06e"/>
+  </symbol>
+</svg>
+
+<nav class="tabs" aria-label="Sections">
+  <a class="mark" href="#top" aria-label="The Contractor by ZazaTsar, back to the top"><svg style="color:#dae8e0;width:42px;height:22px"><use href="#cicada"/></svg><span>THE CONTRACTOR</span></a>
+  <ul>
+    <li><a href="#app">The app</a></li>
+    <li><a href="#work">The work</a></li>
+    <li><a href="#disguises">Disguises</a></li>
+    <li><a href="#detail">The detail</a></li>
+    <li><a href="#sea">At sea</a></li>
+    <li><a href="#ratings">Ratings</a></li>
+    <li><a href="#next">Coming soon</a></li>
+    <li><a href="#footage">Footage</a></li>
+    <li><a href="#beta">Beta</a></li>
+  </ul>
+  <a class="get js-download" href="#download">Download beta</a>
+</nav>
+<div class="beta-strip">EARLY BETA &middot; v2.0 beta 1 &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
+
+<header class="hero">
+  <img src="img/hero-yacht.jpg" width="1920" height="1026" alt="A white superyacht at anchor off Vice City's beach, the player's speedboat alongside. The message at top left reads: CONTRACTOR: You're close. Enzo Reyes is around here. Give me a moment to spot them.">
+  <div class="hero-copy">
+    <div class="serial"><span>3301</span><span>SECURE</span></div>
+    <svg class="logo" aria-hidden="true"><use href="#cicada"/></svg>
+    <h1 class="brand" aria-label="The Contractor by ZazaTsar"><span class="the">THE</span><span class="name">CONTRACTOR</span><span class="by">BY ZAZATSAR</span></h1>
+    <p class="slogan">NO NAMES. NO FACES. ONLY NUMBERS.</p>
+    <span class="badge">EARLY BETA &middot; MORE TO COME SOON</span>
+    <p class="hero-sub">Hit contracts from an app on your phone, for GTA VI on PC. Marks who walk their routine with bodyguards beside them. Disguises taken off a body. Yacht parties, long shots and drive-bys. You get paid into Buckme, and every job is rated.</p>
+    <div class="cta"><a class="btn go js-download" href="#download">Download the beta</a><a class="btn ghost" href="#footage">Watch it</a></div>
+    <p class="pictured">Pictured: THE FINANCIER, at sea. The speedboat is ours. The yacht is his, for now.</p>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="contractor" aria-labelledby="h-contractor">
+  <div class="wrap cols">
+    <div class="copy">
+      <p class="kicker">A message from the Contractor</p>
+      <h2 id="h-contractor">You were recommended. Nobody will say by whom.</h2>
+      <p class="lede">The work comes to your phone. You choose a file, read the dossier, accept it, and a mark somewhere in Leonida has a worse day than they planned.</p>
+      <p>The marks are made for the contract. They walk the area and stop now and then to take a call, or they drive. On the bigger files they don't walk alone: one to three bodyguards, armoured like the mark, who warn you off and then stop warning you.</p>
+      <p>How you do it is your business. Get close in a stolen uniform and walk away with nobody looking twice. Take the shot from a rooftop. Run the car off the road. Or go loud, and see how long five stars feel.</p>
+      <p>Then you get paid, into Buckme, the way the game pays you. Then you get <a href="#ratings">rated</a>, because how it looked matters too.</p>
+      <blockquote class="quote">
+        <p>&ldquo;I asked who the client was. The app said <span class="term">NO NAMES</span>. I asked about the money. It said up to $150,000. I stopped asking.&rdquo;</p>
+        <footer>A contractor, rank OPERATIVE</footer>
+      </blockquote>
+    </div>
+    <div class="dossier">
+      <table>
+        <caption>The six kinds of work</caption>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#dae8e0"/><rect x="10" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="11" height="1" fill="#dae8e0"/><rect x="12" y="3" width="1" height="1" fill="#eb3c3c"/><rect x="1" y="4" width="11" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#607a6a"/><rect x="3" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#607a6a"/><rect x="5" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="1" height="1" fill="#607a6a"/><rect x="7" y="5" width="5" height="1" fill="#dae8e0"/><rect x="1" y="6" width="6" height="1" fill="#dae8e0"/><rect x="1" y="7" width="4" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#dae8e0"/><rect x="7" y="7" width="1" height="1" fill="#00e06e"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="1" y="8" width="4" height="1" fill="#dae8e0"/><rect x="7" y="8" width="1" height="1" fill="#00e06e"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="4" height="1" fill="#dae8e0"/><rect x="6" y="9" width="3" height="1" fill="#dae8e0"/><rect x="2" y="10" width="4" height="1" fill="#dae8e0"/><rect x="2" y="11" width="4" height="1" fill="#dae8e0"/><rect x="2" y="12" width="4" height="1" fill="#dae8e0"/></svg><a href="#work">Hits</a><span>Ten files, in order. Each one you close decrypts the next.</span></th><td>01</td></tr>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="0" width="2" height="1" fill="#dae8e0"/><rect x="10" y="1" width="3" height="1" fill="#dae8e0"/><rect x="9" y="2" width="3" height="1" fill="#dae8e0"/><rect x="8" y="3" width="3" height="1" fill="#dae8e0"/><rect x="7" y="4" width="3" height="1" fill="#dae8e0"/><rect x="6" y="5" width="3" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#00e06e"/><rect x="4" y="7" width="3" height="1" fill="#dae8e0"/><rect x="3" y="8" width="1" height="1" fill="#00e06e"/><rect x="4" y="8" width="2" height="1" fill="#dae8e0"/><rect x="3" y="9" width="1" height="1" fill="#607a6a"/><rect x="4" y="9" width="2" height="1" fill="#00e06e"/><rect x="2" y="10" width="3" height="1" fill="#607a6a"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="1" y="11" width="3" height="1" fill="#607a6a"/><rect x="0" y="12" width="2" height="1" fill="#607a6a"/></svg><a href="#work">Stealth</a><span>Nobody can see you do it.</span></th><td>02</td></tr>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#607a6a"/><rect x="10" y="2" width="1" height="1" fill="#607a6a"/><rect x="1" y="3" width="3" height="1" fill="#dae8e0"/><rect x="9" y="3" width="3" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="4" width="3" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="9" y="4" width="3" height="1" fill="#607a6a"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="4" y="6" width="1" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#00e06e"/><rect x="8" y="6" width="1" height="1" fill="#dae8e0"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#dae8e0"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="4" y="8" width="1" height="1" fill="#dae8e0"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="3" height="1" fill="#dae8e0"/><rect x="9" y="9" width="3" height="1" fill="#dae8e0"/></svg><a href="#work">Kidnappings &amp; interrogations</a><span>Alive, to the client's crew at the meet.</span></th><td>03</td></tr>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="5" height="1" fill="#dae8e0"/><rect x="2" y="1" width="2" height="1" fill="#dae8e0"/><rect x="6" y="1" width="1" height="1" fill="#00e06e"/><rect x="9" y="1" width="2" height="1" fill="#dae8e0"/><rect x="1" y="2" width="1" height="1" fill="#dae8e0"/><rect x="6" y="2" width="1" height="1" fill="#00e06e"/><rect x="11" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="1" height="1" fill="#dae8e0"/><rect x="6" y="3" width="1" height="1" fill="#00e06e"/><rect x="11" y="3" width="1" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#00e06e"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="4" height="1" fill="#00e06e"/><rect x="6" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="8" y="6" width="4" height="1" fill="#00e06e"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="6" y="8" width="1" height="1" fill="#00e06e"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#dae8e0"/><rect x="6" y="9" width="1" height="1" fill="#00e06e"/><rect x="11" y="9" width="1" height="1" fill="#dae8e0"/><rect x="1" y="10" width="1" height="1" fill="#dae8e0"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="11" y="10" width="1" height="1" fill="#dae8e0"/><rect x="2" y="11" width="2" height="1" fill="#dae8e0"/><rect x="6" y="11" width="1" height="1" fill="#00e06e"/><rect x="9" y="11" width="2" height="1" fill="#dae8e0"/><rect x="4" y="12" width="5" height="1" fill="#dae8e0"/></svg><a href="#work">Long shots</a><span>Height, distance, one shot.</span></th><td>04</td></tr>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="6" height="1" fill="#dae8e0"/><rect x="2" y="4" width="1" height="1" fill="#dae8e0"/><rect x="3" y="4" width="1" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#607a6a"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="2" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="2" height="1" fill="#607a6a"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="9" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="10" y="5" width="1" height="1" fill="#00e06e"/><rect x="11" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="6" width="11" height="1" fill="#dae8e0"/><rect x="11" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="7" width="13" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="9" width="2" height="1" fill="#dae8e0"/><rect x="4" y="9" width="1" height="1" fill="#607a6a"/><rect x="8" y="9" width="1" height="1" fill="#607a6a"/><rect x="9" y="9" width="2" height="1" fill="#dae8e0"/><rect x="11" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="10" width="2" height="1" fill="#607a6a"/><rect x="9" y="10" width="2" height="1" fill="#607a6a"/></svg><a href="#work">Drive-bys</a><span>The mark is on the road. It only counts from a car.</span></th><td>05</td></tr>
+        <tr><th class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="1" height="1" fill="#00e06e"/><rect x="3" y="3" width="1" height="1" fill="#dae8e0"/><rect x="2" y="4" width="3" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#dae8e0"/><rect x="3" y="5" width="1" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="5" y="5" width="1" height="1" fill="#607a6a"/><rect x="6" y="5" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="8" height="1" fill="#dae8e0"/><rect x="1" y="7" width="1" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#607a6a"/><rect x="3" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#607a6a"/><rect x="5" y="7" width="1" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#607a6a"/><rect x="7" y="7" width="5" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="0" y="9" width="12" height="1" fill="#dae8e0"/><rect x="1" y="10" width="9" height="1" fill="#dae8e0"/><rect x="2" y="11" width="1" height="1" fill="#607a6a"/><rect x="4" y="11" width="1" height="1" fill="#607a6a"/><rect x="6" y="11" width="1" height="1" fill="#607a6a"/><rect x="8" y="11" width="1" height="1" fill="#607a6a"/><rect x="10" y="11" width="1" height="1" fill="#607a6a"/><rect x="0" y="12" width="1" height="1" fill="#607a6a"/><rect x="2" y="12" width="1" height="1" fill="#607a6a"/><rect x="4" y="12" width="1" height="1" fill="#607a6a"/><rect x="6" y="12" width="1" height="1" fill="#607a6a"/><rect x="8" y="12" width="1" height="1" fill="#607a6a"/><rect x="10" y="12" width="1" height="1" fill="#607a6a"/><rect x="12" y="12" width="1" height="1" fill="#607a6a"/></svg><a href="#sea">At sea</a><span>A yacht party, or a speedboat chase.</span></th><td>06</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="app" aria-labelledby="h-app">
+  <div class="wrap">
+    <p class="kicker">Tab 1 of 6: the phone</p>
+    <h2 id="h-app">Everything arrives by phone. Nothing leaves it.</h2>
+    <figure class="banner">
+      <a class="shot" href="img/app-home.webp"><img src="img/app-home.webp" width="2000" height="1060" loading="lazy" alt="The Contractor app on the phone at night: the cicada header, the work list with HITS 9 of 10, STEALTH, KIDNAPPINGS &amp; INTERROGATIONS, LONG SHOTS, DRIVE-BYS, AT SEA and RECORD, each with its pixel picture, and the HITS page below."></a>
+      <figcaption>The whole operation on one screen: six kinds of work, each with its own pixel picture and its count, your record and your rank. Fourteen hits, $339,290 earned, rank OPERATIVE. It does not say how you got there. Neither will we.</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="copy">
+        <p class="lede">The Contractor is an app on the game's own phone, with its own cicada tile on the home screen. Take the phone out and pick it, or press <strong>RB</strong> (<strong>Q</strong> on a keyboard).</p>
+        <p>It is grouped by kind of work, each with its own pixel picture: HITS, STEALTH, KIDNAPPINGS &amp; INTERROGATIONS, LONG SHOTS, DRIVE-BYS, AT SEA, and then your RECORD. Every contract has a dossier: the mark, the area, the time you have, the payout, the heat, and the detail around them.</p>
+        <p>Accept a file and the area is marked on your map, with the route on your satnav. Your own waypoint is never touched. The objective is written at the bottom of the screen, the way the game writes its own missions.</p>
+        <p>After the payout comes a debrief. After enough debriefs comes a rank.</p>
+      </div>
+      <div class="dossier">
+        <table>
+          <caption>From the files</caption>
+          <tr><th>FILE 01: THE DEBTOR<span>Yusef Whitlock. On foot, near the beach.</span></th><td>$400</td></tr>
+          <tr><th>KIDNAPPING 01<span>Teddy Strand. 18 minutes. Alive.</span></th><td>$4,000</td></tr>
+          <tr><th>AT SEA 01: THE FINANCIER<span>Enzo Reyes. A party, out on the water.</span></th><td>$5,600</td></tr>
+          <tr class="hl"><th>THE ARCHITECT<span>The tenth file. Still open.</span></th><td>$150,000</td></tr>
+        </table>
+      </div>
+    </div>
+    <ul class="gallery">
+      <li><figure><a class="shot" href="img/phone-tile.jpg"><img src="img/phone-tile-640.jpg" width="640" height="360" loading="lazy" alt="The phone's home screen with the Contractor's cicada tile among the apps."></a><figcaption>The home screen. The cicada is the one that pays.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-hits.jpg"><img src="img/app-hits-640.jpg" width="640" height="360" loading="lazy" alt="The HITS tab: nine of ten files closed. A message reads: Contract failed. You walked away from the contract."></a><figcaption>HITS: nine of ten files closed. Top left, the one that got away. The app remembers.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-longshots.jpg"><img src="img/app-longshots-640.jpg" width="640" height="360" loading="lazy" alt="The LONG SHOTS tab, with a crosshair picture, seen from the driver's seat."></a><figcaption>LONG SHOTS. Read it at a red light. Take it from a roof.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-stealth-day.jpg"><img src="img/app-stealth-day-640.jpg" width="640" height="360" loading="lazy" alt="The STEALTH tab in daylight, from the driver's seat."></a><figcaption>STEALTH: nobody can see you do it. If the mark makes you, or the police turn up, it is off.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-lieutenant.jpg"><img src="img/app-lieutenant-640.jpg" width="640" height="360" loading="lazy" alt="The dossier of THE LIEUTENANT: payout, heat, and a detail of two bodyguards."></a><figcaption>THE LIEUTENANT. Two bodyguards, on foot. The dossier is honest. The bodyguards are not friendly.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-accepted.jpg"><img src="img/app-accepted-640.jpg" width="640" height="360" loading="lazy" alt="CONTRACT ACCEPTED for KIDNAPPING 01: mark Teddy Strand, area 160 m west, payout up to $4,000, window 18 minutes."></a><figcaption>CONTRACT ACCEPTED. 160 m west, 18 minutes, up to $4,000. The rows of hex are the next file, still encrypted.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-financier.jpg"><img src="img/app-financier-640.jpg" width="640" height="360" loading="lazy" alt="THE FINANCIER's dossier on a speedboat: status LOCATING, 12 minutes left, payout up to $5,600."></a><figcaption>THE FINANCIER: status LOCATING. Read on a speedboat, at speed. Not recommended. Done anyway.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-kingpin.jpg"><img src="img/app-kingpin-640.jpg" width="640" height="360" loading="lazy" alt="The debrief of THE KINGPIN, rated CONTRACTOR."></a><figcaption>THE KINGPIN's debrief: rated CONTRACTOR. The job got done. The rating says how.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-record.jpg"><img src="img/app-record-640.jpg" width="640" height="360" loading="lazy" alt="YOUR RECORD: rank OPERATIVE, hits, silent assassin count and earnings."></a><figcaption>RECORD. Rank OPERATIVE. Five more hits and one more silent one to SPECIALIST.</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="work" aria-labelledby="h-work">
+  <div class="wrap">
+    <p class="kicker">Tab 2 of 6: the work</p>
+    <h2 id="h-work">Six kinds of work. One kind of worker.</h2>
+    <div class="cols">
+      <div class="copy">
+        <p class="lede">Each kind of work asks for something different. All of them pay the same way: into Buckme, after the mark is down and you are clear of the area.</p>
+        <h4 class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#dae8e0"/><rect x="10" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="11" height="1" fill="#dae8e0"/><rect x="12" y="3" width="1" height="1" fill="#eb3c3c"/><rect x="1" y="4" width="11" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#607a6a"/><rect x="3" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#607a6a"/><rect x="5" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="1" height="1" fill="#607a6a"/><rect x="7" y="5" width="5" height="1" fill="#dae8e0"/><rect x="1" y="6" width="6" height="1" fill="#dae8e0"/><rect x="1" y="7" width="4" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#dae8e0"/><rect x="7" y="7" width="1" height="1" fill="#00e06e"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="1" y="8" width="4" height="1" fill="#dae8e0"/><rect x="7" y="8" width="1" height="1" fill="#00e06e"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="4" height="1" fill="#dae8e0"/><rect x="6" y="9" width="3" height="1" fill="#dae8e0"/><rect x="2" y="10" width="4" height="1" fill="#dae8e0"/><rect x="2" y="11" width="4" height="1" fill="#dae8e0"/><rect x="2" y="12" width="4" height="1" fill="#dae8e0"/></svg>Hits</h4>
+        <p>The ten files, in order. Each one you close decrypts the next, up to the last file and its six figures. Any way you like. The police come when it is done: two stars from file 02, five on the last three.</p>
+        <h4 class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="0" width="2" height="1" fill="#dae8e0"/><rect x="10" y="1" width="3" height="1" fill="#dae8e0"/><rect x="9" y="2" width="3" height="1" fill="#dae8e0"/><rect x="8" y="3" width="3" height="1" fill="#dae8e0"/><rect x="7" y="4" width="3" height="1" fill="#dae8e0"/><rect x="6" y="5" width="3" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#00e06e"/><rect x="4" y="7" width="3" height="1" fill="#dae8e0"/><rect x="3" y="8" width="1" height="1" fill="#00e06e"/><rect x="4" y="8" width="2" height="1" fill="#dae8e0"/><rect x="3" y="9" width="1" height="1" fill="#607a6a"/><rect x="4" y="9" width="2" height="1" fill="#00e06e"/><rect x="2" y="10" width="3" height="1" fill="#607a6a"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="1" y="11" width="3" height="1" fill="#607a6a"/><rect x="0" y="12" width="2" height="1" fill="#607a6a"/></svg>Stealth</h4>
+        <p>Nobody can see you do it. If the mark makes you, or the police turn up, it is off.</p>
+        <h4 class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#607a6a"/><rect x="10" y="2" width="1" height="1" fill="#607a6a"/><rect x="1" y="3" width="3" height="1" fill="#dae8e0"/><rect x="9" y="3" width="3" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="4" width="3" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="9" y="4" width="3" height="1" fill="#607a6a"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="4" y="6" width="1" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#00e06e"/><rect x="8" y="6" width="1" height="1" fill="#dae8e0"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#dae8e0"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="4" y="8" width="1" height="1" fill="#dae8e0"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="3" height="1" fill="#dae8e0"/><rect x="9" y="9" width="3" height="1" fill="#dae8e0"/></svg>Kidnappings &amp; interrogations</h4>
+        <p>Take alive. The client's crew waits at the meet, with their car where one can be made. Deliver the mark breathing.</p>
+        <h4 class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="5" height="1" fill="#dae8e0"/><rect x="2" y="1" width="2" height="1" fill="#dae8e0"/><rect x="6" y="1" width="1" height="1" fill="#00e06e"/><rect x="9" y="1" width="2" height="1" fill="#dae8e0"/><rect x="1" y="2" width="1" height="1" fill="#dae8e0"/><rect x="6" y="2" width="1" height="1" fill="#00e06e"/><rect x="11" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="1" height="1" fill="#dae8e0"/><rect x="6" y="3" width="1" height="1" fill="#00e06e"/><rect x="11" y="3" width="1" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#00e06e"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="4" height="1" fill="#00e06e"/><rect x="6" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="8" y="6" width="4" height="1" fill="#00e06e"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="6" y="8" width="1" height="1" fill="#00e06e"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#dae8e0"/><rect x="6" y="9" width="1" height="1" fill="#00e06e"/><rect x="11" y="9" width="1" height="1" fill="#dae8e0"/><rect x="1" y="10" width="1" height="1" fill="#dae8e0"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="11" y="10" width="1" height="1" fill="#dae8e0"/><rect x="2" y="11" width="2" height="1" fill="#dae8e0"/><rect x="6" y="11" width="1" height="1" fill="#00e06e"/><rect x="9" y="11" width="2" height="1" fill="#dae8e0"/><rect x="4" y="12" width="5" height="1" fill="#dae8e0"/></svg>Long shots</h4>
+        <p>Find height, get into position and take one clean shot. The Contractor tells you when you are in position.</p>
+        <h4 class="ic"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="6" height="1" fill="#dae8e0"/><rect x="2" y="4" width="1" height="1" fill="#dae8e0"/><rect x="3" y="4" width="1" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#607a6a"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="2" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="2" height="1" fill="#607a6a"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="9" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="10" y="5" width="1" height="1" fill="#00e06e"/><rect x="11" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="6" width="11" height="1" fill="#dae8e0"/><rect x="11" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="7" width="13" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="9" width="2" height="1" fill="#dae8e0"/><rect x="4" y="9" width="1" height="1" fill="#607a6a"/><rect x="8" y="9" width="1" height="1" fill="#607a6a"/><rect x="9" y="9" width="2" height="1" fill="#dae8e0"/><rect x="11" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="10" width="2" height="1" fill="#607a6a"/><rect x="9" y="10" width="2" height="1" fill="#607a6a"/></svg>Drive-bys</h4>
+        <p>The mark is on the road, and the kill only counts from a car.</p>
+        <p class="small">A file taken again pays 40%. The big money is earned, slowly, on the way to the last files.</p>
+      </div>
+      <figure class="banner" style="margin:0">
+        <a class="shot" href="img/beach-approach.jpg"><img src="img/beach-approach-640.jpg" width="640" height="360" loading="lazy" alt="The player walking along a beach path behind a woman in swimwear, a bag over his shoulder."></a>
+        <figcaption>A walk on the beach. The bag is for later.</figcaption>
+      </figure>
+    </div>
+    <ul class="gallery">
+      <li><figure><a class="shot" href="img/beach-knife.jpg"><img src="img/beach-knife-640.jpg" width="640" height="360" loading="lazy" alt="The player grabbing the mark on a beach path."></a><figcaption>Close enough. The mark's bodyguard is a few steps behind and about to have an opinion.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/night-attack.jpg"><img src="img/night-attack-640.jpg" width="640" height="360" loading="lazy" alt="At night, the player with a knife over a body on the pavement."></a><figcaption>Night work. Quiet streets make for quiet files.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/police-arrive.jpg"><img src="img/police-arrive-640.jpg" width="640" height="360" loading="lazy" alt="A police car pulling up at night outside a shop with a mural."></a><figcaption>The police come when it is done. On later files, they come in numbers.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/app-promoter.jpg"><img src="img/app-promoter-640.jpg" width="640" height="360" loading="lazy" alt="The dossier of THE PROMOTER, a drive-by file, read from the driver's seat."></a><figcaption>THE PROMOTER: a drive-by. The dossier is read from the right seat for the job.</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="disguises" aria-labelledby="h-disguises">
+  <div class="wrap">
+    <span class="sig">SIGNATURE FEATURE</span>
+    <p class="kicker">Tab 3 of 6: the disguise system</p>
+    <h2 id="h-disguises">Their clothes. Your problem.</h2>
+    <div class="cols">
+      <div class="copy">
+        <p class="lede">The heart of the mod. Down anyone, stand over them, and take exactly what they were wearing: their own garments, piece by piece, in their cut and their colours.</p>
+        <p>Then you are somebody else. The police lose your description, the detail takes you for one of their own, and a yacht party takes you for a guest. Until someone looks too closely.</p>
+        <p>It is built on the game's own clothes, so what you take goes into the game's own wardrobe. Nothing is swapped for a stand-in outfit.</p>
+        <p class="small">Lucia takes women's clothes and Jason takes men's.</p>
+      </div>
+      <figure class="feature-video"><video autoplay muted loop playsinline preload="metadata" poster="img/night-loot-640.jpg"><source src="video/disguise.mp4" type="video/mp4"></video><figcaption>Down him by the graffiti wall, take his hoodie, walk away. Recorded in game.</figcaption></figure>
+    </div>
+    <ol class="steps">
+      <li><span class="n">01</span><h4>Take it off a body</h4><p>Knock someone out, or worse. Hold B over them, or press both sticks, and TAKE DISGUISE.</p></li>
+      <li><span class="n">02</span><h4>Their actual clothes</h4><p>Every piece is named as you put it on: shades, necklace, bracelet, shorts. Their look, not a costume.</p></li>
+      <li><span class="n">03</span><h4>A clean slate</h4><p>A fresh disguise clears every wanted star. The police lose your description, and nobody knows your face for 3:00.</p></li>
+      <li><span class="n">04</span><h4>Every outfit has a role</h4><p>A bodyguard's uniform lets you walk with the detail. A police uniform gets you close while they are calm. Swimwear gets you onto the beach, and onto the yacht.</p></li>
+      <li><span class="n">05</span><h4>The enforcer sees through you</h4><p>Linger in front of the detail's lead and a SUSPICION meter fills. Running, a raised gun or standing over a body fills it faster.</p></li>
+      <li><span class="n">06</span><h4>Cover blown</h4><p>Get seen doing what you came for and it is over: crime reported, and the next disguise waits 75 seconds.</p></li>
+    </ol>
+    <figure class="banner">
+      <a class="shot" href="img/beach-take.jpg"><img src="img/beach-take.jpg" width="1920" height="1026" loading="lazy" alt="On a busy beach, the player standing over a man he knocked down, the prompt TAKE DISGUISE above. The message reads: You are in their clothes: shades, necklace, bracelet, shorts. Nobody knows your face for 3:00."></a>
+      <figcaption>TAKE DISGUISE. Shades, necklace, bracelet, shorts. The previous owner has no further use for them.</figcaption>
+    </figure>
+    <ul class="gallery">
+      <li><figure><a class="shot" href="img/night-loot.jpg"><img src="img/night-loot-640.jpg" width="640" height="360" loading="lazy" alt="At night, the player crouched over a body by a graffiti wall."></a><figcaption>Size him up. Then take his hoodie.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/night-hoodie.jpg"><img src="img/night-hoodie-640.jpg" width="640" height="360" loading="lazy" alt="The player in a green hoodie walking away across a dark street."></a><figcaption>Hoodie, T-shirt, shoes, necklace. Walking away like he lives here.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-knockout.jpg"><img src="img/beach-knockout-640.jpg" width="640" height="360" loading="lazy" alt="On a beach, the player throwing a punch at a man beside a body on the sand."></a><figcaption>On the beach, the dress code is enforced.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/dock-disguise.jpg"><img src="img/dock-disguise-640.jpg" width="640" height="360" loading="lazy" alt="At the docks in red swim shorts, heading for a boat. The objective reads: Get a boat and go to the marked area out at sea."></a><figcaption>Swim shorts for a yacht party. The boat is borrowed. The shorts are borrowed too.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-wardrobe.jpg"><img src="img/beach-wardrobe-640.jpg" width="640" height="360" loading="lazy" alt="The game's own clothing wheel showing the pieces taken from a bodyguard."></a><figcaption>The game's own wardrobe, full of somebody else's things.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-uniform.jpg"><img src="img/beach-uniform-640.jpg" width="640" height="360" loading="lazy" alt="The player in a bodyguard's uniform on the beach. The message explains the cover lasts 3:00 and the police lose your description."></a><figcaption>In a bodyguard's uniform: the detail takes you for one of their own. All but their lead.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/blown-cart.jpg"><img src="img/blown-cart-640.jpg" width="640" height="360" loading="lazy" alt="Driving a golf cart along the beach. The message reads: Your cover is blown: you were seen. Crime reported."></a><figcaption>Your cover is blown: you were seen. A golf cart is not a getaway car. It is, however, what was there.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/blown-boat.jpg"><img src="img/blown-boat-640.jpg" width="640" height="360" loading="lazy" alt="At the wheel of a speedboat by the marina. The message reads: Your cover is blown: you were seen."></a><figcaption>Blown again, this time at the marina. The boat was already started. That helps.</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="detail" aria-labelledby="h-detail">
+  <div class="wrap">
+    <p class="kicker">Tab 4 of 6: the detail</p>
+    <h2 id="h-detail">The mark is never alone. Almost never.</h2>
+    <div class="cols">
+      <div class="copy">
+        <p class="lede">On the bigger files the mark has a detail: one to three bodyguards, armoured like the mark.</p>
+        <p>Get too close as a stranger and the detail warns you. Keep coming, draw on the mark in front of them, or start a fight, and they turn on you while the mark runs.</p>
+        <p>Bodies get found. A bodyguard or the mark who sees one puts the detail on alert, and the mark is moved somewhere new. A found body also costs you SILENT ASSASSIN.</p>
+        <p>Now and then one bodyguard walks the perimeter alone. That is the moment to take him, and his clothes.</p>
+      </div>
+      <blockquote class="quote" style="margin-top:0">
+        <p>&ldquo;One of the bodyguards is walking the perimeter. Alone.&rdquo;</p>
+        <footer>The app, with a suggestion</footer>
+      </blockquote>
+    </div>
+    <ul class="gallery">
+      <li><figure><a class="shot" href="img/beach-guard.jpg"><img src="img/beach-guard-640.jpg" width="640" height="360" loading="lazy" alt="A bodyguard in a security vest rushing in as the player holds the mark."></a><figcaption>The detail arrives. He did warn you.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-guard-take.jpg"><img src="img/beach-guard-take-640.jpg" width="640" height="360" loading="lazy" alt="The player wrestling the bodyguard while the message reads: Mark down. Get 150 m clear of the body and lose any heat to get paid."></a><figcaption>Mark down. Now get 150 m clear and lose the heat. The bodyguard has other plans.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-shootout.jpg"><img src="img/beach-shootout-640.jpg" width="640" height="360" loading="lazy" alt="Under fire among the palm trees, the screen edged in red."></a><figcaption>Where SILENT ASSASSIN goes to die. Under the palm trees, in red.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/beach-after.jpg"><img src="img/beach-after-640.jpg" width="640" height="360" loading="lazy" alt="The player walking along the beach path past two bodies on the grass."></a><figcaption>Afterwards. Each bodyguard killed takes 5% off the pay. He did the maths. He kept walking.</figcaption></figure></li>
+      <li><figure><a class="shot" href="img/perimeter.jpg"><img src="img/perimeter-640.jpg" width="640" height="360" loading="lazy" alt="Driving a golf cart along the beach. The message reads: One of the bodyguards is walking the perimeter. Alone. Objective: Take out Yusef Whitlock."></a><figcaption>One of them is walking the perimeter, alone. Somebody should keep him company.</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<section id="sea" aria-labelledby="h-sea">
+  <div class="wrap">
+    <p class="kicker"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="1" height="1" fill="#00e06e"/><rect x="3" y="3" width="1" height="1" fill="#dae8e0"/><rect x="2" y="4" width="3" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#dae8e0"/><rect x="3" y="5" width="1" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="5" y="5" width="1" height="1" fill="#607a6a"/><rect x="6" y="5" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="8" height="1" fill="#dae8e0"/><rect x="1" y="7" width="1" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#607a6a"/><rect x="3" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#607a6a"/><rect x="5" y="7" width="1" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#607a6a"/><rect x="7" y="7" width="5" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="0" y="9" width="12" height="1" fill="#dae8e0"/><rect x="1" y="10" width="9" height="1" fill="#dae8e0"/><rect x="2" y="11" width="1" height="1" fill="#607a6a"/><rect x="4" y="11" width="1" height="1" fill="#607a6a"/><rect x="6" y="11" width="1" height="1" fill="#607a6a"/><rect x="8" y="11" width="1" height="1" fill="#607a6a"/><rect x="10" y="11" width="1" height="1" fill="#607a6a"/><rect x="0" y="12" width="1" height="1" fill="#607a6a"/><rect x="2" y="12" width="1" height="1" fill="#607a6a"/><rect x="4" y="12" width="1" height="1" fill="#607a6a"/><rect x="6" y="12" width="1" height="1" fill="#607a6a"/><rect x="8" y="12" width="1" height="1" fill="#607a6a"/><rect x="10" y="12" width="1" height="1" fill="#607a6a"/><rect x="12" y="12" width="1" height="1" fill="#607a6a"/></svg>Tab 5 of 6: at sea</p>
+    <h2 id="h-sea">Some marks own a yacht. Some are only on one.</h2>
+    <figure class="banner">
+      <a class="shot" href="img/yacht-arrival.jpg"><img src="img/yacht-arrival.jpg" width="1920" height="1026" loading="lazy" alt="A superyacht at anchor off the beach, the player pulling alongside in a speedboat."></a>
+      <figcaption>Pulling up alongside a party you were not invited to. The Contractor is finding Enzo Reyes. Give him a moment.</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="copy">
+        <p class="lede">Yacht parties: the mark's party on a superyacht (a Calder Dibnah or a Yakuruna) out at sea. The guests are in swimwear, there is security on every deck, and the mark is the one in a suit.</p>
+        <p>Get a boat and get aboard. In a guest's or security's clothes, nobody looks twice, within limits. A kill nobody sees brings no police at all. Go loud and it is five stars, held there, with more security.</p>
+        <p>Speedboat chases: the mark is at the wheel of a Speeder 700 GT, with boats of security behind. Catch him before he reaches open water.</p>
+        <p>The agency leaves a boat at the shore for you on work at sea. Nobody asks where it came from.</p>
+      </div>
+      <div class="dossier">
+        <table>
+          <caption>Work at sea</caption>
+          <tr><th>THE FINANCIER<span>A party on a Calder Dibnah.</span></th><td>party</td></tr>
+          <tr><th>THE SMUGGLER<span>A chase, one escort boat.</span></th><td>chase</td></tr>
+          <tr><th>THE PRODUCER<span>A party on a Yakuruna.</span></th><td>party</td></tr>
+          <tr><th>THE SPEEDSTER<span>A chase, two escort boats.</span></th><td>chase</td></tr>
+          <tr><th>THE OLIGARCH<span>A party on a Yakuruna.</span></th><td>party</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ratings" aria-labelledby="h-ratings">
+  <div class="wrap cols">
+    <div class="copy">
+      <p class="kicker"><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="7" height="1" fill="#dae8e0"/><rect x="1" y="1" width="1" height="1" fill="#dae8e0"/><rect x="7" y="1" width="2" height="1" fill="#dae8e0"/><rect x="1" y="2" width="1" height="1" fill="#dae8e0"/><rect x="7" y="2" width="1" height="1" fill="#dae8e0"/><rect x="9" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="1" height="1" fill="#dae8e0"/><rect x="7" y="3" width="4" height="1" fill="#dae8e0"/><rect x="1" y="4" width="1" height="1" fill="#dae8e0"/><rect x="3" y="4" width="5" height="1" fill="#607a6a"/><rect x="10" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="10" y="5" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="1" height="1" fill="#dae8e0"/><rect x="3" y="6" width="5" height="1" fill="#607a6a"/><rect x="10" y="6" width="1" height="1" fill="#dae8e0"/><rect x="1" y="7" width="1" height="1" fill="#dae8e0"/><rect x="10" y="7" width="1" height="1" fill="#dae8e0"/><rect x="1" y="8" width="1" height="1" fill="#dae8e0"/><rect x="3" y="8" width="3" height="1" fill="#607a6a"/><rect x="6" y="8" width="3" height="1" fill="#00e06e"/><rect x="10" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#dae8e0"/><rect x="10" y="9" width="1" height="1" fill="#dae8e0"/><rect x="1" y="10" width="1" height="1" fill="#dae8e0"/><rect x="3" y="10" width="2" height="1" fill="#607a6a"/><rect x="10" y="10" width="1" height="1" fill="#dae8e0"/><rect x="1" y="11" width="10" height="1" fill="#dae8e0"/></svg>Tab 6 of 6: the record</p>
+      <h2 id="h-ratings">You are paid for the job. And for how it looked.</h2>
+      <p class="lede">Every paid contract is rated, and the rating decides the pay.</p>
+      <p>SILENT ASSASSIN pays the file's full price. Each bodyguard killed takes another 5% off. The ranks follow your hits and your silent ones:</p>
+      <ol class="ranks"><li>UNKNOWN</li><li>ASSET</li><li>OPERATIVE</li><li>SPECIALIST</li><li>PHANTOM</li><li>CICADA</li></ol>
+      <blockquote class="quote">
+        <p>&ldquo;I got BUTCHER on a $400 file. Thirty-five percent of four hundred dollars. I have thought about that number every day since.&rdquo;</p>
+        <footer>A contractor, rank ASSET</footer>
+      </blockquote>
+    </div>
+    <div class="dossier">
+      <table>
+        <caption>Rate card</caption>
+        <tr class="hl"><th>SILENT ASSASSIN<span>Nobody alerted, nobody warned you, no body found, nobody else died, no police.</span></th><td>100%</td></tr>
+        <tr><th>PROFESSIONAL<span>Clean, but somebody noticed.</span></th><td>80%</td></tr>
+        <tr><th>CONTRACTOR<span>The job got done.</span></th><td>60%</td></tr>
+        <tr><th>BUTCHER<span>The job got done. So did several other people.</span></th><td>35%</td></tr>
+        <tr><th>Each bodyguard killed<span>Off the pay, every time.</span></th><td>&minus;5%</td></tr>
+        <tr><th>A file taken again<span>The client paid once already.</span></th><td>40%</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="soon" id="next" aria-labelledby="h-next">
+  <div class="wrap cols">
+    <div class="copy">
+      <p class="kicker"><span class="soon-tag">COMING SOON</span>Adaptable playstyles</p>
+      <h2 id="h-next">The Contractor is watching how you work.</h2>
+      <p class="lede">Next on the list: work that adapts to the way you play.</p>
+      <ul class="icon-row" aria-label="The six kinds of work">
+        <li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#dae8e0"/><rect x="10" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="11" height="1" fill="#dae8e0"/><rect x="12" y="3" width="1" height="1" fill="#eb3c3c"/><rect x="1" y="4" width="11" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#607a6a"/><rect x="3" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#607a6a"/><rect x="5" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="1" height="1" fill="#607a6a"/><rect x="7" y="5" width="5" height="1" fill="#dae8e0"/><rect x="1" y="6" width="6" height="1" fill="#dae8e0"/><rect x="1" y="7" width="4" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#dae8e0"/><rect x="7" y="7" width="1" height="1" fill="#00e06e"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="1" y="8" width="4" height="1" fill="#dae8e0"/><rect x="7" y="8" width="1" height="1" fill="#00e06e"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="4" height="1" fill="#dae8e0"/><rect x="6" y="9" width="3" height="1" fill="#dae8e0"/><rect x="2" y="10" width="4" height="1" fill="#dae8e0"/><rect x="2" y="11" width="4" height="1" fill="#dae8e0"/><rect x="2" y="12" width="4" height="1" fill="#dae8e0"/></svg></li><li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="0" width="2" height="1" fill="#dae8e0"/><rect x="10" y="1" width="3" height="1" fill="#dae8e0"/><rect x="9" y="2" width="3" height="1" fill="#dae8e0"/><rect x="8" y="3" width="3" height="1" fill="#dae8e0"/><rect x="7" y="4" width="3" height="1" fill="#dae8e0"/><rect x="6" y="5" width="3" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#00e06e"/><rect x="4" y="7" width="3" height="1" fill="#dae8e0"/><rect x="3" y="8" width="1" height="1" fill="#00e06e"/><rect x="4" y="8" width="2" height="1" fill="#dae8e0"/><rect x="3" y="9" width="1" height="1" fill="#607a6a"/><rect x="4" y="9" width="2" height="1" fill="#00e06e"/><rect x="2" y="10" width="3" height="1" fill="#607a6a"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="1" y="11" width="3" height="1" fill="#607a6a"/><rect x="0" y="12" width="2" height="1" fill="#607a6a"/></svg></li><li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="1" height="1" fill="#607a6a"/><rect x="10" y="2" width="1" height="1" fill="#607a6a"/><rect x="1" y="3" width="3" height="1" fill="#dae8e0"/><rect x="9" y="3" width="3" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="4" width="3" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="9" y="4" width="3" height="1" fill="#607a6a"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="4" y="6" width="1" height="1" fill="#dae8e0"/><rect x="5" y="6" width="3" height="1" fill="#00e06e"/><rect x="8" y="6" width="1" height="1" fill="#dae8e0"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#dae8e0"/><rect x="8" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="4" y="8" width="1" height="1" fill="#dae8e0"/><rect x="8" y="8" width="1" height="1" fill="#dae8e0"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="3" height="1" fill="#dae8e0"/><rect x="9" y="9" width="3" height="1" fill="#dae8e0"/></svg></li><li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="5" height="1" fill="#dae8e0"/><rect x="2" y="1" width="2" height="1" fill="#dae8e0"/><rect x="6" y="1" width="1" height="1" fill="#00e06e"/><rect x="9" y="1" width="2" height="1" fill="#dae8e0"/><rect x="1" y="2" width="1" height="1" fill="#dae8e0"/><rect x="6" y="2" width="1" height="1" fill="#00e06e"/><rect x="11" y="2" width="1" height="1" fill="#dae8e0"/><rect x="1" y="3" width="1" height="1" fill="#dae8e0"/><rect x="6" y="3" width="1" height="1" fill="#00e06e"/><rect x="11" y="3" width="1" height="1" fill="#dae8e0"/><rect x="0" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#00e06e"/><rect x="12" y="4" width="1" height="1" fill="#dae8e0"/><rect x="0" y="5" width="1" height="1" fill="#dae8e0"/><rect x="12" y="5" width="1" height="1" fill="#dae8e0"/><rect x="0" y="6" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="4" height="1" fill="#00e06e"/><rect x="6" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="8" y="6" width="4" height="1" fill="#00e06e"/><rect x="12" y="6" width="1" height="1" fill="#dae8e0"/><rect x="0" y="7" width="1" height="1" fill="#dae8e0"/><rect x="12" y="7" width="1" height="1" fill="#dae8e0"/><rect x="0" y="8" width="1" height="1" fill="#dae8e0"/><rect x="6" y="8" width="1" height="1" fill="#00e06e"/><rect x="12" y="8" width="1" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#dae8e0"/><rect x="6" y="9" width="1" height="1" fill="#00e06e"/><rect x="11" y="9" width="1" height="1" fill="#dae8e0"/><rect x="1" y="10" width="1" height="1" fill="#dae8e0"/><rect x="6" y="10" width="1" height="1" fill="#00e06e"/><rect x="11" y="10" width="1" height="1" fill="#dae8e0"/><rect x="2" y="11" width="2" height="1" fill="#dae8e0"/><rect x="6" y="11" width="1" height="1" fill="#00e06e"/><rect x="9" y="11" width="2" height="1" fill="#dae8e0"/><rect x="4" y="12" width="5" height="1" fill="#dae8e0"/></svg></li><li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="6" height="1" fill="#dae8e0"/><rect x="2" y="4" width="1" height="1" fill="#dae8e0"/><rect x="3" y="4" width="1" height="1" fill="#607a6a"/><rect x="4" y="4" width="1" height="1" fill="#dae8e0"/><rect x="6" y="4" width="1" height="1" fill="#607a6a"/><rect x="8" y="4" width="1" height="1" fill="#dae8e0"/><rect x="1" y="5" width="1" height="1" fill="#dae8e0"/><rect x="2" y="5" width="2" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="6" y="5" width="2" height="1" fill="#607a6a"/><rect x="8" y="5" width="1" height="1" fill="#dae8e0"/><rect x="9" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="10" y="5" width="1" height="1" fill="#00e06e"/><rect x="11" y="5" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="6" width="11" height="1" fill="#dae8e0"/><rect x="11" y="6" width="1" height="1" fill="#eb3c3c"/><rect x="0" y="7" width="13" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="1" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="9" width="2" height="1" fill="#dae8e0"/><rect x="4" y="9" width="1" height="1" fill="#607a6a"/><rect x="8" y="9" width="1" height="1" fill="#607a6a"/><rect x="9" y="9" width="2" height="1" fill="#dae8e0"/><rect x="11" y="9" width="1" height="1" fill="#607a6a"/><rect x="2" y="10" width="2" height="1" fill="#607a6a"/><rect x="9" y="10" width="2" height="1" fill="#607a6a"/></svg></li><li><svg class="px" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="1" height="1" fill="#00e06e"/><rect x="3" y="3" width="1" height="1" fill="#dae8e0"/><rect x="2" y="4" width="3" height="1" fill="#dae8e0"/><rect x="2" y="5" width="1" height="1" fill="#dae8e0"/><rect x="3" y="5" width="1" height="1" fill="#607a6a"/><rect x="4" y="5" width="1" height="1" fill="#dae8e0"/><rect x="5" y="5" width="1" height="1" fill="#607a6a"/><rect x="6" y="5" width="1" height="1" fill="#dae8e0"/><rect x="1" y="6" width="8" height="1" fill="#dae8e0"/><rect x="1" y="7" width="1" height="1" fill="#dae8e0"/><rect x="2" y="7" width="1" height="1" fill="#607a6a"/><rect x="3" y="7" width="1" height="1" fill="#dae8e0"/><rect x="4" y="7" width="1" height="1" fill="#607a6a"/><rect x="5" y="7" width="1" height="1" fill="#dae8e0"/><rect x="6" y="7" width="1" height="1" fill="#607a6a"/><rect x="7" y="7" width="5" height="1" fill="#dae8e0"/><rect x="0" y="8" width="13" height="1" fill="#dae8e0"/><rect x="0" y="9" width="12" height="1" fill="#dae8e0"/><rect x="1" y="10" width="9" height="1" fill="#dae8e0"/><rect x="2" y="11" width="1" height="1" fill="#607a6a"/><rect x="4" y="11" width="1" height="1" fill="#607a6a"/><rect x="6" y="11" width="1" height="1" fill="#607a6a"/><rect x="8" y="11" width="1" height="1" fill="#607a6a"/><rect x="10" y="11" width="1" height="1" fill="#607a6a"/><rect x="0" y="12" width="1" height="1" fill="#607a6a"/><rect x="2" y="12" width="1" height="1" fill="#607a6a"/><rect x="4" y="12" width="1" height="1" fill="#607a6a"/><rect x="6" y="12" width="1" height="1" fill="#607a6a"/><rect x="8" y="12" width="1" height="1" fill="#607a6a"/><rect x="10" y="12" width="1" height="1" fill="#607a6a"/><rect x="12" y="12" width="1" height="1" fill="#607a6a"/></svg></li><li class="q" aria-hidden="true">?</li>
+      </ul>
+      <p>Quiet hands, loud hands, long shots or a car window: the plan is for your record to shape the files you are offered and how they play out, so the Contractor hands out the kind of work you are good at, and pushes you on the kind you avoid.</p>
+      <p class="small">Not in the beta yet. This is an early beta, and adaptable playstyles is the first of more to come soon.</p>
+    </div>
+    <figure style="margin:0">
+      <a class="shot" href="img/app-stealth.jpg"><img src="img/app-stealth-640.jpg" width="640" height="360" loading="lazy" alt="The Contractor app at night on the STEALTH tab, with its knife picture."></a>
+      <figcaption>STEALTH, one of the six kinds of work. Soon the app picks up on which one you favour.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="footage" aria-labelledby="h-footage">
+  <div class="wrap">
+    <p class="kicker">Footage</p>
+    <h2 id="h-footage">Recorded on the job. Nothing staged but the outfits.</h2>
+    <div class="reel">
+      <figure><video controls muted loop playsinline preload="metadata" poster="img/beach-guard-take-640.jpg"><source src="video/knife-target.mp4" type="video/mp4"></video><figcaption>Knife target: a mark and his bodyguard on the beach, a knife, a shootout, and the bodyguard's uniform to leave in. 39 seconds.</figcaption></figure>
+      <figure><video controls muted loop playsinline preload="metadata" poster="img/app-stealth-day-640.jpg"><source src="video/contractor-app.mp4" type="video/mp4"></video><figcaption>The app, from the driver's seat: the groups, a debrief, your record and a drive-by file accepted. 22 seconds.</figcaption></figure>
+      <figure><video controls muted loop playsinline preload="metadata" poster="img/night-loot-640.jpg"><source src="video/disguise.mp4" type="video/mp4"></video><figcaption>Disguise: down a man by the graffiti wall, take his hoodie, walk away. 13 seconds.</figcaption></figure>
+      <figure><video controls muted loop playsinline preload="metadata" poster="img/app-lieutenant-640.jpg"><source src="video/contractor-app-night.mp4" type="video/mp4"></video><figcaption>The app at night: from the home screen tile to a contract accepted, and the police on their way. 14 seconds.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="fine" id="beta" aria-labelledby="h-beta">
+  <div class="wrap">
+    <p class="kicker">The fine print</p>
+    <h2 id="h-beta">Early beta. Read before use.</h2>
+    <p class="sub">The Contractor is honest about its tools. So are we.</p>
+    <ol>
+      <li><b>This is an early beta, with more to come soon.</b> It is playable and has been played: the app and its tile, contracts, the marks made for them and their bodyguards, cars, disguises, pay into Buckme and yacht parties.</li>
+      <li><b>Some of it is newer than its testing.</b> Speedboat chases, the agency's boat and inside man, and the finer disguise cover rules have been checked offline so far. Your reports are the next test.</li>
+      <li><b>Yacht parties seen from far away</b> can look as if the guests float above the deck: the game only loads a yacht's full shape up close. Within about 130 m everyone is put on the decks.</li>
+      <li><b>Reloading the scripts in the middle of a contract</b> drops that contract. The client is not refunded. Neither are you.</li>
+      <li><b>If the game ever closes on you,</b> send <code>vise.log</code> from beside <code>vodka.exe</code>. Its last lines say what happened.</li>
+      <li><b>Keep free space on your drive.</b> With the drive full, the game and its logs cannot write.</li>
+      <li><b>Disguises work for Lucia and Jason as themselves.</b> With a protagonist-swap mod set to someone else, the app says so and you keep your own clothes.</li>
+      <li><b>Nothing touches your saves.</b> Progress is kept in the mod's own file. Uninstalling leaves it for next time.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<section class="about" id="download" aria-labelledby="h-download">
+  <div class="wrap">
+    <span class="label">Out of character</span>
+    <h2 id="h-download">Download and install</h2>
+    <div class="warnbox"><p><b>Early beta (v2.0 beta 1).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
+    <p><a class="js-download" href="#download"><b>Download Zazatsar-Hitman-Mod-Beta.zip</b></a> from the Releases page.</p>
+    <h3>What you need</h3>
+    <ul>
+      <li>GTA VI (build 1.0.2.1) running on PC through <a href="https://github.com/skuza-oss/vodka">VODKA</a>.</li>
+      <li>That is all. The VISE script extender, its plugins and everything the mod uses are in the download.</li>
+    </ul>
+    <h3>Install</h3>
+    <ol>
+      <li>Close the game.</li>
+      <li>Unzip the download anywhere and double-click <code>Install.cmd</code>. It finds VODKA by itself, or asks where <code>vodka.exe</code> is.</li>
+      <li>Start the game as usual. Take your phone out (Up arrow or D-pad up), then pick the cicada tile, or press <b>RB</b> (<b>Q</b>).</li>
+    </ol>
+    <p>To uninstall, close the game and double-click <code>Uninstall.cmd</code>. Nothing of VODKA's is changed and nothing goes into the game folder.</p>
+    <h3>Credits and terms</h3>
+    <p>The Contractor by ZazaTsar (the Zazatsar Hitman Mod) &copy; 2026 ZazaTsar. All rights reserved. You are welcome to download, install and play it. Please do not re-upload it, sell it, or publish changed copies without permission. Link people here instead.</p>
+    <ul>
+      <li>VISE, the VI Script Extender, and Luau: MIT licence, included in the download.</li>
+      <li><code>drug-inv.asi</code> comes from the Drug Dealer mod and belongs to its author.</li>
+      <li>VODKA by skuza (GPL-3.0-or-later). None of it is bundled.</li>
+    </ul>
+    <p>A fan-made mod. Not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or IO Interactive. All trademarks belong to their owners.</p>
+  </div>
+</section>
+
+<footer class="site-foot"><div class="wrap">The Contractor by ZazaTsar &middot; early beta, more to come soon &middot; <a href="#top">back to the top</a></div></footer>
+
+<dialog id="lb" aria-label="Picture viewer">
+  <button class="lb-prev" type="button">&larr; Prev</button>
+  <button class="lb-next" type="button">Next &rarr;</button>
+  <button class="lb-close" type="button">Close &times;</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</dialog>
+
+<script>
+// GitHub links from the page's own address (owner.github.io/repo), so the
+// page needs no editing when the repo is named.
+(function () {
+  var m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  var repo = location.pathname.split('/').filter(Boolean)[0];
+  if (!m || !repo) return;
+  var base = 'https://github.com/' + m[1] + '/' + repo;
+  document.querySelectorAll('.js-download').forEach(function (a) { a.href = base + '/releases/latest'; });
+  document.querySelectorAll('.js-issues').forEach(function (a) { a.href = base + '/issues/new/choose'; });
+})();
+// Picture viewer: every .shot link opens in the dialog, with prev/next.
+(function () {
+  var lb = document.getElementById('lb');
+  if (!lb || !lb.showModal) return;
+  var shots = Array.prototype.slice.call(document.querySelectorAll('a.shot'));
+  var img = lb.querySelector('img'), cap = lb.querySelector('figcaption'), at = 0;
+  function show(i) {
+    at = (i + shots.length) % shots.length;
+    var a = shots[at], fig = a.closest('figure'), c = fig && fig.querySelector('figcaption');
+    img.src = a.getAttribute('href'); img.alt = a.querySelector('img').alt;
+    cap.textContent = c ? c.textContent : '';
+  }
+  shots.forEach(function (a, i) {
+    a.addEventListener('click', function (e) { e.preventDefault(); show(i); lb.showModal(); });
+  });
+  lb.querySelector('.lb-close').onclick = function () { lb.close(); };
+  lb.querySelector('.lb-prev').onclick = function () { show(at - 1); };
+  lb.querySelector('.lb-next').onclick = function () { show(at + 1); };
+  lb.addEventListener('click', function (e) { if (e.target === lb) lb.close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.open) return;
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+})();
+</script>
+</body>
+</html>

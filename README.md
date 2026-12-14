@@ -1,0 +1,142 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="The Contractor by ZazaTsar: early beta" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
+  <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
+  <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%201-eafff2?style=for-the-badge" alt="Version 2.0 beta 1">
+</p>
+
+<h3 align="center">Your phone buzzes. A name, a place, a price.<br>How it ends is up to you.</h3>
+
+<p align="center">
+  <b><a href="../../releases/latest">⬇ Download the beta</a></b> ·
+  <a href="#install-in-one-minute">Install</a> ·
+  <a href="#-this-is-an-early-beta">Beta notes</a> ·
+  <a href="../../issues/new/choose">Report a bug</a>
+</p>
+
+---
+
+> [!WARNING]
+> **This is an early beta.** It is fully playable and has been played in the game, but some of the newest features have only been tested offline. Expect rough edges, and please [report what you find](../../issues/new/choose). Every report makes the next build better.
+
+## The Contractor is a hitman career inside your phone
+
+**The Contractor by ZazaTsar** adds **the Contractor**, a new app on your in-game phone, with its own cicada tile on the home screen. Open it to take contracts on marks around Leonida. Each one is a real person made for the job: they walk their routine, take calls and drive around, and the bigger files come with an armed detail of bodyguards.
+
+Take the job in any way you like. Walk up in a stolen uniform and leave without anyone looking twice. Line up a long shot from a rooftop. Run the mark's car off the road. Or go loud and live with five stars.
+
+Then you get paid, into Buckme, and **rated**.
+
+## Features
+
+### 🎯 Six kinds of work
+| | |
+|---|---|
+| **HITS** | Find the mark, finish the job, walk away. |
+| **STEALTH** | Get close without anyone knowing you were there. |
+| **KIDNAPPINGS & INTERROGATIONS** | Take the mark alive and deliver them to the client's crew at the meet. |
+| **LONG SHOTS** | Patience, distance and one clean shot. |
+| **DRIVE-BYS** | The mark is on the road, and the kill only counts from a car. |
+| **WORK AT SEA** | Crash a **superyacht party** full of guests in swimwear and security on every deck, or chase a mark across the water on a **Speeder 700 GT** with security boats behind. |
+
+### 🕴️ Disguises that work like the real thing
+- **Take the clothes off a body.** Knock out or kill someone of your character's sex, hold a button and wear their exact outfit, with the same cut and colours.
+- **Disguises have roles.** A bodyguard's suit lets you walk with the detail, and a police uniform gets you close while they're calm.
+- **The enforcer sees through you.** Linger in front of the detail's lead and a **SUSPICION** meter starts to fill. Running, raising a gun or standing over a body fills it faster.
+- **A fresh disguise clears every wanted star**, because the police lose your description until your cover is blown.
+
+### 🛡️ Marks with real protection
+- **One to three armoured bodyguards** on the bigger files. They warn you off, close ranks, and turn on you while the mark runs.
+- **Bodies get found.** If the detail spots one, they go on alert and move the mark somewhere new.
+- **Perimeter walks.** Now and then one bodyguard walks the edge alone. That's your moment, and your new outfit.
+
+### 🏆 Earn your rating, then your rank
+Every paid contract is rated, and the rating decides the pay:
+
+| Rating | Pay | What it takes |
+|---|---|---|
+| **SILENT ASSASSIN** | 100% | Nobody alerted, no warnings, no body found, nobody else dead, no police |
+| **PROFESSIONAL** | 80% | Clean, but not invisible |
+| **CONTRACTOR** | 60% | The job got done |
+| **BUTCHER** | 35% | ...the job got done |
+
+Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN → ASSET → OPERATIVE → SPECIALIST → PHANTOM → CICADA**.
+
+### 📱 A full app, built into the game's phone
+- A **dossier** on every contract, with the detail and the mark's routine.
+- The **detail's live state** on the job page.
+- A **debrief** after every payout.
+- Your **record and rank**.
+- Objectives shown the same way as the game's own missions, and the target area marked on your map. **Your own waypoint is never touched.**
+
+### 🧰 The agency has your back
+- A **boat waiting at the shore** for work at sea.
+- An **inside man with a spare uniform** on stealth files that have a bodyguard detail.
+- An **unlocked getaway car** near the body on hot files.
+
+## What you need
+
+- **GTA VI (build 1.0.2.1)** running on PC through **[VODKA](https://github.com/skuza-oss/vodka)**.
+- That's it. The script extender (VISE), its plugins and all the mod's files are **included in the download**. You don't need any other mod.
+
+## Install in one minute
+
+1. **Close the game.**
+2. Download **`Zazatsar-Hitman-Mod-Beta.zip`** from **[Releases](../../releases/latest)** and unzip it anywhere.
+3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
+4. Start the game as usual.
+
+**In the game:** take your phone out (**Up arrow** / **D-pad up**), then tap the **cicada tile** or press **RB** (**Q** or **mouse button 5**).
+
+**To uninstall:** close the game and double-click **`Uninstall.cmd`**. Nothing of VODKA's is changed, nothing goes into the game folder, and your saves are never touched.
+
+## 🧪 This is an early beta
+
+**Played and working in the game:**
+- the phone app and its tile
+- contracts, the marks made for them and their bodyguards, and cars
+- disguises taken from bodies
+- pay into Buckme
+- the objective line
+- yacht parties
+
+**Tested offline so far, and in your hands next:**
+- speedboat chases
+- the agency's boat and inside man
+- the disguise cover rules
+- fine-tuning of yacht decks up close
+
+**Known issues:**
+- **Yacht parties from far away:** the game only loads a yacht's full shape up close, so from a distance guests can look as if they're floating. Within about 130 m everyone is put on the decks.
+- **Reloading the scripts in the middle of a contract** drops that contract.
+- **Keep free space on your drive.** When the drive is full, the game and its logs can't write.
+
+### Found a bug?
+Open an **[issue](../../issues/new/choose)** and attach **`vise.log`**, which sits beside `vodka.exe`. If the game ever closes on you, the last lines of that log say exactly what happened.
+
+## FAQ
+
+**Does it touch my save?** No. The mod keeps its own progress file, and your game saves are never edited.
+
+**Will it break with other mods?** It installs beside VODKA and keeps any VISE setup you already have. If another mod has its own `xinput1_4.dll` in that folder, the installer stops without changing anything.
+
+**Can I play as Lucia or Jason?** Both. You can only wear clothes from someone of your character's sex.
+
+**VODKA updated and the app disappeared?** Run `Install.cmd` again. It puts back what's missing and keeps your progress.
+
+## Credits & terms
+
+**The Contractor by ZazaTsar** © 2026 ZazaTsar. All rights reserved.
+You're welcome to download, install and play it. Please **don't re-upload, sell, or publish changed copies** of it without permission. Link people to this page instead.
+
+- **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
+- **drug-inv.asi** comes from the Drug Dealer mod and belongs to its author.
+- **VODKA** by skuza (GPL-3.0-or-later). None of it is bundled here.
+
+*This is a fan-made mod. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or IO Interactive. All trademarks belong to their owners.*
+
+<p align="center"><img src="assets/cicada.png" width="64" alt="cicada"><br><sub>The Contractor is watching.</sub></p>

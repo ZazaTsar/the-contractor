@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05120b"/><stop offset="1" stop-color="#0d2a19"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#1f5c36" stroke-width="1" opacity="0.45"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.2" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#39ff88" stop-opacity="0.28"/><stop offset="1" stop-color="#39ff88" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <rect width="1200" height="360" fill="url(#grid)"/>
+  <rect width="1200" height="360" fill="url(#glow)"/>
+  <g fill="none" stroke="#39ff88" stroke-width="3">
+    <path d="M40 40h40M40 40v40M1160 40h-40M1160 40v40M40 320h40M40 320v-40M1160 320h-40M1160 320v-40"/>
+  </g>
+  <!-- cicada mark -->
+  <g transform="translate(250 180)" stroke="#39ff88" stroke-width="5" fill="none" stroke-linejoin="round">
+    <ellipse cx="0" cy="-62" rx="30" ry="22" fill="#0b2516"/>
+    <circle cx="-24" cy="-70" r="9" fill="#39ff88"/><circle cx="24" cy="-70" r="9" fill="#39ff88"/>
+    <path d="M-36 -40 Q-120 10 -70 110 Q-30 60 -14 -30 Z" fill="#103a22" opacity="0.9"/>
+    <path d="M36 -40 Q120 10 70 110 Q30 60 14 -30 Z" fill="#103a22" opacity="0.9"/>
+    <path d="M-22 -40 L22 -40 L18 70 Q0 100 -18 70 Z" fill="#0b2516"/>
+    <path d="M-18 -10H18M-19 15H19M-18 40H18"/>
+  </g>
+  <text x="430" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" letter-spacing="6" fill="#39ff88">NO NAMES. NO FACES. ONLY NUMBERS.</text>
+  <text x="426" y="222" font-family="Impact, 'Arial Narrow', sans-serif" font-size="78" letter-spacing="3" fill="#eafff2">THE CONTRACTOR</text><text x="432" y="262" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" letter-spacing="8" fill="#39ff88">BY ZAZATSAR</text>
+  <text x="430" y="306" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#a8d8b8">Hit contracts, disguises and silent kills for GTA VI on PC (VODKA)</text>
+  <g transform="translate(980 60)">
+    <rect width="150" height="44" rx="6" fill="#ff3b5c"/>
+    <text x="75" y="30" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" font-size="20" letter-spacing="4" fill="#fff">EARLY BETA</text>
+  </g>
+</svg>
