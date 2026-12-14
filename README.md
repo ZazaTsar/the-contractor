@@ -131,11 +131,11 @@ Open an **[issue](../../issues/new/choose)** and attach **`vise.log`**, which si
 
 ## Credits & terms
 
-**The Contractor by ZazaTsar** © 2026 ZazaTsar. **Free and open source** under the [GNU GPL v3.0 or later](LICENSE).
+**The Contractor by ZazaTsar** © 2026 ZazaTsar. **Free and open source** under the [GNU GPL v3.0 only](LICENSE), with [additional terms](ADDITIONAL-TERMS.md).
 
 The full source is in this repository: the scripts in [`src/scripts`](src/scripts), the two plugins' C code in [`src/plugins`](src/plugins), and the installer in [`installer`](installer). [SOURCE.md](SOURCE.md) explains what each file in the download is, what the plugins do, how to build them, and the checksums to check a download against.
 
-You may share, study and change it. If you publish a changed version, the GPL asks you to keep it under the same licence, publish its source, and keep the credit to ZazaTsar.
+You may share, study and change it. If you publish a changed version, it must stay under the same licence with its source, keep the credit "Based on The Contractor by ZazaTsar", say clearly that it is changed, and use **its own name and logo** (not "The Contractor by ZazaTsar", "ZazaTsar" or the cicada). The website, screenshots and videos are not under the GPL: all rights reserved. Full wording: [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 - **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
 - **drug-inv.asi** comes from the Drug Dealer mod and belongs to its author.

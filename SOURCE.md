@@ -1,6 +1,6 @@
 # Source code and how the release is built
 
-The Contractor by ZazaTsar is free and open source under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)). This page says what every file in the release zip is, where its source is, and how to check it.
+The Contractor by ZazaTsar is free and open source under the **GNU General Public License v3.0 only** ([LICENSE](LICENSE)), with [additional terms](ADDITIONAL-TERMS.md) on credit, marking changed versions, and the name and logo. This page says what every file in the release zip is, where its source is, and how to check it.
 
 ## Layout
 
@@ -46,9 +46,10 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 ## SHA-256 of the release files
 
 ```
+b083fd36a841bf96268a8ba9f26ef87c9ccf3be1c71db9fac85c2d455d2bba6e  ADDITIONAL-TERMS.txt
 a84e3b546f6104683a196e929067e2709bccb8a02727960e56ed2d66ae098e40  Install.cmd
 e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052  LICENSE.txt
-fbbcb6f760a2c80c71f70a86e6690ec68714f1815bd334257fc8e68b61f13ce9  README.txt
+e06237968924146dc2179f09b8beaf3a63e1d93b920351f618a4065a3040f180  README.txt
 f1fa7e08c4cdac3fcf971b815faa6510052dd475f44dbb2c574a63985b155159  Tracker-Overlay-Off.cmd
 5741cfcd5eabeb745a19b37dda01ce409b98daeb480b9a37d61ed43dee8738f2  Tracker-Overlay-On.cmd
 b2394fd9ab555aae761566fc055c0cd17b08ef728745c9089621c0f50e49b4ce  Uninstall.cmd

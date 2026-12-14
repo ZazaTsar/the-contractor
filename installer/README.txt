@@ -167,10 +167,12 @@ The mod's own readme (scripts\contractor.readme.txt) has more.
 SOURCE AND CREDITS
 ------------------
 The Contractor by ZazaTsar (c) 2026 ZazaTsar. Free and open source under the GNU General
-Public License v3.0 or later (LICENSE.txt): the mod's scripts, its plugins (contractor-pay.asi,
-contractor-dress.asi), installer and pictures. Source code, and how to build every file of
-ours from it: https://github.com/ZazaTsar/the-contractor . You may share and change it; changed
-copies must stay under the same licence, with their source, and keep this credit.
+Public License v3.0 only (LICENSE.txt), with the additional terms in ADDITIONAL-TERMS.txt: the
+mod's scripts, its plugins (contractor-pay.asi, contractor-dress.asi), installer and pictures.
+Source code, and how to build every file of ours from it:
+https://github.com/ZazaTsar/the-contractor . You may share and change it; changed copies must
+stay under the same licence with their source, keep the credit "Based on The Contractor by
+ZazaTsar", say they are changed, and use their own name and logo.
   * VISE, the VI Script Extender, and Luau: MIT licence, texts in files\licenses. The VISE
     helper libraries in scripts\lib (game_ui, vise_helpers and the other *_helpers) are VISE's.
   * drug-inv.asi comes from the Drug Dealer mod and belongs to it; it is the same file.
