@@ -49,6 +49,19 @@
 // composer makes looks of). The body is still the record's base slot (13 Dec: all of its pieces are
 // the body's own, "managed" kits: head, hair, skin; none is a garment), so nothing of the clothes
 // worn before stays.
+// Version 7: "request" (whole looks, contractor_cover.luau's characters):
+//                        contractor_dress: <id> <character hex> request <collection hex>
+//   The script fills an outfit collection with natives (MISC::_REQUEST_OUTFIT_COLLECTION,
+//   _INSERT_OUTFIT_COLLECTION_ITEM: another adult's head, skin and body, and clothes). The game
+//   only loads a collection when its own outfit request routine is called on it, which scripts
+//   cannot reach; and it leaves out any piece whose content tag is not switched on (the set it
+//   fills from the played lead's own body). So this job switches on the tag of every piece in the
+//   collection (the game's own switch) and asks for the collection, as the game does for a lead's
+//   outfit. The script then waits for MISC::_HAS_OUTFIT_REQUEST_LOADED and puts the look on with
+//   INVENTORY::_APPLY_INVENTORY_ITEM_TO_PED. Result 6 asked for (0x18: tags switched on now,
+//   0x1C: pieces in the collection), 7 refused. The tags stay on (they only let pieces on).
+//   Method (the request routine, the content tags, request then apply): from Modmee Character
+//   Editor (GPL-3.0), which credits Z-ROX: credit KLVS and Z-ROX. No code of either is used.
 // Every step goes to bin\contractor-dress.log. Game build 1.0.2.1 only (checked by its PE header
 // and by the first bytes of every routine called); anything else and it does nothing.
 
@@ -58,7 +71,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define VERSION 6
+#define VERSION 7
 #define MAGIC_KEY 0xE8
 
 static const uint64_t SPOTS[] = { 0x5D0000000000ull, 0x4D0000000000ull, 0x3D0000000000ull, 0x2D0000000000ull };
@@ -81,6 +94,11 @@ static uintptr_t game = 0;
 #define R_UNLOCK 0x04D9DAB0
 #define R_RECORD_OF 0x02778940  // outfit record of a look: (const u8 *look) -> record (token at +0x3D8)
 #define R_DRESS 0x019E4E60      // dress a ped at once:   (ped, const u8 *look, u8 mode, u64 token, block, block) -> u8
+#define R_REQUEST 0x027993D0    // ask for a state's pieces: (u32 state, i32 owner 6, const u64 a[4], const u64 b[4]) -> u8
+                                //   (takes the composer's lock itself: never called under it)
+#define R_CT_OF 0x03E49960      // a piece's entry:       (u32 kit, u32 variant, u32 0) -> entry (content tag at +8)
+#define R_CT_ON 0x02776A40      // a content tag on:      (u64 tag) (does nothing for one already on)
+#define CT_WOMEN_LOWER 0xE70F1EC058679A99ull   // left to the game: the women's lower layer, worn only with it
 #define D_THE_LOCK 0x07895AB8
 #define D_RECORDS 0x078ABA10    // the leads' outfit records: pointer, then u16 count at +8; 0x948 bytes each
 #define D_LOCAL_PLAYER 0x0AB56E38
@@ -100,6 +118,9 @@ static const struct { uint32_t rva; uint8_t bytes[8]; } CODE[] = {
     { R_UNLOCK, { 0x48, 0x8B, 0x01, 0xFF, 0x49, 0x10, 0x75, 0x2A } },
     { R_RECORD_OF, { 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48 } },
     { R_DRESS, { 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC, 0x90, 0x00 } },
+    { R_REQUEST, { 0x41, 0x56, 0x56, 0x57, 0x53, 0x48, 0x81, 0xEC } },
+    { R_CT_OF, { 0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x89 } },
+    { R_CT_ON, { 0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x53, 0x48 } },
 };
 
 typedef void (*fn_alloc)(uint32_t *out, uint8_t *reused, uint8_t kind);
@@ -111,6 +132,9 @@ typedef void (*fn_make)(uint8_t *out, uint64_t entry, uint8_t one, const uint8_t
 typedef uint8_t (*fn_add_look)(uint32_t state, const uint8_t *look, uint8_t a, uint32_t b);
 typedef void (*fn_lock)(uintptr_t lock);
 typedef uint64_t (*fn_record_of)(const uint8_t *look);
+typedef uint8_t (*fn_request)(uint32_t state, int32_t owner, const uint64_t *a, const uint64_t *b);
+typedef uint64_t (*fn_ct_of)(uint32_t kit, uint32_t variant, uint32_t zero);
+typedef void (*fn_ct_on)(uint64_t tag);
 typedef uint8_t (*fn_dress)(uint64_t ped, const uint8_t *look, uint8_t mode, uint64_t token, const uint8_t *b0, const uint8_t *b1);
 #define AT(t, rva) ((t)(game + (rva)))
 
@@ -210,7 +234,7 @@ typedef struct { uint32_t c, v; } Piece;
 
 static CRITICAL_SECTION cs;
 #define MAX_WEAR 32
-static struct { uint32_t id, who, back; uint8_t look[12]; int n_wear; Piece wear[MAX_WEAR]; } want, doing;
+static struct { uint32_t id, who, back, request; uint8_t look[12]; int n_wear; Piece wear[MAX_WEAR]; } want, doing;
 static uint32_t answered = 0;
 #define RETRIES 10
 #define RETRY_MS 400
@@ -493,6 +517,47 @@ static int dress_made(int *result)
     return 0;
 }
 
+// "request": every piece's content tag on, then the collection asked for (see version 7).
+static void run_request(void)
+{
+    static Piece list[MAX_PIECES];
+    int n = -1, tags = 0, asked = 0;
+    AT(fn_lock, R_LOCK)(game + D_THE_LOCK);
+    __try {
+        uint64_t e = AT(fn_entry, R_ENTRY)(doing.request);
+        n = e >= 0x10000 ? entry_pieces(e, list, MAX_PIECES) : -1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        n = -1;
+    }
+    AT(fn_lock, R_UNLOCK)(game + D_THE_LOCK);
+    if (n <= 0) {
+        say("request %u: collection 0x%x holds nothing readable; not asked for", doing.id, doing.request);
+        job_nb = 0, job_nc = 0;
+        answer(7);
+        return;
+    }
+    __try {
+        for (int i = 0; i < n; i++) {
+            uint64_t entry = AT(fn_ct_of, R_CT_OF)(list[i].c, list[i].v, 0);
+            int ok = 1;
+            uint64_t tag = entry >= 0x10000 ? peek64((uintptr_t)entry + 8, &ok) : 0;
+            if (ok && tag != 0 && tag != CT_WOMEN_LOWER) {
+                AT(fn_ct_on, R_CT_ON)(tag);
+                tags++;
+            }
+        }
+        __declspec(align(32)) uint64_t a[4] = { 0 }, b[4] = { 0 };
+        asked = AT(fn_request, R_REQUEST)(doing.request, 6, a, b) != 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        say("  the request faulted (code 0x%08lx)", GetExceptionCode());
+        asked = 0;
+    }
+    say("request %u: collection 0x%x, %d pieces, %d content tags on; asked for: %s", doing.id, doing.request, n,
+        tags, asked ? "yes" : "refused");
+    job_nb = tags, job_nc = n;
+    answer(asked ? 6 : 7);
+}
+
 static void run_job(void)
 {
     EnterCriticalSection(&cs);
@@ -507,6 +572,10 @@ static void run_job(void)
         retry_id = 0, tries = 0;
     tries++;
     answered = doing.id;
+    if (doing.request) {
+        run_request();
+        return;
+    }
     int result = 2, nb = 0, nc = 0;
     if (again) {
         // A retry: the look made on the first try, dressed again.
@@ -718,6 +787,18 @@ static void handle(const char *line)
         return;
     uint8_t look[12] = { 0 };
     int back = strcmp(what, "back") == 0;
+    if (strcmp(what, "request") == 0) {
+        unsigned coll = 0;
+        if (sscanf(p + 18 + used, " %x", &coll) != 1 || (coll & 0xFFFF) == 0xFFFF)
+            return;
+        EnterCriticalSection(&cs);
+        want.id = id, want.who = who, want.back = 0, want.request = coll;
+        memset(want.look, 0, 12);
+        want.n_wear = 0;
+        LeaveCriticalSection(&cs);
+        put32(0x10, get32(0x10) + 1);
+        return;
+    }
     int wear = strcmp(what, "wear") == 0, add = strcmp(what, "add") == 0;
     if (wear || add) {
         // Pieces "kkkkkkkk:vvvvvvvv", gathered under the request's id until its "wear" line.
@@ -742,7 +823,7 @@ static void handle(const char *line)
             return;
         }
         EnterCriticalSection(&cs);
-        want.id = id, want.who = who, want.back = 0;
+        want.id = id, want.who = who, want.back = 0, want.request = 0;
         memset(want.look, 0, 12);
         want.n_wear = pend_n;
         memcpy(want.wear, pend, pend_n * sizeof(Piece));
@@ -759,7 +840,7 @@ static void handle(const char *line)
                 return;
     }
     EnterCriticalSection(&cs);
-    want.id = id, want.who = who, want.back = (uint32_t)back;
+    want.id = id, want.who = who, want.back = (uint32_t)back, want.request = 0;
     memcpy(want.look, look, 12);
     want.n_wear = 0;
     LeaveCriticalSection(&cs);

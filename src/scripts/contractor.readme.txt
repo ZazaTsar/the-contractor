@@ -223,8 +223,29 @@ DISGUISES (scripts\contractor_cover.luau, a script of its own): walk up to someo
 knocked out or killed, on foot. From 3.5 m a TAKE DISGUISE prompt floats above them (before the
 game's own OPEN one, which needs you closer): press its button, or hold B, or press in both
 sticks, for 0.7 s. You put on their clothes and the police lose your description: every
-wanted star comes off (a yacht party's five-star hold ends too), and for three minutes a
-stealth file's mark does not make you. The cover is blown if you are seen committing a crime
+wanted star comes off (a yacht party's five-star hold ends too), and a stealth file's mark does
+not make you. The cover holds until someone sees through it (CONFIG seconds: 0; set a number
+of seconds for a cover that wears off).
+Police clothes keep their own law: stations, impound lots and other restricted ground are open
+to you and officers overlook small crimes, but hurting an officer, or hurting a second person in
+front of the police (within two minutes), blows the cover. A car the police are looking for does
+not blow a cover when no officer sees you get in: it is marked, and the cover holds until an
+officer near you sees you in it (leave the car and it no longer matters).
+Every disguise knows what it is (a police uniform, a guard's, work clothes, airport staff, a
+boat crew, fire gear, a medic's, the military (combat troops and navy pilots), the navy, a workplace's staff: every service person of the game,
+by their model) and who can see through it: the senior ones of its kind (a tactical officer or
+SWAT, the head of security, the site supervisor, a pilot, the captain, a doctor, the manager).
+Where they see you, a suspicion meter fills under the disguise's chip, in a few seconds close up;
+full, the cover is blown. People in the same clothes notice you only when you linger right next
+to them, and anyone of the kind, or the police, when you run, raise a gun or stand over a body
+where they see it (in police clothes only the look counts). Bodyguards keep their own meter.
+Uniforms carry a vehicle keycard (the last line of the disguise's list): police vehicles, military
+vehicles, navy vessels (military vehicles and boats), aircraft for airport staff, boats for a boat
+crew, construction vehicles (forklifts, diggers, bulldozers, cranes, tippers) for work clothes,
+fire trucks, ambulances, security vans; and any vehicle of the workplace whose clothes you wear.
+The vehicle you get into is unlocked, needs no hotwiring and is yours: taking it is no crime. A
+police version of a civilian model (a police Buffalo) opens only when the game says it belongs
+to the police. The cover is blown if you are seen committing a crime
 in the new clothes (a new wanted level), or if a bodyguard detail sees through the disguise and
 draws on you: then the police have your new clothes and the stars you had come back. One body
 gives one disguise. After a disguise goes on, the next one waits 75 seconds: press the prompt

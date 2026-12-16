@@ -234,7 +234,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
   </ul>
   <a class="get js-download" href="#download">Download beta</a>
 </nav>
-<div class="beta-strip">EARLY BETA &middot; v2.0 beta 3 &middot; open source &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
+<div class="beta-strip">EARLY BETA &middot; v2.0 beta 4 &middot; open source &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
 
 <header class="hero">
   <img src="img/hero-yacht.jpg" width="1920" height="1026" alt="A white superyacht at anchor off Vice City's beach, the player's speedboat alongside. The message at top left reads: CONTRACTOR: You're close. Enzo Reyes is around here. Give me a moment to spot them.">
@@ -370,10 +370,12 @@ h4.ic{display:flex;align-items:center;gap:12px}
     <ol class="steps">
       <li><span class="n">01</span><h4>Take it off a body</h4><p>Knock someone out, or worse. Hold B over them, or press both sticks, or tap the TAKE DISGUISE prompt. Every button can be changed, and a knocked-out body keeps its prompt until they get up.</p></li>
       <li><span class="n">02</span><h4>Their actual clothes</h4><p>Every piece is named as you put it on: shades, necklace, bracelet, shorts. Their look, not a costume.</p></li>
-      <li><span class="n">03</span><h4>A clean slate</h4><p>A fresh disguise clears every wanted star. The police lose your description, and nobody knows your face for 3:00.</p></li>
-      <li><span class="n">04</span><h4>Every outfit has a role</h4><p>A bodyguard's uniform lets you walk with the detail. A police uniform gets you close while they are calm. Swimwear gets you onto the beach, and onto the yacht.</p></li>
-      <li><span class="n">05</span><h4>The enforcer sees through you</h4><p>Linger in front of the detail's lead and a SUSPICION meter fills. Running, a raised gun or standing over a body fills it faster.</p></li>
-      <li><span class="n">06</span><h4>Cover blown</h4><p>Get seen doing what you came for and it is over: crime reported, and the next disguise waits 75 seconds.</p></li>
+      <li><span class="n">03</span><h4>A clean slate</h4><p>A fresh disguise clears every wanted star. The police lose your description, and the cover holds until someone sees through it.</p></li>
+      <li><span class="n">04</span><h4>Every uniform has a role</h4><p>Police, security, construction, airport staff, boat crews, firefighters, medics, the military, the navy. Their people take you for one of them, and their ground is open: the station, the site, the runway, the base.</p></li>
+      <li><span class="n">05</span><h4>Seniors look closer</h4><p>SWAT, the site supervisor, the head of security, the captain. Linger in front of them and the SUSPICION meter fills. Running, a raised gun or standing over a body fills it faster.</p></li>
+      <li><span class="n">06</span><h4>The law in uniform</h4><p>As police, small crimes are overlooked. Hurt an officer, or a second person in front of them, and the cover is gone. A marked car taken unseen holds until an officer sees you in it.</p></li>
+      <li><span class="n">07</span><h4>Their keys too</h4><p>Each uniform carries a vehicle keycard: police cars, military vehicles, navy boats, aircraft, forklifts, fire trucks, ambulances. No hotwiring, and no crime for taking them.</p></li>
+      <li><span class="n">08</span><h4>Cover blown</h4><p>Get seen doing what you came for and it is over: crime reported, and the next disguise waits 75 seconds.</p></li>
     </ol>
     <figure class="banner">
       <a class="shot" href="img/beach-take.jpg"><img src="img/beach-take.jpg" width="1920" height="1026" loading="lazy" alt="On a busy beach, the player standing over a man he knocked down, the prompt TAKE DISGUISE above. The message reads: You are in their clothes: shades, necklace, bracelet, shorts. Nobody knows your face for 3:00."></a>
@@ -513,8 +515,9 @@ h4.ic{display:flex;align-items:center;gap:12px}
     <p class="sub">The Contractor is honest about its tools. So are we.</p>
     <ol>
       <li><b>This is an early beta, with more to come soon.</b> It is playable and has been played: the app and its tile, contracts, the marks made for them and their bodyguards, cars, disguises, pay into Buckme and yacht parties.</li>
-      <li><b>Some of it is newer than its testing.</b> Speedboat chases, the agency's boat and inside man, and the finer disguise cover rules have been checked offline so far. Your reports are the next test.</li>
+      <li><b>Some of it is newer than its testing.</b> Speedboat chases, the agency's boat and inside man, the finer disguise cover rules, recognising every uniform, suspicion for every disguise and vehicle keycards have been checked offline so far. Your reports are the next test.</li>
       <li><b>Yacht parties seen from far away</b> can look as if the guests float above the deck: the game only loads a yacht's full shape up close. Within about 130 m everyone is put on the decks.</li>
+      <li><b>Keycards and police versions of civilian cars:</b> most police cars are a civilian model in police colours, and those open only when the game says the car belongs to the police. If one stays locked, send the <code>keycard:</code> lines of <code>vise.log</code>.</li>
       <li><b>Reloading the scripts in the middle of a contract</b> drops that contract. The client is not refunded. Neither are you.</li>
       <li><b>If the game ever closes on you,</b> send <code>vise.log</code> from beside <code>vodka.exe</code>. Its last lines say what happened.</li>
       <li><b>Keep free space on your drive.</b> With the drive full, the game and its logs cannot write.</li>
@@ -530,8 +533,8 @@ h4.ic{display:flex;align-items:center;gap:12px}
   <div class="wrap">
     <span class="label">Out of character</span>
     <h2 id="h-download">Download and install</h2>
-    <div class="warnbox"><p><b>Early beta (v2.0 beta 3).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
-    <p><a class="js-download" href="#download"><b>Download The-Contractor-by-ZazaTsar-v2.0-beta.3.zip</b></a> from the Releases page.</p>
+    <div class="warnbox"><p><b>Early beta (v2.0 beta 4).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
+    <p><a class="js-download" href="#download"><b>Download The-Contractor-by-ZazaTsar-v2.0-beta.4.zip</b></a> from the Releases page.</p>
     <h3>What you need</h3>
     <ul>
       <li>GTA VI (build 1.0.2.1) running on PC through <a href="https://github.com/skuza-oss/vodka">VODKA</a>.</li>
@@ -548,6 +551,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
     <p>The Contractor by ZazaTsar &copy; 2026 ZazaTsar. Free and open source under the GNU General Public License v3.0 only, with additional terms. The full source, what every file in the download is, and how to build and check it are on <a class="js-repo" href="#download">GitHub</a>. You may share, study and change it. A changed version you publish stays under the same licence with its source, keeps the credit &ldquo;Based on The Contractor by ZazaTsar&rdquo;, says it is changed, and uses its own name and logo. This website, its screenshots and videos are not under the GPL: all rights reserved.</p>
     <ul>
       <li>VISE, the VI Script Extender, and Luau: MIT licence, included in the download.</li>
+      <li>Whole looks: the method of putting a person's whole look on the player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.</li>
       <li><code>drug-inv.asi</code> comes from the Drug Dealer mod and belongs to its author.</li>
       <li>VODKA by skuza (GPL-3.0-or-later). None of it is bundled.</li>
     </ul>

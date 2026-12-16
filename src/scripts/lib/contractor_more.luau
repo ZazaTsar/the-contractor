@@ -4,7 +4,7 @@
 local M = {}
 local KEYS = nil
 
-M.VERSION = "2.0 BETA 3"
+M.VERSION = "2.0 BETA 4"
 M.pages = { more = true, controls = true, guide = true, about = true }
 
 -- MORE's rows: { words, page, icon, what the row is }.

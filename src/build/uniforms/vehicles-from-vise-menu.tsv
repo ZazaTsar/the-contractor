@@ -1,0 +1,402 @@
+00000000	emerus	Progen Emerus	super
+00000000	furia	Piccia Furia	super
+00000000	italirsx	Grotti Itali RSX	super
+00000000	ragno	Taci Ragno	super
+00000000	tempesta	Pegassi Tempesta	super
+00000000	thrax	Truffade Thrax	super
+00000000	vitello	Pegassi Vitello	super
+00000000	zorrusso	Granforma Zorrusso	super
+00000000	akane	Declasse Akane	sports
+00000001	animus	Obey Animus	sports
+00000000	banshee	Bravado Banshee	sports
+00000000	carbonizzare	Grotti Carbonizzare	sports
+00000000	chavosxs	Dinka Chavos XS	sports
+00000000	comet7	Pfister Comet S2	sports
+00000000	coquette	Invetero Coquette	sports
+00000000	coquette4	Invetero Coquette D10	sports
+00000000	cypher	Ubermacht Cypher	sports
+00000000	drafter	Obey 8F Drafter	sports
+00000000	elegy	'90 Annis Elegy	sports
+00000000	fr36	Fathom FR36	sports
+00000000	futo	'85 Karin Futo	sports
+00000000	grouse	'92 Willard Grouse	sports
+00000000	growler	Pfister Growler	sports
+00000000	jugular	Ocelot Jugular	sports
+00000000	neon	Pfister Neon	sports
+00000000	paragon	Ascot Paragon	sports
+00000000	penumbra	Maibatsu Penumbra	sports
+00000000	penumbraff	'97 Maibatsu Penumbra FF	sports
+00000000	raiden	Coil Raiden	sports
+00000000	schafter3	Benefactor Schafter V12	sports
+00000000	schafters	Benefactor Schafter S	sports
+00000000	spritz	Benefactor Spritz	sports
+00000000	sugoi	Dinka Sugoi	sports
+00000000	sultan	Emperor Sultan	sports
+00000000	tailgater2	Obey Tailgater S	sports
+00000000	vectre	Emperor Vectre	sports
+00000000	vstr	Albany V-STR	sports
+00000000	wymankitcar	Reynolds Kit Car	sports
+00000000	blista2	'85 Dinka Blista	sports_classics
+00000000	cheetah2	'95 Grotti Cheetah	sports_classics
+00000000	cometretro	'88 Pfister Comet	sports_classics
+00000000	coquette2	'64 Invetero Coquette	sports_classics
+00000000	infernus2	'96 Pegassi Infernus	sports_classics
+00000000	mambagt	'64 Declasse Mamba GT	sports_classics
+00000000	sentinelclassic2	'85 Ubermacht Sentinel	sports_classics
+00000000	sungrazer	'61 Sirius Sungrazer	sports_classics
+00000000	transgressor	'67 Transgressor	sports_classics
+00000000	bogan	Bravado Bogan	muscle
+00000000	buccaneer	'65 Albany Buccaneer	muscle
+00000000	buffalo	'07 Bravado Buffalo	muscle
+00000000	buffalo6	'19 Bravado Buffalo	muscle
+00000000	chino	'65 Dundreary Chino	muscle
+00000000	devanity	'59 Albany Devanity	muscle
+00000000	deviant	'72 Schyster Deviant	muscle
+00000000	dominator	Vapid Dominator	muscle
+00000000	dominator7	Vapid Dominator ASP	muscle
+00000000	dominator9	Vapid Dominator GT	muscle
+00000000	dominatorclassic	'65 Vapid Dominator	muscle
+00000000	gauntlet4	Bravado Gauntlet Hellfire	muscle
+00000000	gauntlet5	'69 Bravado Gauntlet Custom	muscle
+00000000	hermes	'50 Albany Hermes	muscle
+00000000	hustler	'32 Vapid Hustler	muscle
+00000000	impaler5	'95 Declasse Impaler SZ	muscle
+00000000	impaler6	'80 Declasse Impaler	muscle
+00000000	manana	'77 Albany Manana	muscle
+00000000	phoenix	'77 Imponte Phoenix	muscle
+00000000	picador	'72 Declasse Picador	muscle
+00000001	ruiner	'82 Imponte Ruiner	muscle
+00000000	slamvan	'56 Vapid Slamvan	muscle
+00000000	stallion	'68 Classique Stallion	muscle
+00000000	stanier55	'55 Vapid Stanier	muscle
+00000000	tulip	'72 Declasse Tulip	muscle
+00000000	tulip2	'78 Declasse Tulip M-100	muscle
+00000000	vamos	'74 Declasse Vamos	muscle
+00000000	vigero3	Declasse Vigero ZX Convertible	muscle
+00000000	pmp700	Schyster PMP 700	coupes
+00000000	shifter	Vapid Shifter	coupes
+00000000	windsor2	Buckingham Windsor Drop	coupes
+00000000	zion2	Ubermacht APOC	coupes
+00000000	arcturus	'93 Dundreary Arcturus	sedans
+00000000	asterope2	Karin Asterope GZ	sedans
+00000000	clarion	Clarion	sedans
+00000000	emperor	'85 Albany Emperor	sedans
+00000000	feroci	'98 Karin Feroci	sedans
+00000000	intruder	Karin Intruder	sedans
+00000000	lasso	'90 Willard Lasso	sedans
+00000000	meritlx	'20 Declasse Impaler	sedans
+00000000	moocher	'83 Willard Moocher	sedans
+00000001	parkland	'71 Declasse Parkland	sedans
+00000000	primo	Albany Primo	sedans
+00000000	stanier	'98 Vapid Stanier	sedans
+00000000	stanierg2	Vapid Stanier G2	sedans
+00000001	trotter	'95 Willard Trotter	sedans
+00000000	willard	Transient	sedans
+00000000	woodland	'85 Schyster Woodland	sedans
+00000000	aphid	Bravado Aphid	compacts
+00000000	greta	BF Greta	compacts
+00000000	iota	Maibatsu Iota	compacts
+00000000	lowline	Vapid Lowline	compacts
+00000000	tao	Nagasaki Tao	compacts
+00000000	vivanite	Karin Vivanite	compacts
+00000000	aleutian	Vapid Aleutian	suvs
+00000000	allander	Karin Allander	suvs
+00000000	astron	Pfister Astron	suvs
+00000000	baller2	Gallivanter Baller	suvs
+00000000	baller8	Gallivanter Baller ST-D	suvs
+00000000	cavalcade3	Albany Cavalcade XL	suvs
+00000000	dorado	Bravado Dorado	suvs
+00000000	dubsta	Benefactor Dubsta	suvs
+00000000	granger	Declasse Granger	suvs
+00000000	granger3600lx	Declasse Granger 3600LX	suvs
+00000000	gresleyxt	Bravado Gresley XT	suvs
+00000000	jubilee	Buckingham Jubilee	suvs
+00000000	landstalker2	Dundreary Landstalker XL	suvs
+00000000	mesa	Canis Mesa	suvs
+00000000	montagne	Vapid Montagne	suvs
+00000000	montagnexl	Vapid Montagne XL	suvs
+00000000	patriot3	'92 Mammoth Patriot	suvs
+00000000	reblagts	Ubermacht Rebla GTS	suvs
+00000000	schutzen	Benefactor Schutzen	suvs
+00000000	toros	Pegassi Toros	suvs
+00000000	xls	Benefactor XLS	suvs
+00000000	bandito	'77 BF Bandito	offroad
+00000000	bfinjection4	'73 Injection	offroad
+00000000	blast	Mer-Can Blast	offroad
+00000001	blazer4	Nagasaki Street Blazer	offroad
+00000000	crawler	'82 Canis Crawler	offroad
+00000000	dominatorbuggy	'67 Dominator Buggy	offroad
+00000000	dzy200	DZY 200	offroad
+00000000	dzy80	DZY 80	offroad
+00000001	hellion	'95 Annis Hellion	offroad
+00000000	kamacho	Canis Kamacho	offroad
+00000001	marshall	Vapid Marshall	offroad
+00000000	outlaw	Mer-Can Outlaw	offroad
+00000000	rancher	'86 Declasse Rancher	offroad
+00000001	rebel	'84 Karin Rebel	offroad
+00000001	riata	Vapid Riata	offroad
+00000001	riataclassic	'70 Vapid Riata	offroad
+00000000	swamp	Bravado Swamp Blaster	offroad
+00000001	verus	Dinka Verus	offroad
+00000000	wastelander	HVY Wastelander	offroad
+00000000	bison	Bravado Bison	pickups
+00000001	bison1800	Bravado Bison 1800	pickups
+00000001	bison3800	Bravado Bison 3800	pickups
+00000001	bison4	'95 Bravado Bison	pickups
+00000000	bison900	'95 Bravado Bison 900	pickups
+00000001	bobcatxl	'84 Declasse Bobcat XL	pickups
+00000001	caracara4x4	Vapid Caracara 4x4	pickups
+00000001	contender	Karin Contender	pickups
+00000001	declasse500	'55 Declasse Bobcat 500	pickups
+00000000	ganado	'70 Vapid Ganado	pickups
+00000001	guardiantx2	Vapid Guardian TX2	pickups
+00000000	montagnepu	Vapid Montagne Pickup	pickups
+00000001	reclaimer	Vapid Reclaimer	pickups
+00000001	reclaimerclassic	'70 Vapid Reclaimer	pickups
+00000001	sandking_4dr	Vapid Sandking XL	pickups
+00000001	sandkingxt	Vapid Sandking XT	pickups
+00000001	walton	'81 Declasse Walton	pickups
+00000001	yosemite	'67 Declasse Yosemite	pickups
+00000001	yosemite1500	Declasse Yosemite 1500	pickups
+00000001	boxville	Brute Boxville	vans
+00000000	burrito	'98 Declasse Burrito	vans
+00000000	journey	'78 Osprey Journey	vans
+00000000	minivan	Bravado Sojourn	vans
+00000000	rumpo	Vapid Rumpo	vans
+00000000	speedo	Vapid Speedo	vans
+00000000	taco	Brute Taco Van	vans
+00000000	youga2	'74 Bravado Youga	vans
+00000000	yougaxl	'79 Bravado Youga XL	vans
+00000000	alvinov1	Principe Alvino V1	motorcycles
+00000000	avarus	LCC Avarus	motorcycles
+00000000	blade500	Blade 500	motorcycles
+00000000	carbonrs	Nagasaki Carbon RS	motorcycles
+00000000	cliffhanger	'72 Western Cliffhanger	motorcycles
+00000000	double	Dinka Double-T	motorcycles
+00000000	enduro	'72 Dinka Enduro	motorcycles
+00000000	esskey	Principe Esskey	motorcycles
+00000000	fcr	Ubermacht FCR 1000	motorcycles
+00000000	lectro	Principe Lectro	motorcycles
+00000000	manchez	Maibatsu Manchez	motorcycles
+00000000	nightblade2	Western Nightblade	motorcycles
+00000000	nimbe	Nagasaki Nimbe	motorcycles
+00000000	pulsebike	Pulsebike	motorcycles
+00000000	sanchez	Maibatsu Sanchez	motorcycles
+00000001	sfb1000	Nagasaki SFB 1000	motorcycles
+00000000	sovereign107	Western Sovereign 107	motorcycles
+00000000	zombieb	Western Zombie Bobber	motorcycles
+00000000	bmx	Tuff BMX	bicycles
+00000000	cruiser	Walter Cruiser	bicycles
+00000000	crusher	Walter Crusher	bicycles
+00000000	eboost	Shift-E FAN-E	bicycles
+00000001	erode	Del Perro Erode	bicycles
+00000000	lombike	Walter Lombike	bicycles
+00000000	mobilityscooter	Boomazoom	bicycles
+00000001	scorcher	Del Perro Scorcher	bicycles
+00000000	tribike	Endurex Aerobike	bicycles
+00000000	wheelchair	Wheelchair	bicycles
+00000000	airgator	Airgator Airboat 09	boats
+00000001	azure	Seashark Azure	boats
+00000000	bombora	Bombora S23 CCS	boats
+00000000	calder	Calder CB69	boats
+00000000	crake	Decker Crake	boats
+00000000	cretacean	Rugger Cretacean	boats
+00000001	dibnah	Calder Dibnah	boats
+00000001	dinghy	Dingus Como	boats
+00000000	flatdeck	Hulls Flatdeck	boats
+00000000	fortune	Rugger Fortune	boats
+00000001	hemming	Rugger Hemming	boats
+00000001	inflatableflamingo	Inflatable Flamingo	boats
+00000000	inflatabletowring	Inflatable Towring	boats
+00000000	jetmax	Jetmax	boats
+00000001	kayak	Crest Kayak	boats
+00000001	lurepredator	L35P	boats
+00000000	marquis	Calder Marquis	boats
+00000000	nepa	Dingus Nepa	boats
+00000001	pontoon	Hulls Pontoon	boats
+00000001	rhode	Rugger Rhode	boats
+00000000	seacab	Hulls Seacab	boats
+00000001	seaenchantress	Sea Enchantress	boats
+00000000	seashark	Hydroblast	boats
+00000000	sedna	Seashark Sedna	boats
+00000000	shasa	Calder Shasa	boats
+00000000	skivvy	Lure Predator L20S	boats
+00000000	speeder700gt	Speeder 700 GT	boats
+00000000	squalo	Shitzu Squalo	boats
+00000000	torlan	Calder Torlan	boats
+00000000	voyager	Voyager	boats
+00000000	yakuruna	Calder Yakuruna	boats
+00000001	annihilator	Annihilator	helicopters
+00000001	buzzard	Bottcher Buzzard	helicopters
+00000001	cargobob	Hauners Cargobob	helicopters
+00000000	maverick	Buckingham Maverick	helicopters
+00000000	seasparrow	Nagasaki Sea Sparrow	helicopters
+00000000	supervolito	SuperVolito	helicopters
+00000000	swift	Buckingham Swift	helicopters
+00000000	volatus	Buckingham Volatus	helicopters
+00000000	216cstreamer	Streamer 216-C	planes
+00000001	airmule	Airmule	planes
+00000001	dodo	Mammoth Dodo	planes
+00000001	duster	Bottcher Duster	planes
+00000001	duster2	Lapwing 300-H	planes
+00000000	jet	Bottcher 020	planes
+00000001	jet2	Bottcher 015A	planes
+00000001	mallard	Lapwing Mallard	planes
+00000000	mammatus	Lapwing Mammatus	planes
+00000001	nimbus	Lapwing Nimbus	planes
+00000001	shamal	Buckingham Shamal	planes
+00000001	ambulance	Declasse Ambulance	emergency
+00000001	ambulance2	Interstate Ambulance	emergency
+00000000	coastguard	Dingus Garda	emergency
+00000001	firetruk2	MTL Pumper	emergency
+00000000	polmav	Buckingham Police Maverick	emergency
+00000000	riot	Brute Police Riot	emergency
+00000000	apc	Hauners APC	military
+00000001	brigade	Hauners Brigade	military
+00000001	lazer	Hauners P-996 LAZER	military
+00000001	rhino	Hauners Rhino Tank	military
+00000001	ridgway	Hauners Ridgway	military
+00000000	valkyrie	Buckingham Valkyrie	military
+00000000	benson	'97 Interstate Benson	commercial
+00000000	biff	Cartright Biff	commercial
+00000000	hauler	Cartright Hauler	commercial
+00000001	mb210	JoBuilt MB2-10	commercial
+00000001	mule	Maibatsu Mule	commercial
+00000000	packer	MTL Packer	commercial
+00000001	phantom3	'81 JoBuilt Phantom Custom	commercial
+00000001	stockade	'99 Interstate Stockade	commercial
+00000001	bulldozer	HVY Bulldozer	industrial
+00000001	crane	MTL CR5013	industrial
+00000001	digger	B3000 Excavator	industrial
+00000001	dump	Dump	industrial
+00000001	forklift	Lifta	industrial
+00000001	rubble	JoBuilt Rubble	industrial
+00000000	telehandler	TH42 Telehandler	industrial
+00000001	tiptruck	Declasse D7700	industrial
+00000000	airbus	Whiffler Airport Bus	service
+00000001	bus2	Whiffler Bus	service
+00000001	coach	Whiffler Dashound	service
+00000001	rentalbus	Brute Rental Bus	service
+00000001	shuttle	Vapid Shuttle	service
+00000000	airtug	HVY Airtug	utility
+00000001	caddy	Maibatsu Caddy	utility
+00000001	caddy2	'82 Maibatsu Caddy	utility
+00000000	furrowtc2350	Furrow TC 2350	utility
+00000000	golfcarthotrod	'32 Vapid Golfer	utility
+00000000	muckspreader	Mucker	utility
+00000000	ripley	Brute Ripley	utility
+00000000	sprayer	Sprayer	utility
+00000001	spreader	Spreader	utility
+00000000	towtruck	'80 Interstate Yankee	utility
+00000000	tractor2	'99 Jack Sheepe Fieldmaster	utility
+00000000	baletrailer	Bale Trailer	trailers
+00000000	freighttrailer	Freight Trailer	trailers
+00000001	graintrailer	Grain Trailer	trailers
+00000000	quadtrailer	Quad Trailer	trailers
+00000000	traileradvert	Advert Trailer	trailers
+00000000	trailerbaggage1	Baggage Trailer	trailers
+00000000	trailerbaggage2	Baggage Trailer	trailers
+00000000	trailerboats1	Boat Trailer	trailers
+00000000	trailerboats2	Boat Trailer	trailers
+00000000	trailerboats3	Boat Trailer	trailers
+00000000	trailerboats4	Boat Trailer	trailers
+00000000	trailerboats5	Boat Trailer	trailers
+00000000	trailerbox	Trailer	trailers
+00000000	trailercar	Trailer	trailers
+00000000	trailerfood	Trailer	trailers
+00000000	trailerfuel	Trailer	trailers
+00000000	trailergenerator	Trailer	trailers
+00000000	trailergooseneck	Gooseneck Trailer	trailers
+00000001	trailerjetfuel	Trailer	trailers
+00000000	trailerlivestock	Trailer	trailers
+00000000	trailermotorbike	Trailer	trailers
+00000000	trailers	Trailers	trailers
+00000001	trailersmall	Trailer	trailers
+00000000	trailersmoker	Trailer	trailers
+00000000	trailertip	Trailer	trailers
+00000000	traileruld1	Trailer	trailers
+00000001	traileruld2	Trailer	trailers
+00000000	trailerwyman	Wyman Trailer	trailers
+00000000	freight	Freight '86	trains
+00000000	freightcar	Freight Car	trains
+00000000	freightgrain	Freight Grain	trains
+00000000	metromule	Metromule	trains
+00000001	metrotrain2	Metrotrain	trains
+00000001	tankercar	Tanker	trains
+00000000	train	AML 205	trains
+00000001	traincar2	AML C2	trains
+00000001	bus2_dmg	Whiffler Bus (Damaged)	variants
+00000001	bus2_frag	Whiffler Bus (Fragment)	variants
+00000000	ambulance	Declasse Ambulance 1	emergency
+7f996e99	ambulance	Declasse Ambulance 2	emergency
+eaadf9e2	ambulance	Declasse Ambulance 3	emergency
+2ab73b9f	ambulance	Declasse Ambulance 4	emergency
+d23ac207	ambulance	Declasse Ambulance 5	emergency
+92e0e465	ambulance	Declasse Ambulance 6	emergency
+6e1a9b59	ambulance2	Interstate Ambulance (Alternate)	emergency
+fa358ec9	apc	Police APC	emergency
+c1445b20	bison1800	Police Bison 1800 1	emergency
+272b583f	bison1800	Police Bison 1800 2	emergency
+916e4c03	blast	Police Blast	emergency
+825481b7	brigade	Police Brigade	emergency
+86a3b6ed	buffalo	Police Buffalo (2007)	emergency
+1fd2cc6c	buffalo6	Police Buffalo 1	emergency
+845c4327	buffalo6	Police Buffalo 2	emergency
+84f29776	buffalo6	Police Buffalo 3	emergency
+6fcfc207	buzzard	Police Buzzard 1	emergency
+fb5578d8	buzzard	Police Buzzard 2	emergency
+e1681937	buzzard	Police Buzzard 3	emergency
+a9d7b3af	buzzard	Police Buzzard 4	emergency
+edacb07b	buzzard	Police Buzzard 5	emergency
+5630c72c	coastguard	Police Garda 1	emergency
+c2198d73	coastguard	Police Garda 2	emergency
+34f77311	coastguard	Police Garda 3	emergency
+1f83156b	coastguard	Police Garda 4	emergency
+5ee19c45	coquette4	Police Coquette	emergency
+5e3e0034	dinghy	Police Como	emergency
+157486c9	gauntlet4	Police Gauntlet 1	emergency
+087d0bc4	gauntlet4	Police Gauntlet 2	emergency
+829df565	granger	Police Granger	emergency
+f6263cca	granger3600lx	Coast Guard Granger 3600LX	emergency
+09bb8533	landstalker2	Police Landstalker	emergency
+82d4a58c	lowline	Police Lowline 1	emergency
+25a217e7	lowline	Police Lowline 2	emergency
+feb8ca15	lowline	Police Lowline 3	emergency
+f8c7de61	lowline	Police Lowline 4	emergency
+a8ce1ef9	lowline	Police Lowline 5	emergency
+8fad92a8	lowline	Police Lowline 6	emergency
+aa183385	lurepredator	Police Lurepredator	emergency
+283e04d0	montagne	Police Montagne	emergency
+b6213fb3	polmav	Police Maverick 1	emergency
+eec56aeb	polmav	Police Maverick 2	emergency
+78e2871e	polmav	Police Maverick 3	emergency
+fe2fbd2c	polmav	Police Maverick 4	emergency
+6c9538c4	polmav	Police Maverick 5	emergency
+3f2f2c27	polmav	Police Maverick 6	emergency
+1c273a58	polmav	Police Maverick 7	emergency
+54ae2b65	polmav	Police Maverick 8	emergency
+22dbc7c1	polmav	Police Maverick 9	emergency
+91367d67	polmav	Police Maverick 10	emergency
+5582ebc7	rhode	Police Rhode	emergency
+ad63973a	riot	Police Riot 1	emergency
+0948ac66	riot	Police Riot 2	emergency
+178648e1	riot	Police Riot 3	emergency
+07ec61dc	riot	Police Riot (Standard Kit) 1	emergency
+3675f43a	riot	Police Riot (Standard Kit) 2	emergency
+c727ee13	stanierg2	Police Stanier G2 1	emergency
+8bde041c	stanierg2	Police Stanier G2 2	emergency
+2ca274de	stanierg2	Police Stanier G2 3	emergency
+7f8ae636	stanierg2	Police Stanier G2 4	emergency
+d75192a7	tempesta	Police Tempesta	emergency
+aa5c6802	verus	Police Verus	emergency
+b129588a	patriot3	Military Patriot 1	military
+17f1455e	patriot3	Military Patriot 2	military
+72d8a125	patriot3	Military Patriot 3	military
+97ab04db	patriot3	Military Patriot 4	military
+177a4c8a	bus2	Whiffler Bus (Alternate)	service
+36f0acd4	minivan	Sojourn Taxi	service
+1e3584ff	packer	MTL Packer (Alternate)	service
+dc734f41	stanierg2	Stanier G2 Taxi 1	service
+56c55834	stanierg2	Stanier G2 Taxi 2	service
+9b0d3072	stanierg2	Stanier G2 Taxi 3	service
+6a501e37	verus	Lifeguard Verus	service

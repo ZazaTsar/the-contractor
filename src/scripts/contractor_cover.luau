@@ -34,7 +34,8 @@ local CONFIG = {
 	tap_key = 0,           -- the same press on the keyboard (0 = none)
 	back_hold = 2.0,       -- seconds the key is held with nobody down near you: your own clothes
 	                       -- back (0 = never)
-	seconds = 180,         -- how long the cover of a disguise lasts
+	seconds = 0,           -- how long the cover of a disguise lasts: 0 = until someone sees through it
+	                       -- (a crime seen in the clothes, a bodyguard who makes you); or seconds
 	stars_off = 5,         -- wanted stars a disguise takes off (5: all of them)
 	keep_last = false,     -- true: never the last one (the police still search the area)
 	stars_back = true,     -- a blown cover brings back the stars you had when it began
@@ -131,6 +132,47 @@ do
 	local ok, lib = pcall(require, "contractor_keys")
 	KEYS = ok and type(lib) == "table" and lib or nil
 end
+-- Roles and the body left in its underwear (lib\contractor_roles.luau).
+local ROLES = nil
+do
+	local ok, lib = pcall(require, "contractor_roles")
+	ROLES = ok and type(lib) == "table" and lib or nil
+end
+-- The disguise on screen: its perks as the game lists what you pick up, and a buff chip while you
+-- wear it (lib\contractor_buff.luau, drawn with the VISE UI kit's drawing layer).
+local BUFF = nil
+do
+	local ok, lib = pcall(require, "contractor_buff")
+	BUFF = ok and type(lib) == "table" and lib.available() and lib or nil
+end
+-- The rules of the disguise system, switched in the admin panel (F9; lib\contractor_admin.luau).
+local RULES = { suspicion = true, police_law = true, keycards = true, marked_cars = true }
+local ADMIN = nil
+do
+	local ok, lib = pcall(require, "contractor_admin")
+	ADMIN = ok and type(lib) == "table" and lib or nil
+end
+-- Suspicion for every disguise: the senior ones of its kind see through it (lib\contractor_watch.luau).
+local WATCH = nil
+do
+	local ok, lib = pcall(require, "contractor_watch")
+	WATCH = ok and type(lib) == "table" and lib or nil
+end
+-- Which vehicle a keycard opens, by the game's name for its model (lib\contractor_vehicles.luau).
+local VEH = {}
+do
+	local ok, lib = pcall(require, "contractor_vehicles")
+	if ok and type(lib) == "table" then
+		for name, kind in lib do
+			for _, s in { name, string.upper(name) } do
+				local okj, h = pcall(vise.joaat, s)
+				if okj and type(h) == "number" then
+					VEH[bit32.band(h, 0xFFFFFFFF)] = kind
+				end
+			end
+		end
+	end
+end
 local bind = { key = { CONFIG.key }, pad = CONFIG.pad, tap_pad = CONFIG.tap, tap_key = { CONFIG.tap_key } }
 local function use_keys(t)
 	if KEYS == nil then
@@ -205,11 +247,18 @@ local function ask(name, sig, ...)
 end
 local say
 -- The cover is blown: the police have the new clothes, and the stars you had come back.
+local roles_off
 local function blow(why)
+	if roles_off ~= nil then
+		roles_off()
+	end
 	if cover <= 0 then
 		return
 	end
 	cover = 0
+	if BUFF ~= nil then
+		BUFF.state("SEEN THROUGH", true)
+	end
 	pcall(vise.events.emit, "contractor_cover", 0)
 	local now = 0
 	local ok, n = pcall(N, "PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", player)
@@ -260,6 +309,241 @@ end
 local function wanted()
 	local ok, n = pcall(N, "PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", player)
 	return (ok and type(n) == "number") and n or 0
+end
+
+-- ---- The law in a disguise ----
+-- Police clothes: the police's own crime reports are off (contractor_roles.luau: their ground is
+-- open, stations and impound lots too) and small crimes are overlooked; the law is kept here: hurt an
+-- officer, or let the police see you hurt a second person (within LAW_WINDOW seconds), and the cover
+-- is blown. Any clothes: a car the police are looking for gives you stars as you get in; when no
+-- officer near you sees it, the stars are held back and the car is marked: the cover holds until an
+-- officer sees you in it, and the car stops mattering when you leave it.
+local LAW_WINDOW = 120
+local watch = { seen = {}, counted = {}, witnessed = {}, hp = {} }
+local hot = nil              -- the marked car you are in: { car = handle, stars = n }
+local overlooked = false     -- the "small crimes" tip was given (once a disguise)
+local function law_reset()
+	watch = { seen = {}, counted = {}, witnessed = {}, hp = {} }
+	hot, overlooked = nil, false
+end
+local function police_now()
+	return ROLES ~= nil and ROLES.kind_now() == "police"
+end
+local function set_stars(n)
+	if n <= 0 then
+		pcall(N, "PLAYER::CLEAR_PLAYER_WANTED_LEVEL", "h->", player)
+	else
+		pcall(N, "PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", player, n)
+	end
+end
+-- An officer near you (standing, alive) who sees you.
+local function cop_sees()
+	for _, h in order do
+		local p = people[h]
+		if h ~= player and p ~= nil and not p.downed and ask("PED::_IS_PED_A_COP", "h->b", h)
+			and not ask("ENTITY::IS_ENTITY_DEAD", "h->b", h)
+			and ask("PED::_CAN_PED_SEE_TARGET_ENTITY", "h,h->b", h, player) then
+			return true
+		end
+	end
+	return false
+end
+local function car_now()
+	if not ask("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", player, false) then
+		return nil
+	end
+	local ok, v = pcall(N, "PED::GET_VEHICLE_PED_IS_USING", "h,b->h", player, false)
+	return (ok and type(v) == "string" and vise.native.handle_valid(v)) and v or nil
+end
+-- The disguise's vehicle keycard: the vehicle you get into is checked once; one of its kind's (or of the
+-- workplace of the person whose clothes these were) is unlocked, needs no hotwiring and is yours, so
+-- taking it is no crime. Every vehicle checked is logged (to learn the game's names for more of them).
+local keycard_of, keycard_info = nil, nil
+local keyed, checked, keyed_at = {}, {}, -100
+local POLICE_FACTION = { [0x3F0DC507] = true, [0x639CCD75] = true }
+local function u32(v)
+	return type(v) == "number" and bit32.band(v, 0xFFFFFFFF) or 0
+end
+local function vehicle_kind(v)
+	local okm, key = pcall(N, "ENTITY::GET_ENTITY_MODEL", "h->u64", v)
+	local disp = 0
+	if okm and type(key) == "string" then
+		local okd, d = pcall(N, "VEHICLE::GET_DISPLAY_NAME_FROM_VEHICLE_MODEL", "u64->u32", key)
+		disp = okd and u32(d) or 0
+	end
+	local okf, f = pcall(N, "ENTITY::_GET_ENTITY_FACTION", "h->u32", v)
+	local fac = okf and u32(f) or 0
+	local mine = keycard_info ~= nil and keycard_info.faction or 0
+	local k = VEH[disp]
+	if type(k) == "string" and string.sub(k, -1) == "?" then
+		-- A police (or military) version of a civilian model: theirs only when the game says so.
+		k = string.sub(k, 1, -2)
+		local theirs = (k == "police" and POLICE_FACTION[fac]) or (fac ~= 0 and (fac == mine
+			or (keycard_info ~= nil and fac == keycard_info.law)))
+		if not theirs then
+			k = nil
+		end
+	end
+	local own = fac ~= 0 and fac == mine
+	return k, own, tostring(key), disp, fac
+end
+local function unlock(v)
+	pcall(N, "VEHICLE::SET_VEHICLE_DOORS_LOCKED", "h,i32->", v, 1)
+	pcall(N, "VEHICLE::SET_VEHICLE_NEEDS_TO_BE_HOTWIRED", "h,b->", v, false)
+	pcall(N, "VEHICLE::SET_VEHICLE_HAS_BEEN_OWNED_BY_PLAYER", "h,b->", v, true)
+	pcall(N, "VEHICLE::SET_VEHICLE_IS_STOLEN", "h,b->", v, false)
+	pcall(N, "VEHICLE::SET_VEHICLE_IS_WANTED", "h,b->", v, false)
+	keyed[v], keyed_at = true, clock
+end
+local function keycard()
+	if keycard_of == nil then
+		return
+	end
+	local v = nil
+	local ok, e = pcall(N, "PED::GET_VEHICLE_PED_IS_ENTERING", "h,b->h", player, false)
+	if ok and type(e) == "string" and vise.native.handle_valid(e) then
+		v = e
+	end
+	v = v or car_now()
+	if v == nil then
+		return
+	end
+	if keyed[v] then
+		keyed_at = clock
+		return
+	end
+	if checked[v] then
+		return
+	end
+	checked[v] = true
+	local kind, own, key, disp, fac = vehicle_kind(v)
+	local yours = own or (kind ~= nil and keycard_of.opens[kind] == true)
+	log(string.format("keycard: vehicle %s, name %08x, faction %08x: %s%s", key, disp, fac, tostring(kind),
+		yours and (own and " (their workplace's): opened" or ": opened") or ": not yours"))
+	if yours then
+		unlock(v)
+		say("Your keycard opens it: no hotwiring, and it is yours to take.", 4)
+	end
+end
+-- Blown by the law: at least `least` stars.
+local function blow_law(why, least)
+	stars_had = math.max(stars_had, least)
+	blow(why)
+	if wanted() < least then
+		set_stars(least)
+	end
+end
+-- Police clothes: who you hurt (someone hurt before they were first seen here does not count).
+local function police_watch()
+	for _, h in order do
+		local p = people[h]
+		if h ~= player and p ~= nil and not p.used and not watch.counted[h] then
+			local okh, hp = pcall(N, "ENTITY::GET_ENTITY_HEALTH", "h->i32", h)
+			hp = (okh and type(hp) == "number") and hp or nil
+			local before = watch.hp[h]
+			watch.hp[h] = hp
+			-- Hurt now: the game says you damaged them and their health fell since the last look.
+			local hit = ask("ENTITY::HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY", "h,h,b,b->b", h, player, true, true)
+				and hp ~= nil and before ~= nil and hp < before
+			if not watch.seen[h] then
+				watch.seen[h] = true
+				watch.counted[h] = hit or nil
+			elseif hit then
+				watch.counted[h] = true
+				if ask("PED::_IS_PED_A_COP", "h->b", h) then
+					blow_law("you attacked a police officer", 3)
+					return
+				elseif cop_sees() then
+					local n = 1
+					for _, t in watch.witnessed do
+						if clock - t <= LAW_WINDOW then
+							n += 1
+						end
+					end
+					table.insert(watch.witnessed, clock)
+					if n >= 2 then
+						blow_law("the police saw you hurt people", 2)
+						return
+					end
+					say("An officer saw that. Hurt someone else in front of the police and they will know you are no cop.", 7)
+				end
+			end
+		end
+	end
+end
+-- New stars while the cover holds: held back (a marked car nobody saw you take; a small crime in police
+-- clothes), or not (false: the cover is blown).
+local function law_hold(stars)
+	local car = car_now()
+	if RULES.keycards and ((car ~= nil and keyed[car]) or clock - keyed_at < 6) then
+		-- Your keycard's vehicle: taking it is no crime.
+		set_stars(stars_then)
+		log("keycard: " .. stars .. " stars for taking it held back (it is yours)")
+		return true
+	end
+	if RULES.marked_cars and car ~= nil and not cop_sees() then
+		if hot == nil or hot.car ~= car then
+			hot = { car = car, stars = stars }
+			say("This car is marked by the police. Nobody saw you get in: your cover holds until an officer sees you in it.", 8)
+			log("marked car: " .. stars .. " stars held back until an officer sees you in it")
+		else
+			hot.stars = math.max(hot.stars, stars)
+		end
+		set_stars(stars_then)
+		return true
+	end
+	if police_now() and RULES.police_law then
+		set_stars(stars_then)
+		log("police clothes: a small crime overlooked (" .. stars .. " stars)")
+		if not overlooked then
+			overlooked = true
+			say("Officers let that go. Hurting an officer, or hurting people in front of them, will not be.", 7)
+		end
+		return true
+	end
+	return false
+end
+-- Suspicion (lib\contractor_watch.luau): what you do where they see it, and who sees through you.
+local watched_at = 0
+local function suspicion()
+	local dt = watched_at > 0 and math.min(1, clock - watched_at) or 0.25
+	watched_at = clock
+	local okv, speed = pcall(N, "ENTITY::GET_ENTITY_SPEED", "h->f32", player)
+	local running = okv and type(speed) == "number" and speed > 4.5 and ask("PED::IS_PED_ON_FOOT", "h->b", player)
+	local raised = KEYS ~= nil and (KEYS.held({ 0xC9 }) or KEYS.held({ 0x02 })) or false
+	local function gone(h)
+		local p = people[h]
+		return (p ~= nil and p.downed == true) or ask("ENTITY::IS_ENTITY_DEAD", "h->b", h)
+	end
+	local over = false
+	for _, h in order do
+		if not over and gone(h) then
+			local ok, x, y, z = pcall(N, "ENTITY::GET_ENTITY_COORDS", "h,b->v3", h, true)
+			over = ok and type(x) == "number" and type(y) == "number" and type(z) == "number"
+				and (x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2 < 9
+		end
+	end
+	local ok, who, cop = pcall(WATCH.tick, dt, { player = player, x = px, y = py, z = pz, raised = raised,
+		running = running, over = over }, order, gone)
+	if not ok then
+		log("suspicion: " .. tostring(who))
+	elseif who ~= nil then
+		blow_law(who .. " saw through your disguise", cop and 2 or 1)
+	end
+end
+-- The marked car: an officer who sees you in it blows the cover; out of it, it no longer matters.
+local function hot_watch()
+	if hot == nil then
+		return
+	end
+	if car_now() ~= hot.car then
+		hot = nil
+		log("marked car: you left it")
+	elseif cop_sees() then
+		local n = hot.stars
+		hot = nil
+		blow_law("an officer saw you in a marked car", n)
+	end
 end
 local function down(vk)
 	if type(vk) ~= "number" or vk <= 0 or vk > 255 then
@@ -337,6 +621,9 @@ local function next_id()
 	end
 	ask_id = ask_id % 4000000000 + 1
 	return ask_id
+end
+if ROLES ~= nil then
+	ROLES.init({ log = log, ask = ask, dress_state = dress_state, next_id = next_id })
 end
 local function dress_ask(who, what)
 	local id = next_id()
@@ -454,6 +741,44 @@ local function still_down(h)
 	return false
 end
 
+-- Roles (being worked out): who people are, for the disguise roles to come. Logged once for each
+-- kind of person (model and relationship group): every body down near you, and anyone standing
+-- whom the game calls police or who is in a group other than the plain public's.
+local GROUP_NAMES = {}
+for _, name in { "PLAYER", "CIVMALE", "CIVFEMALE", "COP", "SECURITY_GUARD", "PRIVATE_SECURITY", "FIREMAN", "MEDIC",
+	"ARMY", "GUARD_DOG", "HATES_PLAYER", "NO_RELATIONSHIP", "SPECIAL", "MISSION2", "MISSION3", "AMBIENT_GANG_LOST",
+	"AMBIENT_GANG_MEXICAN", "AMBIENT_GANG_FAMILY", "AMBIENT_GANG_BALLAS", "DEALER", "PRISONER", "SHARK", "DOMESTIC_ANIMAL",
+	"WILD_ANIMAL", "AGGRESSIVE_INVESTIGATE", "LAW", "POLICE", "SHERIFF", "SWAT", "FIRE", "EMS", "SECURITY", "GUARD" } do
+	GROUP_NAMES[bit32.band(vise.joaat(name), 0xFFFFFFFF)] = name
+end
+local probed = {}
+local function probe(h, down)
+	local p = people[h]
+	if p == nil or p.probed == down then
+		return
+	end
+	p.probed = down
+	local okm, model = pcall(N, "ENTITY::GET_ENTITY_MODEL", "h->u32", h)
+	local okg, grp = pcall(N, "PED::GET_PED_RELATIONSHIP_GROUP_HASH", "h->u32", h)
+	model = (okm and type(model) == "number") and bit32.band(model, 0xFFFFFFFF) or 0
+	grp = (okg and type(grp) == "number") and bit32.band(grp, 0xFFFFFFFF) or 0
+	local cop = ask("PED::_IS_PED_A_COP", "h->b", h)
+	local plain = GROUP_NAMES[grp] == "CIVMALE" or GROUP_NAMES[grp] == "CIVFEMALE" or grp == 0xA448EF1C
+	local info = ROLES ~= nil and ROLES.read(h) or nil
+	if not down and not cop and plain and (info == nil or info.faction == 0) then
+		return
+	end
+	local key = string.format("%08x/%08x/%08x/%08x/%s", model, grp, info and info.faction or 0, info and info.role or 0,
+		tostring(down))
+	if probed[key] then
+		return
+	end
+	probed[key] = true
+	log(string.format("role probe: %s, model %08x, %s, %s", down and "DOWN" or "standing", model,
+		info ~= nil and ROLES.describe(info) or string.format("group %08x, police %s", grp, tostring(cop)),
+		ask("PED::IS_PED_MALE", "h->b", h) and "man" or "woman"))
+end
+
 -- Debug: what the game says of someone lying near you that does not count as down (once for each
 -- change), to see which state a knocked-out body is in.
 local told_state = {}
@@ -533,6 +858,15 @@ local function start_change(victim)
 		end
 	end
 	change = { pieces = pieces, victim = victim, who = who, give_up = clock + 7, what = p.words or "", role = role_of(victim) }
+	if ROLES ~= nil then
+		local okr, info = pcall(ROLES.read, victim)
+		local oku, under = pcall(ROLES.strip_read, victim, p.female == true, SKIP)
+		change.info = okr and info or nil
+		change.under = oku and under or nil
+		if CONFIG.debug and change.info ~= nil then
+			log("clothes: their " .. ROLES.describe(change.info))
+		end
+	end
 	if CONFIG.debug then
 		log("clothes: taking " .. #p.pieces .. " garments {" .. (p.words or "") .. "}: "
 			.. table.concat(pieces, " ", 1, math.min(#pieces, 6)))
@@ -549,30 +883,106 @@ local function cover_on(what, role)
 	elseif stars > 0 then
 		pcall(N, "PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", player, left)
 	end
-	cover, stars_then, stars_had, grace = clock + CONFIG.seconds, left, stars, clock + 3
-	pcall(vise.events.emit, "contractor_cover", CONFIG.seconds)
+	local timed = (tonumber(CONFIG.seconds) or 0) > 0
+	law_reset()
+	cover, stars_then, stars_had, grace = timed and clock + CONFIG.seconds or math.huge, left, stars, clock + 3
+	pcall(vise.events.emit, "contractor_cover", timed and CONFIG.seconds or 1e9)
 	pcall(vise.events.emit, "contractor_disguise", role or "civilian")
-	local mins = string.format("%d:%02d", CONFIG.seconds // 60, CONFIG.seconds % 60)
+	local mins = timed and string.format("for %d:%02d", CONFIG.seconds // 60, CONFIG.seconds % 60)
+		or "until someone sees through it"
 	local text = "You are in their clothes" .. (what ~= "" and (": " .. what) or "") .. ". "
 	if stars > left and left == 0 then
-		text ..= string.format("The police lose your description: all %d %s gone. Cover for %s, unless someone sees through it.",
+		text ..= string.format("The police lose your description: all %d %s gone. Cover %s.",
 			stars, stars == 1 and "star" or "stars", mins)
 	elseif stars > left then
-		text ..= string.format("The police lose your description (%d of %d stars gone); cover for %s.", stars - left,
+		text ..= string.format("The police lose your description (%d of %d stars gone); cover %s.", stars - left,
 			stars, mins)
 	elseif stars > 0 then
-		text ..= "The police are still searching the area: lose the last star yourself. Cover for " .. mins .. "."
+		text ..= "The police are still searching the area: lose the last star yourself. Cover " .. mins .. "."
 	else
-		text ..= "Nobody knows your face for " .. mins .. "."
+		text ..= "Nobody knows your face " .. mins .. "."
 	end
-	if role == "guard" then
+	if BUFF ~= nil then
+		-- (the perks are in the feed)
+	elseif role == "guard" then
 		text ..= " A bodyguard's clothes: his detail takes you for one of them, all but their lead."
 	elseif role == "guest" then
 		text ..= " A guest's clothes: at their party, nobody looks twice."
 	elseif role == "police" then
 		text ..= " A police uniform: a calm bodyguard detail lets you close."
+	elseif role == "civilian" then
+		text ..= " Their own people take you for one of them while you wear it."
 	end
 	say(text, 9)
+end
+
+-- In a disguise, the lead picks up no hat (or glasses) from the ground: picking one up makes the game
+-- dress him again from its own record of his clothes, which is not the disguise. Back on in your own
+-- clothes. (PLAYER::_SET_PLAYER_CAN_PICKUP_HAT: player index, on/off; checked against the handler.)
+local hats_off = false
+local function hats(on)
+	if hats_off == not on then
+		return
+	end
+	local ok, id = pcall(N, "PLAYER::PLAYER_ID", "->i32")
+	id = (ok and type(id) == "number" and id >= 0 and id < 32) and id or 0
+	if pcall(N, "PLAYER::_SET_PLAYER_CAN_PICKUP_HAT", "i32,b->", id, on) then
+		hats_off = not on
+		if CONFIG.debug then
+			log("clothes: picking up hats " .. (on and "on again" or "off while in a disguise"))
+		end
+	end
+end
+
+-- Their people take you for one of them; the body is left in its underwear.
+local last_c = nil   -- the last disguise's change (the admin panel puts its role back on)
+local function roles_on(c)
+	if ROLES == nil then
+		return
+	end
+	last_c = c
+	local okk, kind = pcall(ROLES.on, c.info, player, c.victim, c.role, c.force)
+	kind = okk and kind or "civilian"
+	if WATCH ~= nil then
+		pcall(WATCH.start, kind, c.info)
+	end
+	keycard_of, keycard_info, keyed, checked, keyed_at = ROLES.KEYCARD and ROLES.KEYCARD[kind] or nil, c.info, {}, {}, -100
+	if BUFF ~= nil then
+		local def = ROLES.KINDS[kind] or ROLES.KINDS.civilian
+		local lines = {}
+		if stars_had > stars_then then
+			table.insert(lines, "The police lost your description")
+		elseif stars_had == 0 then
+			table.insert(lines, "Nobody knows your face")
+		end
+		local okp, perks = pcall(ROLES.perks, kind, c.info)
+		for _, p in (okp and perks or {}) do
+			table.insert(lines, p)
+		end
+		if keycard_of ~= nil then
+			table.insert(lines, { keycard_of.line, "key" })
+		end
+		BUFF.show(kind, def.name, def.icon, lines)
+		if CONFIG.debug then
+			local said = {}
+			for _, l in lines do
+				table.insert(said, type(l) == "table" and l[1] or l)
+			end
+			log("clothes: on screen as " .. def.name .. ": " .. table.concat(said, "; "))
+		end
+	end
+	if c.under ~= nil and c.victim ~= nil then
+		pcall(ROLES.strip_start, c.victim, c.under, c.who)
+	end
+end
+function roles_off()
+	keycard_of = nil
+	if WATCH ~= nil then
+		WATCH.stop()
+	end
+	if ROLES ~= nil and ROLES.on_now() then
+		pcall(ROLES.off, player)
+	end
 end
 
 local function tick_change()
@@ -592,13 +1002,20 @@ local function tick_change()
 		end
 		local p = c.victim and people[c.victim]
 		if st.result == 1 then
+			hats(false)
 			cover_on(c.what, c.role)
+			roles_on(c)
 			return
 		elseif p ~= nil then
 			p.used = false   -- nothing was taken: the body can be tried again
 			taken[c.victim] = nil
 		end
 		if st.result == 3 then
+			if BUFF ~= nil then
+				BUFF.off()
+			end
+			hats(true)
+			roles_off()
 			pcall(vise.events.emit, "contractor_disguise", "none")
 			if cover > 0 then   -- in your own clothes again: no cover
 				cover = 0
@@ -635,7 +1052,8 @@ local function tick_change()
 			taken[c.victim] = nil
 		end
 		if c.pieces ~= nil then
-			late = { sent = c.sent, what = c.what, role = c.role, victim = c.victim, until_ = clock + 30 }
+			late = { sent = c.sent, what = c.what, role = c.role, victim = c.victim, until_ = clock + 30, info = c.info,
+				under = c.under, who = c.who }
 		end
 		log("clothes: no answer from contractor-dress.asi")
 		say(back and "Your clothes stay as they are." or "Their clothes did not go on you; try again.", 8)
@@ -658,7 +1076,9 @@ local function tick_late()
 					people[l.victim].used = true
 				end
 			end
+			hats(false)
 			cover_on(l.what, l.role)
+			roles_on(l)
 		end
 	end
 end
@@ -750,6 +1170,9 @@ local function scan()
 			local ok, x, y, z = pcall(N, "ENTITY::GET_ENTITY_COORDS", "h,b->v3", h, true)
 			if ok and type(x) == "number" and type(y) == "number" and type(z) == "number" then
 				local d = math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2)
+				if CONFIG.debug and d < 30 and scans % 4 == 2 then
+					probe(h, still_down(h))
+				end
 				if d > CONFIG.reach + 1 and d < 25 and scans % 4 == 0 then
 					still_down(h)     -- kept up to date for when you come back
 				elseif d <= CONFIG.reach + 1 then
@@ -852,12 +1275,185 @@ local function take()
 	end
 end
 
+-- ---- The admin panel (F9) ----
+-- Blended in: cover on, no stars, the last disguise's role (or one set by hand) back on.
+local function blend_in(force)
+	set_stars(0)
+	stars_then, stars_had, grace = 0, 0, clock + 3
+	law_reset()
+	cover = math.huge
+	pcall(vise.events.emit, "contractor_cover", 1e9)
+	local base = last_c or { info = { group = 0, faction = 0, law = 0, role = 0, model = 0, cop = false } }
+	local c = { info = base.info, role = base.role, force = force or base.force }
+	if force ~= nil or ROLES == nil or not ROLES.on_now() then
+		roles_on(c)
+	end
+	local k = ROLES ~= nil and ROLES.kind_now() or "civilian"
+	pcall(vise.events.emit, "contractor_disguise", (k == "police" or k == "guard" or k == "guest") and k or "civilian")
+	if WATCH ~= nil then
+		WATCH.set(0)
+	end
+	hats(false)
+end
+local function onoff(v)
+	return v and "ON" or "OFF"
+end
+local function rule(name, what)
+	return { label = what, value = function()
+		return onoff(RULES[name])
+	end, hot = function()
+		return not RULES[name]
+	end, enter = function()
+		RULES[name] = not RULES[name]
+		log("admin: " .. name .. " " .. onoff(RULES[name]))
+		return what .. ": " .. onoff(RULES[name])
+	end, hint = "Enter switches it on or off (until the script reloads)." }
+end
+local function kind_step(d)
+	if ROLES == nil then
+		return "no roles library"
+	end
+	local order = ROLES.ORDER
+	local now = ROLES.kind_now() or "civilian"
+	local i = table.find(order, now) or #order
+	local k = order[(i - 1 + d) % #order + 1]
+	blend_in(k)
+	return "Now in the role of " .. (ROLES.KINDS[k] and ROLES.KINDS[k].name or k) .. " (your clothes stay)"
+end
+if ADMIN ~= nil then
+	ADMIN.rows = {
+		{ label = "COVER", value = function()
+			if cover > 0 then
+				return "BLENDED IN"
+			end
+			return (last_c ~= nil) and "SEEN THROUGH" or "NO DISGUISE"
+		end, hot = function()
+			return cover <= 0
+		end, enter = function()
+			if cover > 0 then
+				blow("the admin panel blew it")
+				return "Cover blown"
+			end
+			blend_in(nil)
+			return "Blended in: cover on, stars cleared"
+		end, hint = "Enter: blow the cover, or blend back in." },
+		{ label = "DISGUISE ROLE", value = function()
+			local k = ROLES ~= nil and ROLES.kind_now() or nil
+			return k and ((ROLES.KINDS[k] and ROLES.KINDS[k].name) or k) or "NONE"
+		end, left = function()
+			return kind_step(-1)
+		end, right = function()
+			return kind_step(1)
+		end, hint = "Left / Right: be taken for another kind (perks, keycard, who sees through it)." },
+		{ label = "SUSPICION", value = function()
+			return string.format("%d%%", math.floor((WATCH ~= nil and WATCH.level() or 0) * 100 + 0.5))
+		end, hot = function()
+			return WATCH ~= nil and WATCH.level() >= 0.66
+		end, left = function()
+			if WATCH ~= nil then
+				WATCH.set(WATCH.level() - 0.25)
+			end
+		end, right = function()
+			if WATCH ~= nil then
+				WATCH.set(WATCH.level() + 0.25)
+			end
+		end, enter = function()
+			if WATCH ~= nil then
+				WATCH.set(0)
+			end
+			return "Suspicion cleared"
+		end, hint = "Left / Right: 25% down or up. Enter: clear it. Full blows the cover on the next look." },
+		{ label = "WANTED STARS", value = function()
+			return tostring(wanted())
+		end, left = function()
+			local n = math.max(0, wanted() - 1)
+			set_stars(n)
+			stars_then = n
+		end, right = function()
+			local n = math.min(5, wanted() + 1)
+			set_stars(n)
+			stars_then = n   -- (set by hand: not someone seeing through you)
+		end, enter = function()
+			set_stars(0)
+			stars_then = 0
+			return "Stars cleared"
+		end, hint = "Left / Right: a star less or more (the cover holds). Enter: clear them." },
+		{ label = "MARKED CAR", value = function()
+			return hot ~= nil and "IN ONE" or "NO"
+		end, hot = function()
+			return hot ~= nil
+		end, enter = function()
+			hot = nil
+			return "The car is no longer marked"
+		end, hint = "Enter: the car you are in is no longer marked." },
+		{ label = "VEHICLE KEYCARD", value = function()
+			return keycard_of ~= nil and string.upper(keycard_of.line) or "NONE"
+		end, enter = function()
+			local v = car_now()
+			if v == nil then
+				local ok, e = pcall(N, "PED::GET_VEHICLE_PED_IS_ENTERING", "h,b->h", player, false)
+				v = (ok and type(e) == "string" and vise.native.handle_valid(e)) and e or nil
+			end
+			if v == nil then
+				return "Get in (or start getting into) a vehicle first"
+			end
+			unlock(v)
+			return "This vehicle is unlocked and yours"
+		end, hint = "Enter: unlock the vehicle you are in or getting into, whatever the keycard." },
+		{ label = "NEXT DISGUISE", value = function()
+			local s = math.ceil(next_change - clock)
+			return s > 0 and string.format("IN %d:%02d", s // 60, s % 60) or "READY"
+		end, enter = function()
+			next_change = 0
+			return "You can take another disguise now"
+		end, hint = "Enter: no wait before the next disguise." },
+		rule("suspicion", "SUSPICION SYSTEM"),
+		rule("police_law", "POLICE LAW"),
+		rule("keycards", "KEYCARDS"),
+		rule("marked_cars", "MARKED CARS"),
+		{ label = "OWN CLOTHES BACK", value = function()
+			return ""
+		end, enter = function()
+			local kind, who = build()
+			local st = dress_state()
+			if change ~= nil or not free_to_change() then
+				return "Not now (a change is under way, or you are not free to change)"
+			elseif kind ~= nil and st ~= nil and st.ready then
+				change = { who = who, give_up = clock + 7 }
+				return "Changing back into your own clothes"
+			end
+			return "contractor-dress.asi is needed for it"
+		end, hint = "Enter: your own clothes back (the cover ends)." },
+	}
+	if BUFF ~= nil then
+		BUFF.overlay = ADMIN.render
+	end
+end
+
 vise.on_tick(function(dt)
 	if not CONFIG.enabled then
 		return
 	end
 	dt = (type(dt) == "number" and dt > 0 and dt < 1) and dt or 1 / 30
 	clock += dt
+	if ADMIN ~= nil then
+		ADMIN.tick(dt)
+	end
+	if BUFF ~= nil and (BUFF.showing() or (ADMIN ~= nil and ADMIN.open)) then
+		local sus = (cover > 0 and WATCH ~= nil) and WATCH.level() or 0
+		BUFF.meter(sus)
+		if cover > 0 and sus > 0.02 and WATCH.watcher() ~= nil then
+			BUFF.state(string.upper(WATCH.watcher()) .. " IS WATCHING", sus >= 0.66)
+		elseif cover > 0 and hot ~= nil then
+			BUFF.state("IN A MARKED CAR", true)
+		elseif cover == math.huge then
+			BUFF.state("COVER HOLDS", false)
+		elseif cover > 0 then
+			local left = math.max(0, math.ceil(cover - clock))
+			BUFF.state(string.format("COVER %d:%02d", left // 60, left % 60), false)
+		end
+		BUFF.draw(dt)
+	end
 	if not asked and KEYS ~= nil then     -- contractor.luau, loaded before or after: what was set
 		asked = true
 		pcall(vise.events.emit, "contractor_keys_ask", { dis_key = KEYS.str(KEYS.parse({ CONFIG.key })),
@@ -919,17 +1515,47 @@ vise.on_tick(function(dt)
 		tick_late()
 	end
 	scan()
+	if ROLES ~= nil then
+		if change == nil then
+			pcall(ROLES.strip_tick, clock)
+		end
+		if ROLES.on_now() then
+			pcall(ROLES.tick, clock, player, order)
+			if cover <= 0 and wanted() > 0 then
+				roles_off()   -- wanted after the cover wore off: they know you now
+			end
+		end
+	end
+	if cover > 0 then
+		if RULES.keycards then
+			keycard()
+		end
+		if RULES.marked_cars then
+			hot_watch()
+		end
+	end
+	if cover > 0 and police_now() and RULES.police_law then
+		police_watch()
+	end
+	if cover > 0 and WATCH ~= nil and RULES.suspicion then
+		suspicion()
+	end
 	if cover > 0 then
 		local stars = wanted()
 		if stars > stars_then and clock < grace then
 			-- Stars the game puts back a moment after the change (a crime reported before it).
 			pcall(N, "PLAYER::CLEAR_PLAYER_WANTED_LEVEL", "h->", player)
 			stars = 0
+		elseif stars > stars_then and law_hold(stars) then
+			stars = stars_then
 		elseif stars > stars_then then
 			stars_had = 0   -- (the police are on you already: nothing to bring back)
 			blow("you were seen")
 		elseif clock >= cover then
 			cover = 0
+			if BUFF ~= nil then
+				BUFF.state("COVER WORN OFF", false)
+			end
 			say("Your cover has worn off.", 6)
 		end
 		stars_then = math.min(stars_then, stars)
@@ -940,6 +1566,8 @@ vise.on_unload(function(reason)
 	if reason ~= "shutdown" and tip ~= nil and G ~= nil then
 		pcall(G.cancel, tip)
 	end
+	roles_off()
+	hats(true)
 	if reason ~= "shutdown" then
 		prompt_off()
 		if cover > 0 then   -- the next load starts without cover: the other scripts are told

@@ -7,7 +7,7 @@ The Contractor by ZazaTsar is free and open source under the **GNU General Publi
 | Folder | What it is |
 |---|---|
 | [`src/scripts`](src/scripts) | The Luau scripts exactly as shipped (Luau is run from source, there is no compiling). Installed into `scripts\` beside `vodka.exe`. |
-| [`src/build`](src/build) | Templates and tools that make three of those scripts: `build.ps1` makes `contractor.luau` and `lib/contractor_font.luau` from the templates; `cover-build/mkcover.js` makes `contractor_cover.luau`; `icon-build/mkicon.js` draws the phone tile `contractor_icon.png`; `luacheck.js` is a syntax checker. |
+| [`src/build`](src/build) | Templates and tools that make three of those scripts: `build.ps1` makes `contractor.luau` and `lib/contractor_font.luau` from the templates; `cover-build/mkcover.js` makes `contractor_cover.luau`; `icon-build/mkicon.js` draws the phone tile `contractor_icon.png`; `uniforms/make-uniforms.js` and `uniforms/make-vehicles.js` make `lib/contractor_uniforms.luau` and `lib/contractor_vehicles.luau` from the game's ped and vehicle lists beside them; `disguise-icons/make-icons.html` draws the disguise icons in `lib/disguise` (open it in a browser); `luacheck.js` is a syntax checker. |
 | [`src/plugins`](src/plugins) | C source of the two native plugins, `contractor-dress.asi` and `contractor-pay.asi`, with [`build.cmd`](src/plugins/build.cmd). |
 | [`installer`](installer) | `Install.cmd`, `Uninstall.cmd`, the overlay switches, `tools/contractor-setup.ps1` (the installer itself), the player README and `vise.ini`. |
 | [`licenses`](licenses) | MIT licences of VISE and Luau. |
@@ -18,7 +18,7 @@ The website (`index.html`, `img`, `video`, `assets`) is also in this repository.
 
 Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the network, starts programs, touches the registry or reads or writes anything outside the game's own process and its folder.
 
-**contractor-dress.asi**: the disguise system. The game has no script call that dresses the player in someone else's clothes over their own body, so this plugin calls the game's own outfit composer, the way the game's wardrobe does (method as in the GPL Protagonist Swap Mod).
+**contractor-dress.asi**: the disguise system. The game has no script call that dresses the player in someone else's clothes over their own body, so this plugin calls the game's own outfit composer, the way the game's wardrobe does (method as in the GPL Protagonist Swap Mod; the whole-look method is credited to KLVS and Z-ROX and to Modmee).
 - Takes requests from `vise.log` lines written by `contractor_cover.luau`, and answers in a small memory block it allocates at a fixed address.
 - Runs the job on the script's thread by wrapping VISE's `GetAsyncKeyState` call (found by code pattern in `vise-luau.asi`; anything not its own is passed on).
 - Reads `protagonist-swap.ini` (if that mod is installed) and writes `contractor-dress.log`.
@@ -33,7 +33,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 
 1. **Scripts:** compare `src/scripts` with `files/scripts` in the zip. They are byte for byte the same. To rebuild the generated ones: `node src/build/cover-build/mkcover.js src/build/cover-build/cover.template.luau out.luau` gives `contractor_cover.luau`. `build.ps1` needs the Drug Dealer mod's `drug_menu.luau` for the pixel letters (`-Reference`).
 2. **Plugins:** run [`src/plugins/build.cmd`](src/plugins/build.cmd). The results match the released `.asi` files except for build timestamps: 6 bytes for contractor-dress (PE header and debug stamp), 20 bytes for contractor-pay (PE header and build id).
-3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.3.zip` are below.
+3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.4.zip` are below.
 
 ## Files in the zip that are not built from this repository
 
@@ -41,6 +41,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 |---|---|---|
 | `xinput1_4.dll`, `vise_core.dll`, `plugins/vise-luau.asi`, `profiles/*.json` | VISE 0.5.0, the VI Script Extender | MIT ([licenses/VISE-MIT.txt](licenses/VISE-MIT.txt)) |
 | `scripts/lib/game_ui*.luau`, `*_helpers.luau`, `menu_bridge.luau` | VISE's script helper libraries (source is the file itself) | MIT |
+| `scripts/lib/ui_kit_draw.luau`, `ui_kit_font.luau`, `ui_kit_atlas.png` | VISE's UI kit (draws the disguise's perks and chip) | MIT |
 | `plugins/drug-inv.asi` | The Drug Dealer mod's helper plugin: draws the app on the phone's screen, reads the controller, pays cash | belongs to the Drug Dealer mod |
 
 ## SHA-256 of the release files
@@ -49,32 +50,40 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 b083fd36a841bf96268a8ba9f26ef87c9ccf3be1c71db9fac85c2d455d2bba6e  ADDITIONAL-TERMS.txt
 a84e3b546f6104683a196e929067e2709bccb8a02727960e56ed2d66ae098e40  Install.cmd
 e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052  LICENSE.txt
-9240b43b39ee3057faa219dfcff6be88b5445193728926454d0d8c43ca924b02  README.txt
+9e25119a904fed9641c79caa2524ce8ab0741d16a1a9d79fb8a31c926f5d23ff  README.txt
 f1fa7e08c4cdac3fcf971b815faa6510052dd475f44dbb2c574a63985b155159  Tracker-Overlay-Off.cmd
 5741cfcd5eabeb745a19b37dda01ce409b98daeb480b9a37d61ed43dee8738f2  Tracker-Overlay-On.cmd
 b2394fd9ab555aae761566fc055c0cd17b08ef728745c9089621c0f50e49b4ce  Uninstall.cmd
+1cc233865161f4df733f4cd42717d1eda197d60d4013c72253722b27ea704303  files/vise.ini
+29628e9c740115b4adc17cda8beeaf73d738c59cff14c8867cd890ad94e19089  files/vise_core.dll
+539808b156bc66ad216337bf502f876e78e6137d894dee915204a5189df49e6b  files/xinput1_4.dll
 c7c6f287cc2594eec205aac1a5561d2a9d12c375483aff6b32f379da99544f84  files/licenses/Luau.txt
 f2abfc0f7f7168ffc35149304d20099c85cbe78c48bd64dd51b91775611e0c15  files/licenses/VISE.txt
-badbc740ba5f0966b7af689be43ba53726c97e917326f0441ceefc698852ea53  files/plugins/contractor-dress.asi
+62596445bd13915dfead4d71200f91bdafea1860222883aed7ecfd9d2a92688a  files/plugins/contractor-dress.asi
 de1b61e736f3bd8f8f5b3d4346b76912c14fa748c419e56b32cefb321afea9f5  files/plugins/contractor-pay.asi
 67d52eeba650badada12aa0d2d7e91537a106f0b4238eb7cf801172a03bbd19a  files/plugins/drug-inv.asi
 381eb7b42e640f5bcc8b5a29455cbe134db13aae390ed5f4a4677a834f2d0761  files/plugins/vise-luau.asi
 4716aff968e8541f5920d983673c901961a6a1db96353110e928ff70d6bdfa22  files/profiles/1.0.2.1.json
 2ae5631f14f1c71ba3309ec6371226841128af288c10c6068c3819b2e24e15fd  files/profiles/natives.1.0.2.1.json
 326da4f3b778a9f0b6cfae95183231a26c2e0288015a81bf4f6c8c953f0bcf1b  files/scripts/contractor.luau
-a8f49bdf23ccf1403dd59bc26f2eab6b57ee5edb6c1969ca5ff3876698783660  files/scripts/contractor.readme.txt
-9d3b8b455791f0a8c3df6cc91a693594125283519498dcb9872f62ff2a4d2acd  files/scripts/contractor_cover.luau
+602b89389030f21e06337aea09c0027146580920d5d85a465030d8f9186d1bc0  files/scripts/contractor.readme.txt
+735ad4b4077eb3efd583c3c481da54bafdb2eb77466dde30f7a3d4318cce4b7b  files/scripts/contractor_cover.luau
+b3ab226e016ddc3a85280dc65d2027b577b43a9cb77cbccb7ba525ef923fe714  files/scripts/lib/contractor_buff.luau
 f5b784555297902004e382f6baa7e914c4b2a090a6d35d4e0bb22edebafe0c58  files/scripts/lib/contractor_crew.luau
 73bf79756db9c8e2c00be0383fb35a8d9cafed9ff81783e2a45dab6a33976b93  files/scripts/lib/contractor_files.luau
 082e37b31afa9a0a609ec47e1b17de98d4ddd07fa2bfdd4710357d962b929ec9  files/scripts/lib/contractor_font.luau
 b3c3e5031e7a8c951f71198d795d0bad67335823a533b294d346c3171477f80e  files/scripts/lib/contractor_icon.png
 1f503d0720f519681ee9c67abe0af23c082c22c247f5fca6229c8c6e3c85ca1d  files/scripts/lib/contractor_keys.luau
 37d0ec8bc1ea0d8ea5741a29e995c12a0bc4a0e84d11fcd66239fafde4a3aa8a  files/scripts/lib/contractor_kit.luau
-9102b1475ef33fdd3f8732a258ebaedcca69ce4568e66ad0d7cc05ff6c442780  files/scripts/lib/contractor_more.luau
+04e082819680d1ce7cc12af6eb80a91eaf90b8d1cb617fc4fad429d682ac8c84  files/scripts/lib/contractor_more.luau
 fa8701fdf24fbcc54e44973162f06ba966e85ab6e04fcb746a18ea8d589a16b1  files/scripts/lib/contractor_rank.luau
+14dc036dd4843ad6acbbc17850654586d6ff2180e914212cabdf4711aa42909b  files/scripts/lib/contractor_roles.luau
 3fe9c481be0d39c59cd1af2b73940c65fd2666297ac69774c5a3795fa3161fd3  files/scripts/lib/contractor_screen.luau
 96f027a31984e1686de5ab4644ff932908cf4a4ddbf950bb60e9a1d662950813  files/scripts/lib/contractor_snipe.luau
 ff6b4e5749d786d504c2fbf8dcdc3e774432ade3e7a45b6c7e7ac74c5aa00f78  files/scripts/lib/contractor_tile.luau
+cc1430e74044fc6d83b89c7970ad82c0e7cedd265b126152f6dce57e88e20c3e  files/scripts/lib/contractor_uniforms.luau
+5d293d77e3efe837aba077d1f2f15d41436814cf53f84e5610efc44f533a4568  files/scripts/lib/contractor_vehicles.luau
+06dbf6a3ddaa0a1a73f00d64cb001dde0273618bbb6e3fbd6848b5accd20097c  files/scripts/lib/contractor_watch.luau
 f220e812370d3ad7c47e5def66d9768eee356264ab62ca6278b0a0b1c5ad064f  files/scripts/lib/contractor_yacht.luau
 b3f0a5bf0ed6612ddb3978f25536253d0bcb6ce5f73f2043b03ba7010606bafa  files/scripts/lib/game_ui.luau
 25ca52a8ddc9e1fe4340a1c9f89c902bffadf7574457663ca5e3590a1adb40b3  files/scripts/lib/game_ui_native.luau
@@ -82,11 +91,25 @@ c2a5420c1bb4d1829b20696157b454f64e88bb06e15c50deceb0d178c7adc7b6  files/scripts/
 4da881799701c4d0aeecf6af6af8ca2ef6428b0a2a842ce73a131f3ffc33f399  files/scripts/lib/math_helpers.luau
 2b1df35f8d24168c0931e97f2eb88e6f2d849739db6febf4d9fdce2fddf30516  files/scripts/lib/menu_bridge.luau
 0c7477f66429c7e90f2906dfc81c07f5b7606ebcc9e07681d903cef5a614974c  files/scripts/lib/prompt_helpers.luau
+c1c1f55a50e4828dbdf0393c7a81bbccd341802026bb9ded97f8b74074864d3b  files/scripts/lib/ui_kit_atlas.png
+937fadccbf087231031115c07aed4fbf9f5d908ae9e0117f1a813fbc32725ab6  files/scripts/lib/ui_kit_draw.luau
+9fff5a08e7a84949ff05ff105773b39c500fdec5daa230e61e4098dce78d7d8e  files/scripts/lib/ui_kit_font.luau
 c4d44bd9d50c649b9b84594a0cae7fe2ec69c64a58eeff195b02f9bbe82bb9ce  files/scripts/lib/vehicle_helpers.luau
 ae180503fa829972744f6ce0b6ec8d57124dfba4d6fecb2f368f7b2aaac24f06  files/scripts/lib/vise_helpers.luau
 b6258fa27c6d6414d25b9296cca39b4f0940a0c6b055b8b5d1b78482fd227011  files/scripts/lib/world_helpers.luau
-1cc233865161f4df733f4cd42717d1eda197d60d4013c72253722b27ea704303  files/vise.ini
-29628e9c740115b4adc17cda8beeaf73d738c59cff14c8867cd890ad94e19089  files/vise_core.dll
-539808b156bc66ad216337bf502f876e78e6137d894dee915204a5189df49e6b  files/xinput1_4.dll
-4999d3d67d681f604b3c00998c0c6dca5bf2b1c3416b36960466e7a12a649fd9  tools/contractor-setup.ps1
+34e6aa48d530ea9d360e828d06267e671f48c9fc5da0b98671241395fca05f5f  files/scripts/lib/disguise/contractor_dis_anchor.png
+c7c8dfb382d5aaddab64c9ac41511ccf1fec96a976b2bb3dfed335f5c671366f  files/scripts/lib/disguise/contractor_dis_badge.png
+0aea403898325fcaddd0c8a7e76f169ad3e3a3a988f3b12d1665a2d09cc37d17  files/scripts/lib/disguise/contractor_dis_flame.png
+143bf206eea4f60928b8d52dade026a7409db18d8ff5d5c7660f0b109f4d53f3  files/scripts/lib/disguise/contractor_dis_glass.png
+3fbe726ca9919326e40b851e6b6c1b1a8bea4d940a27d49943bb5457681527df  files/scripts/lib/disguise/contractor_dis_hardhat.png
+d85542f7001c6eacf3c732f55fcbf598dac6876733ccc293ff6d1305a78a754e  files/scripts/lib/disguise/contractor_dis_idcard.png
+698e365bdef661590d3214cf2c16122341b9d647d47accac72b94fd5f4a71739  files/scripts/lib/disguise/contractor_dis_key.png
+aed416aa811365a044e1c64b21a7633626512c40a3152c00e419485b15522fa1  files/scripts/lib/disguise/contractor_dis_mask.png
+5b54fbf65116b3684d0dab41a6a083f1a97edf7f342989514e5ba91c10d6c545  files/scripts/lib/disguise/contractor_dis_medic.png
+cf8d9dfecb4eedaaffe4db05ba4965fda6e046aed29007afcd6af8cbee849bb3  files/scripts/lib/disguise/contractor_dis_plane.png
+3d1749ff0c77908895591eefd447d60f4ce29e3b97d89e85f1a81a3c0b10a730  files/scripts/lib/disguise/contractor_dis_plus.png
+af522de6684971808666ddee83169f595da6b10bb48fd9b2318e83f0acb4b15f  files/scripts/lib/disguise/contractor_dis_shades.png
+575e8978e99f8da2694aef2f9e32acf5b1889fe4c4340de97549ce3860059859  files/scripts/lib/disguise/contractor_dis_shield.png
+be8a8313961b02e1e9d0df33dbd3894b64ce86d891826fdeab73c006a4daf3c8  files/scripts/lib/disguise/contractor_dis_star.png
+dba0a0a72e0257d36aff15c8dc700487d73eee0ee91f60e541cb3f7d6d95f724  tools/contractor-setup.ps1
 ```

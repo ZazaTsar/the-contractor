@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Contractor disguise icons</title>
+<style>
+  body { background: #20242a; color: #ddd; font: 13px sans-serif; margin: 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; }
+  figure { margin: 0; text-align: center; }
+  canvas { background: #3a4049; border-radius: 6px; }
+</style>
+</head>
+<body>
+<p>The Contractor: disguise icons (white glyphs, 128 px, drawn by this page; window.ICONS holds the PNGs as base64).</p>
+<div class="row" id="row"></div>
+<script>
+// Each icon is drawn on a 24-unit grid: fills, strokes and cut-outs (destination-out).
+const S = 128, PAD = 10;
+const star = (cx, cy, r1, r2, n) => {
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / n;
+    d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2);
+  }
+  return d + "Z";
+};
+const SHIELD = "M12 2 L20 5 V11 C20 16.5 16.5 20.5 12 22 C7.5 20.5 4 16.5 4 11 V5 Z";
+const rr = (x, y, w, h, r) => `M${x + r} ${y} H${x + w - r} Q${x + w} ${y} ${x + w} ${y + r} V${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y} Z`;
+const circ = (cx, cy, r) => `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+const ell = (cx, cy, rx, ry) => `M${cx - rx} ${cy} A${rx} ${ry} 0 1 0 ${cx + rx} ${cy} A${rx} ${ry} 0 1 0 ${cx - rx} ${cy} Z`;
+
+const ICONS = {
+  badge:  [["fill", SHIELD], ["cut", star(12, 11.6, 4.6, 1.9, 5)]],
+  hardhat:[["fill", "M4 15 C4 9.5 7.5 6 12 6 C16.5 6 20 9.5 20 15 Z"], ["fill", rr(2, 15, 20, 2.8, 1.2)],
+           ["cutline", "M9.6 7.6 V14.2", 1.1], ["cutline", "M14.4 7.6 V14.2", 1.1]],
+  plane:  [["fill", "M12 2 C12.9 2 13.5 2.8 13.5 3.8 V9 L21 13.5 V15.5 L13.5 13 V18 L16 20 V21.5 L12 20.3 L8 21.5 V20 L10.5 18 V13 L3 15.5 V13.5 L10.5 9 V3.8 C10.5 2.8 11.1 2 12 2 Z"]],
+  anchor: [["line", circ(12, 4.6, 1.9), 2.1], ["line", "M12 6.6 V20.4", 2.3], ["line", "M8 9.6 H16", 2.3],
+           ["line", "M4.6 13.8 C4.6 18 8 20.6 12 20.6 C16 20.6 19.4 18 19.4 13.8", 2.3],
+           ["fill", "M2.6 15 L4.6 11.8 L6.6 15 Z"], ["fill", "M17.4 15 L19.4 11.8 L21.4 15 Z"]],
+  shield: [["fill", SHIELD], ["cutline", "M8.4 11.8 L11 14.4 L15.9 9.3", 2.2]],
+  flame:  [["fill", "M12 2 C13 6 17.5 8 17.5 13.5 C17.5 17.6 15 21.5 12 21.5 C9 21.5 6.5 17.6 6.5 13.5 C6.5 10.5 8.2 8.6 9.3 7.4 C9.4 9.6 10.3 11 11.3 11.4 C10.8 8 11.2 4.6 12 2 Z"],
+           ["cut", "M12 13 C13.4 14.6 14.6 15.8 14.6 17.6 C14.6 19.2 13.4 20.2 12 20.2 C10.6 20.2 9.4 19.2 9.4 17.6 C9.4 16.2 10.6 14.8 12 13 Z"]],
+  medic:  [["fill", rr(9.4, 3, 5.2, 18, 1.2)], ["fill", rr(3, 9.4, 18, 5.2, 1.2)]],
+  idcard: [["fill", rr(2, 5, 20, 14, 2)], ["cut", rr(4.4, 7.6, 6.4, 8.8, 1)],
+           ["fill", circ(7.6, 10.6, 1.7)], ["fill", "M4.9 16.4 C4.9 14.3 6 13.3 7.6 13.3 C9.2 13.3 10.3 14.3 10.3 16.4 Z"],
+           ["cut", rr(12.6, 8.6, 7, 1.8, 0.9)], ["cut", rr(12.6, 11.8, 7, 1.8, 0.9)], ["cut", rr(12.6, 15, 4.6, 1.8, 0.9)]],
+  glass:  [["fill", "M4 4 H20 L12 12.6 Z"], ["fill", rr(11.1, 12, 1.8, 7.4, 0.6)], ["fill", rr(7.4, 19, 9.2, 2, 1)],
+           ["cut", circ(15.3, 6.4, 1.3)]],
+  shades: [["fill", "M2.5 8.6 H21.5 V10.4 C21.5 14 19.5 16 17 16 C14.6 16 13 14.3 12.8 11.8 H11.2 C11 14.3 9.4 16 7 16 C4.5 16 2.5 14 2.5 10.4 Z"],
+           ["line", "M2.5 9.4 L1.2 7.2", 1.4], ["line", "M21.5 9.4 L22.8 7.2", 1.4]],
+  mask:   [["fill", "M2 9 C2 7.5 3.5 6.5 6 6.5 C8.5 6.5 10 8 12 8 C14 8 15.5 6.5 18 6.5 C20.5 6.5 22 7.5 22 9 C22 13.5 19.5 16.5 16.5 16.5 C14.5 16.5 13.3 15 12 15 C10.7 15 9.5 16.5 7.5 16.5 C4.5 16.5 2 13.5 2 9 Z"],
+           ["cut", ell(7.2, 10.8, 2.4, 1.6)], ["cut", ell(16.8, 10.8, 2.4, 1.6)]],
+  plus:   [["fill", rr(10.3, 4, 3.4, 16, 1.7)], ["fill", rr(4, 10.3, 16, 3.4, 1.7)]],
+  star:   [["fill", star(12, 12.6, 10, 4.1, 5)]],
+  key:    [["fill", circ(7.4, 12, 5.2)], ["cut", circ(7.4, 12, 2.1)], ["fill", rr(11.6, 10.6, 10.6, 2.8, 1.1)],
+           ["fill", rr(17, 12.8, 2.2, 3.8, 0.6)], ["fill", rr(20, 12.8, 2.2, 2.8, 0.6)]],
+};
+
+window.ICONS = {};
+const row = document.getElementById("row");
+for (const [name, parts] of Object.entries(ICONS)) {
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  const k = (S - PAD * 2) / 24;
+  g.setTransform(k, 0, 0, k, PAD, PAD);
+  g.lineCap = g.lineJoin = "round";
+  for (const [op, d, w] of parts) {
+    const p = new Path2D(d);
+    g.globalCompositeOperation = (op === "cut" || op === "cutline") ? "destination-out" : "source-over";
+    g.fillStyle = g.strokeStyle = "#fff";
+    if (op === "line" || op === "cutline") { g.lineWidth = w; g.stroke(p); }
+    else g.fill(p, "evenodd");
+  }
+  window.ICONS[name] = c.toDataURL("image/png").split(",")[1];
+  const f = document.createElement("figure");
+  f.appendChild(c);
+  const cap = document.createElement("figcaption");
+  cap.textContent = name;
+  f.appendChild(cap);
+  row.appendChild(f);
+}
+</script>
+<pre id="out" style="display:none"></pre>
+<script>document.getElementById("out").textContent = JSON.stringify(window.ICONS);</script>
+</body>
+</html>

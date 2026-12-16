@@ -5,9 +5,10 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 3 (16 December 2026): every key and button can be set in the game (MORE ->
-CONTROLS), a knocked-out body keeps its TAKE DISGUISE prompt, and the app has a MORE page with
-HOW TO PLAY and ABOUT. Beta 2 made it open source (GPL-3.0). Version 2 brought
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 4 (16 December 2026):
+the disguise update, with uniforms, roles, perks, the law, suspicion and vehicle keycards (see
+"WHAT IS NEW IN BETA 4"). Beta 3 let every key and button be set in the game and added the MORE
+page. Beta 2 made it open source (GPL-3.0). Version 2 brought
 VISE 0.5.0, marks made for each contract with their own bodyguards, ratings, ranks and a
 debrief. A BETA: see "KNOWN ISSUES" below, and send vise.log with any report.
 
@@ -19,6 +20,32 @@ WHAT YOU NEED
     Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN BETA 4: THE DISGUISE UPDATE
+------------------------------------------
+  * Every uniform in the game is known (533 kinds of people): police, security, construction,
+    airport staff, boat crews, firefighters, medics, the military, the navy and workplace staff.
+  * Their clothes give you their role: that group takes you for one of them, and their ground
+    (a police station, a building site, an airport, a base) is open to you.
+  * A disguise lists its perks when it goes on, in the game's own style, and a chip above the
+    map shows it while you wear it, with a meter for how closely you are being watched.
+  * The cover lasts until someone sees through it. The seniors of each kind look closer: SWAT
+    and tactical officers, the site supervisor, the head of security, a captain, an officer.
+    Raising a gun, running or standing over a body in front of them fills the meter faster.
+  * The police uniform: stations, impound lots and restricted areas are open, small crimes are
+    overlooked. Hurting an officer, or a second person in front of the police within two
+    minutes, blows the cover.
+  * Marked cars: a car the police are after, taken with no officer seeing, does not blow your
+    cover until an officer sees you in it.
+  * Vehicle keycards: a uniform opens its own vehicles, with no hotwiring and no crime for
+    taking them: police cars, military vehicles, navy boats, aircraft for airport staff, boats
+    for a boat crew, forklifts and other building-site vehicles for work clothes, fire trucks,
+    ambulances and security vans.
+  * Whole looks: the person you take a disguise from is left in their underwear.
+  * Fixed: picking up a hat while disguised changed your outfit (hats are left alone while you
+    wear a disguise); a security guard counted as work clothes; a police uniform could be blown
+    as "you attacked a police officer" the moment it went on.
 
 
 WHAT IS NEW IN VERSION 2
@@ -146,6 +173,8 @@ yacht parties (the yacht, its guests and security).
 Newer, checked offline only so far (a stand-in game that runs the scripts): reading a yacht's
 decks up close and settling the party onto them, the leftover-yacht clean-up, speedboat chases,
 the agency's boat and inside man, the disguise's cover rules, and the fixes of this beta.
+Beta 4 (16 December 2026): the underwear, roles, perks list and police law were played in the
+game; uniform recognition, suspicion and keycards have been checked offline only so far.
 
 
 KNOWN ISSUES
@@ -154,6 +183,9 @@ KNOWN ISSUES
     the party can look as if it stands above the yacht; within about 130 m it is read again and
     everyone is put on the decks. Tell us if anyone still floats (send vise.log).
   * Reloading the scripts in the middle of a contract drops that contract.
+  * Keycards: most police cars are a civilian model in police colours (a police Buffalo is a
+    Buffalo). Those open only when the game says the car belongs to the police. If a vehicle
+    your uniform should open stays locked, send the "keycard:" lines of vise.log.
   * If the game ever closes on you, vise.log beside vodka.exe shows a line "live native
     trampoline faulted" just before: please send it, it names the call.
   * Keep some free space on the drive the game and VODKA are on (C: for most): with the drive
@@ -182,5 +214,8 @@ stay under the same licence with their source, keep the credit "Based on The Con
 ZazaTsar", say they are changed, and use their own name and logo.
   * VISE, the VI Script Extender, and Luau: MIT licence, texts in files\licenses. The VISE
     helper libraries in scripts\lib (game_ui, vise_helpers and the other *_helpers) are VISE's.
+  * The VISE UI kit in scripts\lib (ui_kit_draw, ui_kit_font, ui_kit_atlas.png) is VISE's too.
+  * Whole looks (contractor-dress.asi): the method of putting a person's whole look on the
+    player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.
   * drug-inv.asi comes from the Drug Dealer mod and belongs to it; it is the same file.
   * VODKA by skuza, GPL-3.0-or-later; nothing of it is in this folder.

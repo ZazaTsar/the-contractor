@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%203-eafff2?style=for-the-badge" alt="Version 2.0 beta 3">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%204-eafff2?style=for-the-badge" alt="Version 2.0 beta 4">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -46,8 +46,11 @@ Then you get paid, into Buckme, and **rated**.
 
 ### 🕴️ Disguises that work like the real thing
 - **Take the clothes off a body.** Knock out or kill someone of your character's sex, hold a button and wear their exact outfit, with the same cut and colours. A knocked-out body keeps its prompt for as long as it lies there, so you can come back for it.
-- **Disguises have roles.** A bodyguard's suit lets you walk with the detail, and a police uniform gets you close while they're calm.
-- **The enforcer sees through you.** Linger in front of the detail's lead and a **SUSPICION** meter starts to fill. Running, raising a gun or standing over a body fills it faster.
+- **Every uniform in the game is known**: police, security, construction, airport staff, boat crews, firefighters, medics, the military, the navy and workplace staff. The person you take it from is left in their underwear.
+- **Their clothes give you their role.** Their group takes you for one of them, and their ground opens up: a police station, a building site, an airport, a base. The perks slide in when the disguise goes on, and a chip above the map shows it while you wear it.
+- **The cover holds until someone sees through it.** The seniors of each kind look closer (SWAT, the site supervisor, the head of security, a captain), and a **SUSPICION** meter fills while they watch. Running, raising a gun or standing over a body fills it faster.
+- **The law in uniform.** As police, stations, impound lots and restricted areas are open and small crimes are overlooked. Hurt an officer, or a second person in front of them, and it's over. A marked car taken unseen only blows your cover when an officer sees you in it.
+- **Vehicle keycards.** A uniform opens its own vehicles, with no hotwiring and no crime for taking them: police cars, military vehicles, navy boats, aircraft, boats, forklifts and other building-site vehicles, fire trucks, ambulances and security vans.
 - **A fresh disguise clears every wanted star**, because the police lose your description until your cover is blown.
 
 ### 🛡️ Marks with real protection
@@ -88,7 +91,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.3.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.4.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 
@@ -101,7 +104,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 **Played and working in the game:**
 - the phone app and its tile
 - contracts, the marks made for them and their bodyguards, and cars
-- disguises taken from bodies
+- disguises taken from bodies, their roles and perks, and the police uniform's law
 - pay into Buckme
 - the objective line
 - yacht parties
@@ -110,11 +113,13 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 - speedboat chases
 - the agency's boat and inside man
 - the disguise cover rules
+- recognising every uniform, suspicion for every disguise, and vehicle keycards
 - fine-tuning of yacht decks up close
 
 **Known issues:**
 - **Yacht parties from far away:** the game only loads a yacht's full shape up close, so from a distance guests can look as if they're floating. Within about 130 m everyone is put on the decks.
 - **Reloading the scripts in the middle of a contract** drops that contract.
+- **Keycards and police versions of civilian cars:** most police cars are a civilian model in police colours. Those open only when the game says the car belongs to the police. If a vehicle your uniform should open stays locked, send the `keycard:` lines of `vise.log`.
 - **Keep free space on your drive.** When the drive is full, the game and its logs can't write.
 
 ### Found a bug?
@@ -139,6 +144,7 @@ The full source is in this repository: the scripts in [`src/scripts`](src/script
 You may share, study and change it. If you publish a changed version, it must stay under the same licence with its source, keep the credit "Based on The Contractor by ZazaTsar", say clearly that it is changed, and use **its own name and logo** (not "The Contractor by ZazaTsar", "ZazaTsar" or the cicada). The website, screenshots and videos are not under the GPL: all rights reserved. Full wording: [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 - **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
+- **Whole looks:** the method of putting a person's whole look on the player is credited to **KLVS and Z-ROX** and to **Modmee**. Modmee is not needed for this mod.
 - **drug-inv.asi** comes from the Drug Dealer mod and belongs to its author.
 - **VODKA** by skuza (GPL-3.0-or-later). None of it is bundled here.
 
