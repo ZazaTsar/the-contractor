@@ -5,9 +5,11 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 4 (16 December 2026):
-the disguise update, with uniforms, roles, perks, the law, suspicion and vehicle keycards (see
-"WHAT IS NEW IN BETA 4"). Beta 3 let every key and button be set in the game and added the MORE
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 5 (16 December 2026):
+fixes. Making the mark and the bodyguards no longer slows the game down, and a uniform is taken
+for theirs by everyone in the same uniform, at any site or company. Beta 4 was the disguise
+update, with uniforms, roles, perks, the law, suspicion and vehicle keycards (see "WHAT IS NEW
+IN BETA 4"). Beta 3 let every key and button be set in the game and added the MORE
 page. Beta 2 made it open source (GPL-3.0). Version 2 brought
 VISE 0.5.0, marks made for each contract with their own bodyguards, ratings, ranks and a
 debrief. A BETA: see "KNOWN ISSUES" below, and send vise.log with any report.
@@ -20,6 +22,19 @@ WHAT YOU NEED
     Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+FIXED IN BETA 5
+---------------
+  * Slowdown as you close in on a guarded mark (worst on File 10): while the mark, the
+    bodyguards and the getaway car were being made, the game was asked to search the area for
+    them every frame. It now looks a few times a second, loads their models side by side, and
+    a detail uses at most two bodyguard models.
+  * People in the same uniform as yours turned on you on their own ground: a uniform only
+    counted with the site or company it came from. Now everyone in the same uniform (security
+    at any firm, workers at any building site, airport staff, boat crews, fire, medics, the
+    military and the navy) takes you for one of them, and their ground is open to you. Shop
+    and hotel staff clothes still count only at their own workplace.
 
 
 WHAT IS NEW IN BETA 4: THE DISGUISE UPDATE

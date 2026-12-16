@@ -219,8 +219,8 @@ end
 
 -- Your crimes against a faction (trespassing on its ground) are not counted while the role is on.
 local function open_ground(faction, player)
-	if active == nil or faction == 0 or active.factions[faction] then
-		return
+	if active == nil or faction == 0 or active.factions[faction] ~= nil then
+		return   -- (already open, or kept closed: false)
 	end
 	active.factions[faction] = true
 	pcall(N, "LAW::_BLOCK_ENTITY_CRIMES_FOR_FACTION", "h,u32,b->", player, faction, true)
@@ -288,28 +288,50 @@ function M.kind_now()
 	return active ~= nil and active.kind or nil
 end
 
--- Now and then, while a role is on: people near you of the same faction (another group of the same
--- site: the foreman, the workers) take you for one of them too; in a police uniform, nobody's ground
--- is closed to you (the police's included).
+-- The kinds that are a uniform: one worn anywhere is taken for theirs by everyone in the same
+-- uniform, whatever site or company they work for (each site is its own faction to the game, so
+-- the clothes of one only opened that one, 2026-12-16). The military and the navy are one service.
+-- Staff (a shop's, a hotel's) are not: only the same clothes or the same workplace count.
+local SERVICE = { police = "police", security = "security", construction = "construction", pilot = "pilot",
+	sailor = "sailor", fire = "fire", medic = "medic", military = "forces", navy = "forces" }
+
+-- Now and then, while a role is on: people near you who wear the same uniform, or work at the same
+-- place (the foreman, the workers), take you for one of them, and their ground is open to you; in a
+-- police uniform, nobody's ground is closed to you (the police's included).
 function M.tick(clock, player, near)
 	local a = active
-	if a == nil or clock < a.at or a.info == nil then
+	if a == nil or clock < a.at then
 		return
 	end
 	a.at = clock + 2
+	a.seen = a.seen or {}
 	local anywhere = a.kind == "police"
-	if a.info.faction == 0 and not anywhere then
-		return
-	end
+	local service = SERVICE[a.kind]
 	for _, h in near do
-		local f = u32(get("ENTITY::_GET_ENTITY_FACTION", "h->u32", h))
-		if f ~= 0 and f == a.info.faction then
-			respect(u32(get("PED::GET_PED_RELATIONSHIP_GROUP_HASH", "h->u32", h)), a.me, player, h)
-		elseif f ~= 0 and anywhere and not a.factions[f] then
+		local s = a.seen[h]
+		if s == nil then
+			local i = M.read(h)
+			s = { info = i, kind = M.kind(i, nil) }
+			a.seen[h] = s
+		end
+		local i = s.info
+		local f = i.faction
+		local same = (a.info ~= nil and f ~= 0 and f == a.info.faction)
+			or (service ~= nil and SERVICE[s.kind] == service)
+			or (a.info ~= nil and i.model ~= 0 and i.model == a.info.model)
+		if same then
+			if a.groups[i.group] == nil and i.group ~= 0 then
+				api.log("role: " .. M.describe(i) .. ": one of yours")
+			end
+			respect(i.group, a.me, player, h)
+			if f ~= 0 and (anywhere or not i.cop) then
+				open_ground(f, player)
+			end
+		elseif f ~= 0 and anywhere then
 			open_ground(f, player)
 		end
 		if anywhere then
-			open_ground(u32(get("LAW::_GET_LAW_FACTION_OF_PED", "h->u32", h)), player)
+			open_ground(i.law, player)
 		end
 	end
 end

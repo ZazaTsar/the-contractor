@@ -19,6 +19,10 @@ local C = {
 	demo = false,
 	load_wait = 6,      -- seconds a model may take to load
 	find_wait = 5,      -- and the new one to appear
+	look_every = 0.25,  -- seconds between looks for a new one (each look asks the game to search the
+	                    -- area: every frame was too much for slower PCs, 2026-12-16)
+	share_models = 2,   -- at most this many different models among one role's people (bodyguards,
+	                    -- a crew): each new model is more for the game to load and draw the first time
 	find_radius = 6,    -- metres from its spot it is looked for
 	delete_far = 60,    -- at the end, what is farther than this from you is taken away; nearer
 	                    -- people go about their day (and the game clears them later)
@@ -74,6 +78,14 @@ M.WOMEN = {
 	escort = { "0x19C1DCF503E4D576" },    -- Bank Security Guard (F)
 	cartel = { "0xD507B1E6ED90A635" },    -- Guardia Gang (F)
 }
+
+-- The women's models (a detail's one woman keeps hers).
+local WOMAN = {}
+for _, l in M.WOMEN do
+	for _, m in l do
+		WOMAN[m] = true
+	end
+end
 
 -- A handle as text for the event bus (handles are 16 raw bytes).
 function M.hex(h)
@@ -237,7 +249,21 @@ function Squad:add(kind, role, model, x, y, z, hd, ready)
 	if kind == "car" and not self.cars then
 		return
 	end
-	local e = { kind = kind, role = role, model = key(model), x = x, y = y, z = z, hd = hd or 0, st = "load", ready = ready }
+	model = key(model)
+	if kind == "ped" and C.share_models > 0 and not WOMAN[model] then
+		self.used = self.used or {}
+		local used = self.used[role] or {}
+		self.used[role] = used
+		if not table.find(used, model) then
+			if #used >= C.share_models then
+				self.n = (self.n or 0) + 1
+				model = used[(self.n - 1) % #used + 1]
+			else
+				table.insert(used, model)
+			end
+		end
+	end
+	local e = { kind = kind, role = role, model = model, x = x, y = y, z = z, hd = hd or 0, st = "load", ready = ready }
 	table.insert(self.list, e)
 	return e   -- e.aboard = true: on a boat's deck (not put down on the ground under it)
 end
@@ -277,20 +303,21 @@ local function find(e, claimed, me)
 		end
 		-- (A model that is not a boat to the game is looked for as each kind in turn: a yacht may be
 		-- something else to it.)
+		-- One search a look, each kind of search in turn (all eight at once, every frame, was too much).
+		local tries = {}
 		for _, kind in (e.boat and { 0x2000 } or { 0, 0x7000 }) do
 			for _, low in { 0, 0x2, 0x40, 0x42 } do
-				local ok, v = pcall(N, "VEHICLE::GET_CLOSEST_VEHICLE", "v3,f32,u64,i32->h", e.x, e.y, e.z,
-					C.find_radius + (e.boat and 14 or 4), e.model, kind + low)
-				if ok and valid(v) and v ~= me and v ~= mine and not claimed[v] and exists(v) and model_of(v) == e.model
-					and at_spot(e, v) then
-					h = v
-					e.flags = kind + low
-					break
-				end
+				table.insert(tries, kind + low)
 			end
-			if h ~= nil then
-				break
-			end
+		end
+		e.try = (e.try or 0) % #tries + 1
+		local flags = tries[e.try]
+		local ok, v = pcall(N, "VEHICLE::GET_CLOSEST_VEHICLE", "v3,f32,u64,i32->h", e.x, e.y, e.z,
+			C.find_radius + (e.boat and 14 or 4), e.model, flags)
+		if ok and valid(v) and v ~= me and v ~= mine and not claimed[v] and exists(v) and model_of(v) == e.model
+			and at_spot(e, v) then
+			h = v
+			e.flags = flags
 		end
 	end
 	if not valid(h) or h == me or h == mine or claimed[h] or not exists(h) or not at_spot(e, h) then
@@ -313,6 +340,16 @@ function M.near_note(e)
 end
 
 function Squad:tick(clock, me)
+	-- Every model this squad needs is asked for at once, so they load side by side while the
+	-- first is made (not one after another as each one's turn comes), and again every 2 s.
+	if clock >= (self.ask_at or 0) then
+		self.ask_at = clock + 2
+		for _, e in self.list do
+			if e.st == "load" then
+				pcall(N, "STREAMING::REQUEST_MODEL", "u64->", e.model)
+			end
+		end
+	end
 	-- Made, but not found in time: it may still come, untracked (a second yacht). Looked for every
 	-- 2 s for a minute and taken away.
 	for _, e in self.list do
@@ -334,7 +371,12 @@ function Squad:tick(clock, me)
 				e.t = clock
 				pcall(N, "STREAMING::REQUEST_MODEL", "u64->", e.model)
 			end
-			if ask("STREAMING::HAS_MODEL_LOADED", "u64->b", e.model) or clock - e.t > C.load_wait then
+			local loaded = ask("STREAMING::HAS_MODEL_LOADED", "u64->b", e.model)
+			if loaded or clock - e.t > C.load_wait then
+				if not loaded then
+					vise.log(string.format("%s%s %s %s: its model had not loaded after %d s, made anyway", TAG, e.kind,
+						e.role, e.model, C.load_wait))
+				end
 				local native = e.kind == "ped" and "VISE::_CREATE_PED" or "VISE::_CREATE_VEHICLE"
 				local ok, r = pcall(N, native, "u64,v3,f32->i32", e.model, e.x, e.y, e.z, math.rad(e.hd))
 				if ok and r == 1 then
@@ -347,6 +389,10 @@ function Squad:tick(clock, me)
 			end
 			return
 		elseif e.st == "find" then
+			if clock < (e.look_at or 0) then
+				return
+			end
+			e.look_at = clock + C.look_every
 			local h = find(e, self.claimed, me)
 			if h ~= nil then
 				e.h, e.st = h, "have"

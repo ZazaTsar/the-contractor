@@ -33,7 +33,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 
 1. **Scripts:** compare `src/scripts` with `files/scripts` in the zip. They are byte for byte the same. To rebuild the generated ones: `node src/build/cover-build/mkcover.js src/build/cover-build/cover.template.luau out.luau` gives `contractor_cover.luau`. `build.ps1` needs the Drug Dealer mod's `drug_menu.luau` for the pixel letters (`-Reference`).
 2. **Plugins:** run [`src/plugins/build.cmd`](src/plugins/build.cmd). The results match the released `.asi` files except for build timestamps: 6 bytes for contractor-dress (PE header and debug stamp), 20 bytes for contractor-pay (PE header and build id).
-3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.4.zip` are below.
+3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.5.zip` are below.
 
 ## Files in the zip that are not built from this repository
 
@@ -50,7 +50,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 b083fd36a841bf96268a8ba9f26ef87c9ccf3be1c71db9fac85c2d455d2bba6e  ADDITIONAL-TERMS.txt
 a84e3b546f6104683a196e929067e2709bccb8a02727960e56ed2d66ae098e40  Install.cmd
 e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052  LICENSE.txt
-9e25119a904fed9641c79caa2524ce8ab0741d16a1a9d79fb8a31c926f5d23ff  README.txt
+e6d0a47d76fdf4787722d0d1b7dacbd4834e5da7910e6823d7f2a708f237331d  README.txt
 f1fa7e08c4cdac3fcf971b815faa6510052dd475f44dbb2c574a63985b155159  Tracker-Overlay-Off.cmd
 5741cfcd5eabeb745a19b37dda01ce409b98daeb480b9a37d61ed43dee8738f2  Tracker-Overlay-On.cmd
 b2394fd9ab555aae761566fc055c0cd17b08ef728745c9089621c0f50e49b4ce  Uninstall.cmd
@@ -69,15 +69,15 @@ de1b61e736f3bd8f8f5b3d4346b76912c14fa748c419e56b32cefb321afea9f5  files/plugins/
 602b89389030f21e06337aea09c0027146580920d5d85a465030d8f9186d1bc0  files/scripts/contractor.readme.txt
 735ad4b4077eb3efd583c3c481da54bafdb2eb77466dde30f7a3d4318cce4b7b  files/scripts/contractor_cover.luau
 b3ab226e016ddc3a85280dc65d2027b577b43a9cb77cbccb7ba525ef923fe714  files/scripts/lib/contractor_buff.luau
-f5b784555297902004e382f6baa7e914c4b2a090a6d35d4e0bb22edebafe0c58  files/scripts/lib/contractor_crew.luau
+7d4e2de9107ae6e623141a438eb35878c9f2d13223f30846b85a6ed3dd65627d  files/scripts/lib/contractor_crew.luau
 73bf79756db9c8e2c00be0383fb35a8d9cafed9ff81783e2a45dab6a33976b93  files/scripts/lib/contractor_files.luau
 082e37b31afa9a0a609ec47e1b17de98d4ddd07fa2bfdd4710357d962b929ec9  files/scripts/lib/contractor_font.luau
 b3c3e5031e7a8c951f71198d795d0bad67335823a533b294d346c3171477f80e  files/scripts/lib/contractor_icon.png
 1f503d0720f519681ee9c67abe0af23c082c22c247f5fca6229c8c6e3c85ca1d  files/scripts/lib/contractor_keys.luau
 37d0ec8bc1ea0d8ea5741a29e995c12a0bc4a0e84d11fcd66239fafde4a3aa8a  files/scripts/lib/contractor_kit.luau
-04e082819680d1ce7cc12af6eb80a91eaf90b8d1cb617fc4fad429d682ac8c84  files/scripts/lib/contractor_more.luau
+548f1d6326fb00e18c23b37c19a73c5268876dc72490f7a1d30e21ee6d5b17ca  files/scripts/lib/contractor_more.luau
 fa8701fdf24fbcc54e44973162f06ba966e85ab6e04fcb746a18ea8d589a16b1  files/scripts/lib/contractor_rank.luau
-14dc036dd4843ad6acbbc17850654586d6ff2180e914212cabdf4711aa42909b  files/scripts/lib/contractor_roles.luau
+08936a7a1fa2b41aad7f765e32decf27f567061d9cf42b6f28afb1bf74e8e22e  files/scripts/lib/contractor_roles.luau
 3fe9c481be0d39c59cd1af2b73940c65fd2666297ac69774c5a3795fa3161fd3  files/scripts/lib/contractor_screen.luau
 96f027a31984e1686de5ab4644ff932908cf4a4ddbf950bb60e9a1d662950813  files/scripts/lib/contractor_snipe.luau
 ff6b4e5749d786d504c2fbf8dcdc3e774432ade3e7a45b6c7e7ac74c5aa00f78  files/scripts/lib/contractor_tile.luau
