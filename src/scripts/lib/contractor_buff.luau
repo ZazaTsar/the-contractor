@@ -3,7 +3,12 @@
 --
 --   * The feed: when a disguise goes on, its name and perks come in at the right of the screen one
 --     after another, as the game lists what you pick up, and leave after a few seconds.
---   * The buff: while you wear it, a small chip (the disguise's icon, its name, the cover left).
+--   * The chip (the disguise's icon, its name, the state of your cover): for a few seconds when a
+--     disguise goes on and whenever your cover's state changes (held, watched, seen through...).
+--   * The badge: while you wear a disguise, the cicada small and faint at the top left of the screen,
+--     the disguise's icon under it, and the suspicion under that. In your own clothes, nothing.
+--   * A note: the same chip for a few seconds for something that just happened (hidden in a bush,
+--     a body hidden): B.note(title, text, icon, seconds). Shown with or without a disguise.
 --
 -- Icons: lib\disguise\contractor_dis_<name>.png, white glyphs (source\icons\make-icons.html).
 -- Used by contractor_cover.luau: B.show(kind, name, icon, lines: text or { text, icon }), B.state(text, hot), B.off(),
@@ -26,6 +31,13 @@ local WARM = { 240, 190, 70, 1 }
 local TRACK = { 255, 255, 255, 0.16 }
 
 local FEED_IN, FEED_STAGGER, FEED_STAY, FEED_OUT = 0.28, 0.16, 6.5, 0.6
+B.CHIP_STAY = 5        -- seconds the chip stays when its state changes (then it fades out)
+-- The badge sits under the game's own bars at the top left (health, adrenaline, the eye: they reach
+-- from 32 to 222 across and down to 111 when all three show), its left edge on theirs.
+B.BADGE_X, B.BADGE_Y = 32, 124   -- the badge's top left (UI units, 1080 high)
+B.BADGE_W, B.BADGE_H = 80, 40    -- the cicada (its picture is twice as wide as high)
+B.BADGE_ICON = 32                -- the disguise's icon, centred under it
+B.BADGE_ALPHA = 0.58   -- how strongly the cicada shows (the icon under it a little more)
 
 local pics = {}
 local function icon(name)
@@ -41,12 +53,13 @@ local function icon(name)
 end
 
 local feed = nil    -- { t, name, icon, lines }
+local note = nil    -- { name, text, icon, t, stay }
 local chip = nil    -- { name, icon, text, hot, t, sus (0..1, wanted), shown (drawn) }
 
 -- A disguise went on: its feed and its chip.
 function B.show(kind, name, icon_name, lines)
 	feed = { t = 0, name = name, icon = icon_name, lines = lines or {} }
-	chip = { kind = kind, name = name, icon = icon_name, text = "", hot = false, t = 0 }
+	chip = { kind = kind, name = name, icon = icon_name, text = "", hot = false, t = 0, stay = B.CHIP_STAY }
 end
 -- The chip's second line: the cover left, or what became of it (`hot`: blown).
 -- The suspicion meter under the chip (0..1; 0 hides it).
@@ -58,7 +71,22 @@ end
 function B.state(text, hot)
 	if chip ~= nil then
 		chip.text, chip.hot = text or "", hot == true
+		-- A new state (not the cover's countdown ticking on): the chip comes back for a while.
+		local key = string.gsub(chip.text, "%d", "") .. (chip.hot and "!" or "")
+		if key ~= chip.key then
+			if chip.key ~= nil and chip.stay <= 0 then
+				chip.t = 0
+			end
+			chip.key, chip.stay = key, B.CHIP_STAY
+		end
 	end
+end
+-- Something just happened: a chip for a few seconds (over the disguise's chip when that shows).
+function B.note(name, text, icon_name, secs)
+	note = { name = tostring(name or ""), text = tostring(text or ""), icon = icon_name, t = 0, stay = tonumber(secs) or 4 }
+end
+function B.noting()
+	return note ~= nil
 end
 -- Your own clothes again.
 function B.off()
@@ -127,18 +155,44 @@ local function draw_feed(dt)
 	end
 end
 
+-- The badge: the cicada, the disguise's icon under it, the suspicion under that.
+local function draw_badge(dt)
+	local c = chip
+	local cic, pic = icon("cicada"), icon(c.icon)
+	local x, y = B.BADGE_X, B.BADGE_Y
+	c.badge = math.min(1, (c.badge or 0) + dt * 2)
+	local a = ease(c.badge)
+	local w, h, n = B.BADGE_W, B.BADGE_H, B.BADGE_ICON
+	local mid = x + w / 2        -- everything is centred on the cicada's middle
+	if cic then
+		Draw.image(cic, x, y, w, h, { 255, 255, 255, B.BADGE_ALPHA * a })
+	end
+	local iy = y + h + 6
+	if pic then
+		local col = c.hot and HOT or WHITE
+		Draw.image(pic, mid - n / 2, iy, n, n, { col[1], col[2], col[3], math.min(1, B.BADGE_ALPHA + 0.27) * a })
+	end
+	local v = c.shown or 0
+	if v > 0.015 then
+		local bw, by = 44, iy + n + 5
+		Draw.rect(mid - bw / 2, by, bw, 3, { 255, 255, 255, 0.16 * a })
+		local col = v >= 0.66 and HOT or v >= 0.33 and WARM or ACCENT
+		Draw.rect(mid - bw / 2, by, bw * v, 3, { col[1], col[2], col[3], 0.9 * a })
+	end
+end
+
 local function draw_chip(dt)
 	local c = chip
 	c.t += dt
+	c.stay -= dt
 	local x = B.x or 48
 	local y = B.y or 668
-	local a = ease(c.t / 0.4)
+	local a = ease(c.t / 0.4) * (c.stay < 0 and 1 - ease(-c.stay / 0.6) or 1)
 	Draw.set_alpha(a)
 	local nw = Draw.text(c.name, 0, 0, { size = 20, face = "condensed", measure = true })
 	local sw = c.text ~= "" and Draw.text(c.text, 0, 0, { size = 17, face = "plain", measure = true }) or 0
 	local w = 14 + 34 + 12 + math.max(nw, sw) + 16
 	local h = c.text ~= "" and 52 or 44
-	c.shown = (c.shown or 0) + ((c.sus or 0) - (c.shown or 0)) * math.min(1, dt * 8)
 	local bar = c.shown > 0.015
 	if bar then
 		h += 8
@@ -165,11 +219,44 @@ local function draw_chip(dt)
 	Draw.set_alpha(1)
 end
 
+local function draw_note(dt)
+	local c = note
+	c.t += dt
+	c.stay -= dt
+	if c.stay <= -0.6 then
+		note = nil
+		return
+	end
+	local x = B.x or 48
+	local y = (B.y or 668) - ((chip ~= nil and chip.stay > -0.6) and 68 or 0)
+	local a = ease(c.t / 0.35) * (c.stay < 0 and 1 - ease(-c.stay / 0.6) or 1)
+	Draw.set_alpha(a)
+	local nw = Draw.text(c.name, 0, 0, { size = 20, face = "condensed", measure = true })
+	local sw = c.text ~= "" and Draw.text(c.text, 0, 0, { size = 17, face = "plain", measure = true }) or 0
+	local w = 14 + 34 + 12 + math.max(nw, sw) + 16
+	local h = c.text ~= "" and 52 or 44
+	x -= (1 - ease(c.t / 0.35)) * 14   -- (it slides in from the left)
+	Draw.rect(x, y, w, h, INK_SOFT)
+	Draw.rect(x, y, 3, h, ACCENT)
+	local pic = icon(c.icon)
+	if pic then
+		Draw.image(pic, x + 14, y + (h - 34) / 2, 34, 34, WHITE)
+	end
+	local tx = x + 14 + 34 + 12
+	if c.text ~= "" then
+		Draw.text(c.name, tx, y + 9, { size = 20, face = "condensed", color = WHITE, capline = true })
+		Draw.text(c.text, tx, y + 31, { size = 17, face = "plain", color = DIM, capline = true })
+	else
+		Draw.text(c.name, tx, y + (h - 14) / 2, { size = 20, face = "condensed", color = WHITE, capline = true })
+	end
+	Draw.set_alpha(1)
+end
+
 -- Every tick (before anything that returns early).
 -- Something more drawn in the same frame (the admin panel): function(Draw, dt), or nil.
 B.overlay = nil
 function B.draw(dt)
-	if Draw == nil or (feed == nil and chip == nil and B.overlay == nil) then
+	if Draw == nil or (feed == nil and chip == nil and note == nil and B.overlay == nil) then
 		return
 	end
 	dt = math.clamp(type(dt) == "number" and dt or 1 / 30, 0, 0.25)
@@ -179,7 +266,14 @@ function B.draw(dt)
 			draw_feed(dt)
 		end
 		if chip ~= nil then
-			draw_chip(dt)
+			chip.shown = (chip.shown or 0) + ((chip.sus or 0) - (chip.shown or 0)) * math.min(1, dt * 8)
+			draw_badge(dt)
+			if chip.stay > -0.6 then
+				draw_chip(dt)
+			end
+		end
+		if note ~= nil then
+			draw_note(dt)
 		end
 		if B.overlay ~= nil then
 			B.overlay(Draw, dt)

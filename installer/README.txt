@@ -5,9 +5,11 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 5 (16 December 2026):
-fixes. Making the mark and the bodyguards no longer slows the game down, and a uniform is taken
-for theirs by everyone in the same uniform, at any site or company. Beta 4 was the disguise
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 6 (16 December 2026):
+the stealth update. ASSASSINATE from behind, guards who see and hear for themselves, bushes
+that hide you and the bodies, a whistle and a coin, a mansion to clear, and the app usable
+while you drive (see "WHAT IS NEW IN BETA 6"). Beta 5 fixed the slowdown near a guarded mark
+and made a uniform count at any site or company. Beta 4 was the disguise
 update, with uniforms, roles, perks, the law, suspicion and vehicle keycards (see "WHAT IS NEW
 IN BETA 4"). Beta 3 let every key and button be set in the game and added the MORE
 page. Beta 2 made it open source (GPL-3.0). Version 2 brought
@@ -22,6 +24,36 @@ WHAT YOU NEED
     Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN BETA 6: THE STEALTH UPDATE
+-----------------------------------------
+  * ASSASSINATE: come up behind anyone who has not noticed you and the game's prompt shows on
+    them. Press its button and you take them in the game's own grab from behind; they go down
+    without a shot. On a contract or off it, on anyone. Whoever sees it happen still sees it.
+  * Guards see for themselves now. They see well ahead, less to the sides and nothing behind
+    them; walls, cars and anything solid block their view. Standing still or walking slowly
+    you are seen from less far; running you are seen from further, and heard from behind.
+    (The game's own test knew where you were through walls and hedges once it had seen you.)
+  * Bushes hide you: with leaves round you nobody sees you, unless they are right on top of
+    you or you run. A chip, HIDDEN IN THE BUSHES, says so when you get into them.
+  * Bodies: pick one up the game's own way (its button held over someone who is down), carry
+    it into bushes and put it down there, and nobody finds it. Picked up again, it can be
+    found again. A body behind a wall is not seen either.
+  * Lures, on a contract: H whistles, and the nearest guard in earshot comes to where you
+    stood. J throws a coin the way you look, and the guard nearest to where it lands goes to
+    look. On a controller: the right stick pressed in with D-pad left, or with D-pad right.
+  * A new kind of contract, MANSIONS: "A message to the cartel". A cartel boss at home, his
+    bodyguards, armed guards round the grounds, a pool party, and his tiger loose in the
+    house. The job is the boss and the tiger, both. In a guard's clothes the house takes you
+    for one of theirs; the tiger is not fooled up close. $60,000.
+  * The app while you drive: in a vehicle the app has a list of its own (D-pad or the arrow
+    keys, A or Enter to choose, B or Backspace to go back) and leaves you the steering, the
+    pedals and getting out.
+  * Fixed: putting on or taking off a hat, glasses or a mask while disguised could change
+    your whole outfit (the game dressed you again from its own record). The disguise is put
+    back on, with the hat or glasses you chose.
+  * Fixed: a Lucia made with Modmee was refused a disguise (contractor-dress.asi version 8).
 
 
 FIXED IN BETA 5
@@ -143,9 +175,12 @@ Everything in the "files" folder, as it is:
   plugins\contractor-dress.asi             and the one that puts a body's clothes on you
   scripts\contractor.luau                  the mod (its settings are at the top)
   scripts\contractor_cover.luau            cover and clothes from a body
+  scripts\contractor_moves.luau            the quiet moves: ASSASSINATE, the whistle, the coin,
+                                           hiding a body (remove it to turn them off)
   scripts\lib\contractor_*.luau            its screen and letters, its files, the long shots,
                                            the people it makes, the ratings, the work at sea,
-                                           the agency kit, the phone tile
+                                           the agency kit, the phone tile, who sees what, the
+                                           mansion, the app's list in a vehicle
   scripts\contractor.readme.txt            how it plays, what it stands on
 
 and contractor-install.json, the list Uninstall.cmd works from. Nothing of VODKA's own is
@@ -168,6 +203,10 @@ CONTROLS AND OPTIONS
   * As the mod comes, the app opens on Q or mouse button 5 (VODKA's keys for RB), or RB / R1
     on a controller. If you change RB in VODKA's bindings.ini, set the app's key to match.
   * A disguise is taken by holding B (or both sticks pressed in) over a body.
+  * The quiet moves: ASSASSINATE is the button of the prompt that shows on someone you are
+    behind. H whistles and J throws a coin (right stick pressed in with D-pad left / right).
+    These two are not on the CONTROLS page yet: they are whistle_key, whistle_pad, coin_key
+    and coin_pad in CONFIG at the top of scripts\contractor_moves.luau.
   * VISE's overlay starts OFF, so the small on-screen tracker is not drawn (it has not been
     tried on VODKA). Tracker-Overlay-On.cmd turns it on, Tracker-Overlay-Off.cmd off; close the
     game first. The app, LOCATE TARGET and the messages say the same things without it.
@@ -190,10 +229,18 @@ decks up close and settling the party onto them, the leftover-yacht clean-up, sp
 the agency's boat and inside man, the disguise's cover rules, and the fixes of this beta.
 Beta 4 (16 December 2026): the underwear, roles, perks list and police law were played in the
 game; uniform recognition, suspicion and keycards have been checked offline only so far.
+Beta 6 (16 December 2026): ASSASSINATE (the grab from behind), taking a guard's uniform after
+it and the HIDDEN IN THE BUSHES chip were played in the game. Carrying a body into bushes, the
+whistle and the coin, the mansion, the app's list in a vehicle and the hat-and-glasses fix
+have been checked offline only so far: tell us how they go (send vise.log).
 
 
 KNOWN ISSUES
 ------------
+  * ASSASSINATE: the game plays its grab from behind and then they drop; there is no finishing
+    move of its own yet.
+  * The mansion is new and has only been run offline. If the house cannot be read when you
+    get there, the contract is void at no cost: send the "mansion:" lines of vise.log.
   * Yacht parties: the game only loads a yacht's full shape when you are close, so from far off
     the party can look as if it stands above the yacht; within about 130 m it is read again and
     everyone is put on the decks. Tell us if anyone still floats (send vise.log).

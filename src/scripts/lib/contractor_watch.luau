@@ -14,6 +14,7 @@
 -- and guests ("guard", "guest") are left to contractor_crew.luau, which has its own meter.
 local W = {}
 local N = vise.native.call
+local STEALTH = require("contractor_stealth")   -- who sees what: view cones, walls, bushes
 
 W.CONFIG = {
 	sight = 15,          -- metres within which anyone notices anything
@@ -109,6 +110,7 @@ end
 -- near: handles of the people near you, down(h): true when they are down (they see nothing).
 -- Gives back who saw through you (a phrase, and whether they were police), or nil.
 function W.tick(dt, you, near, down)
+	STEALTH.tick(dt)
 	local s = state
 	if s == nil or s.kind == "guard" or s.kind == "guest" then
 		return nil
@@ -152,7 +154,7 @@ function W.tick(dt, you, near, down)
 						end
 						who = senior and SENIOR[s.kind] or same and COLLEAGUE[s.kind] or "a police officer"
 					end
-					if rate > 0 and ask("PED::_CAN_PED_SEE_TARGET_ENTITY", "h,h->b", h, you.player) then
+					if rate > 0 and (STEALTH.sees(h, you.player)) then
 						fill += rate
 						if rate > top then
 							top, top_who, top_cop = rate, who, c.cop

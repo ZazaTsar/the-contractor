@@ -149,10 +149,27 @@ M.GROUPS = {
 		blurb = "THE MARK IS ON THE ROAD. THE KILL COUNTS ONLY FROM A CAR. THE POLICE COME WHEN IT IS DONE." },
 	{ key = "yacht", name = "AT SEA", one = "AT SEA",
 		blurb = "PARTIES ON SUPERYACHTS: BLEND IN, UNSEEN NOBODY KNOWS. CHASES ON SPEEDBOATS: DON'T LET THEM GET AWAY." },
+	{ key = "mansion", name = "MANSIONS", one = "MANSION",
+		blurb = "ONE HOUSE, GUARDS ON EVERY DOOR. GET IN ANY WAY YOU CAN: A GUARD'S CLOTHES MAKE YOU FAMILY." },
 }
 
 -- 13 x 13 pixel pictures for the kinds of work: "#" ink, "+" green, "-" dim, "r" red, "." none.
 local ICONS = {
+	mansion = {   -- a house with columns
+		".............",
+		"......#......",
+		"....#####....",
+		"..#########..",
+		"#############",
+		".............",
+		".#.#.#.#.#.#.",
+		".#.#.#.#.#.#.",
+		".#.#.###.#.#.",
+		".#.#.#+#.#.#.",
+		".#.#.#+#.#.#.",
+		"#############",
+		"-------------",
+	},
 	yacht = {   -- a superyacht
 		".............",
 		".............",
@@ -443,8 +460,8 @@ local function detail_word(c)
 	if c.chase then
 		local b = math.min(c.escorts or 1, 2)
 		return (c.guards or 0) .. " SECURITY, " .. b .. (b == 1 and " BOAT" or " BOATS")
-	elseif c.kind == "yacht" then
-		return ((c.guards or 0) + (c.posts or 0)) .. " SECURITY, " .. (c.guests or 0) .. " GUESTS"
+	elseif c.kind == "yacht" or c.kind == "mansion" then
+		return ((c.guards or 0) + (c.posts or 0)) .. (c.kind == "mansion" and " GUARDS, " or " SECURITY, ") .. (c.guests or 0) .. " GUESTS"
 	end
 	local n = c.guards or 0
 	if not spawning then
@@ -461,6 +478,8 @@ local function routine_word(c)
 		return "ON A SPEEDBOAT"
 	elseif c.kind == "yacht" then
 		return "PARTYING ON A SUPERYACHT"
+	elseif c.kind == "mansion" then
+		return "AT HOME, WITH HIS TIGER"
 	elseif c.driver >= 50 then
 		return "MOSTLY DRIVING"
 	end
@@ -475,7 +494,7 @@ local function draw_groups()
 	Tx(8, 97, "> WORK", GRN)
 	TxR(222, 97, save.done .. " OF " .. MAIN .. " FILES CLOSED", DIM)
 	for r = 1, #G + 2 do
-		local y, g = 109 + (r - 1) * 12, G[r]
+		local y, g = 109 + (r - 1) * (#G > 6 and 11 or 12), G[r]
 		local extra = r > #G + 1 and "more" or "record"
 		local open, done, n = true, 0, 0
 		if g ~= nil then
@@ -642,7 +661,7 @@ local function draw_confirm()
 	Tx(8, 272, o.c.kind == "take" and "PAID AT THE HANDOVER. ALIVE ONLY."
 		or (o.c.kind == "quiet" and "IF THEY SEE YOU, IT IS OVER."
 		or (o.c.kind == "driveby" and "FROM A CAR ONLY. THEN GET CLEAR."
-		or (o.c.chase and "GET A FAST BOAT. KEEP UP." or (o.c.kind == "yacht" and "GET A BOAT OR SWIM. BLEND IN." or "PAID ONCE YOU ARE CLEAR.")))), DIM)
+		or (o.c.chase and "GET A FAST BOAT. KEEP UP." or (o.c.kind == "yacht" and "GET A BOAT OR SWIM. BLEND IN." or (o.c.kind == "mansion" and "THE BOSS AND THE TIGER, THEN GET CLEAR." or "PAID ONCE YOU ARE CLEAR."))))), DIM)
 	band(296, 366)
 	B(8, 298, 214, 1, FAINT)
 	page_rows(312, { "ACCEPT CONTRACT", "BACK" })

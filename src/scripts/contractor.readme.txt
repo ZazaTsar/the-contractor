@@ -13,7 +13,11 @@ the right bumper (RB / R1). On the keyboard that bumper is VODKA's RB: Q, or mou
 (bindings.ini, or F10 -> Controls in the game; if you change RB there, change keys_open in
 contractor.luau to match). The phone comes out on the D-pad's up: the Up arrow. Press RB and
 the app is on the phone. With VISE 0.5.0 the app also has its own tile among the phone's apps
-on the home screen, a green cicada: choose it to open the app (tile = false turns it off):
+on the home screen, a green cicada: choose it to open the app (tile = false turns it off).
+In a vehicle you can still accelerate and steer with the app open: there the list is the
+mod's own (the rows on the phone's screen; the d-pad or the arrows, A or Enter, B or Backspace),
+and only the game's other buttons are held (drive_list = false: the game's list there too,
+which stops the car's controls):
 
   * The app's first list is the kinds of work, each with its own pixel picture: HITS (a
     pistol), STEALTH (a knife), KIDNAPPINGS & INTERROGATIONS (handcuffs), LONG SHOTS (a
@@ -272,6 +276,38 @@ so the mod remembers who it saw go down (and counts anyone lying still for two s
     clothes until the next start.
 
 
+THE QUIET MOVES (scripts\contractor_moves.luau)
+-----------------------------------------------
+ASSASSINATE works on anyone, on a contract or off it. Come up behind someone who has not
+noticed you (not alerted, not fighting or running from you) and the game's prompt shows on
+them, from about two metres. Press its button: you take them in the game's own grab from
+behind, and they go down without a shot. Whoever sees it happen still sees it.
+Who sees what is worked out by the mod (lib\contractor_stealth.luau), for the bodyguards, the
+guards and the people who look at a disguise: a view cone (well ahead, less to the sides,
+nothing behind), a line of sight that walls, cars and anything solid stop, and how you move
+(seen from less far standing still or walking slowly, from further running, and a runner is
+heard from behind).
+  * Bushes: with leaves between you and a watcher you are hidden, unless they are within a few
+    metres or you run. A chip, HIDDEN IN THE BUSHES, shows for a few seconds when you get in.
+  * Bodies are seen the same way: behind a wall or in bushes one is not found. To hide one,
+    pick it up the game's own way (its button held over someone who is down), carry it into
+    bushes and put it down. BODY HIDDEN shows when the leaves are enough. Picked up again, it
+    can be found again. Only the people the mod follows count: the mark, the guards, and
+    anyone you assassinated.
+  * On a contract, H whistles (RS + D-pad left): the nearest guard within 14 m comes to where
+    you stood. J throws a coin (RS + D-pad right) 12 m the way you look: the guard nearest to
+    where it lands, within 10 m, goes to look. Four seconds between two lures.
+The keys and numbers are in CONFIG at the top of that file (strike = false makes ASSASSINATE
+drop them at once, with no move). Remove the file to turn the quiet moves off.
+
+The mansion ("A message to the cartel", MANSIONS in the app, $60,000, 25 minutes): a cartel
+boss at home in his mansion in the city, two bodyguards with him, six armed guards round the
+grounds, a pool party of twelve, and his tiger loose in the house. You are paid once the boss
+and the tiger are both dead and you are clear. In a guard's clothes the whole house takes you
+for one of theirs; the tiger is not fooled up close. The house is read when you come within
+about 170 m (floors, roofs, the pool); if it cannot be read, the contract is void at no cost.
+
+
 WHAT IT STANDS ON, AND WHAT IT CANNOT DO
 ----------------------------------------
   * It needs the Drug Dealer mod's helper plugin, plugins\drug-inv.asi (it comes
@@ -321,6 +357,10 @@ FILES
   scripts\lib\contractor_yacht.luau    work at sea: the yacht, its decks, the party, going loud; the chases
   scripts\lib\contractor_kit.luau      what the agency gives you: the boat, the inside man, the intel
   scripts\lib\contractor_tile.luau     the app's tile on the phone's home screen
+  scripts\lib\contractor_carlist.luau  the app's list in a vehicle, which leaves you the driving
+  scripts\lib\contractor_stealth.luau  who sees what: view cones, walls, bushes
+  scripts\lib\contractor_mansion.luau  the mansion: reading the house, its people, the tiger
+  scripts\contractor_moves.luau        the quiet moves: ASSASSINATE, the whistle, the coin, hiding a body
   scripts\lib\contractor_screen.luau   the app's pages and the drawing into the phone
   scripts\lib\contractor_crew.luau     the marks, bodyguards, crews and cars it makes
   scripts\lib\contractor_rank.luau     the ratings and the ranks

@@ -22,6 +22,7 @@ local CONFIG = {
 	tile = true,                  -- the app's own tile on the phone's home screen (VISE 0.5.0)
 	tile_icon = "lib/contractor_icon.png",   -- its picture, under scripts\
 	prompt_control = "input_frontend_rb",   -- the button that prompt shows
+	drive_list = true,            -- in a vehicle the list is the mod's own, so you can still drive
 	list_pin = true,              -- the game's list sits beside the phone (on foot only);
 	list_dx = 0.10,               -- how far right of the phone's middle, in metres,
 	list_dz = 0.0115,             -- and how far up
@@ -92,6 +93,10 @@ do
 		return
 	end
 	ListMenu = lib
+	local ok2, car = pcall(require, "contractor_carlist")
+	if ok2 and type(car) == "table" then
+		ListMenu = car.wrap(lib)
+	end
 end
 local N = vise.native.call
 local overlay = false
@@ -549,24 +554,19 @@ local function lock_on(h)
 	waypoint(false)
 	local extra = ""
 	if job.c.armour > 0 then
-		extra = " Wearing armour."
+		extra = " Armoured."
 	end
-	if job.c.heat > 0 then
-		extra ..= " Expect police the second it's done."
-	end
-	local how = ({ take = " Alive: aim at them up close and they'll give up.",
-		quiet = " Quietly: if they see it coming or the police show, it's off.",
-		snipe = " From up there, and only from up there.", driveby = " From a car, and only from a car.",
-		yacht = " Out at sea: get a boat." })[job.c.kind]
-		or " Any way you like, accidents count."
+	local how = ({ take = " Alive.", quiet = " Quietly.", snipe = " Only from up there.", driveby = " Only from a car.",
+		yacht = " Out at sea." })[job.c.kind] or ""
 	if job.c.kind == "take" then
 		job.step, job.aim = "grab", 0
 	end
 	brief_mark(h)
+	pcall(vise.events.emit, "contractor_mark", CREW.hex(h))
 	if job.detail ~= nil then
 		extra ..= job.detail:brief()
 	end
-	sms("Got them. " .. job.who .. " is marked on your map." .. how .. extra, 10)
+	sms(job.who .. " is marked on your map." .. how .. extra, 8)
 end
 local function release(e)
 	if e ~= nil and exists(e) then
@@ -794,14 +794,11 @@ local function finish_job()
 	pcall(vise.storage.set, "last", last)
 	clear_job()
 	local text = who .. (kind == "take" and " is in their hands now. " or " is off the board. ") .. money(total)
-	if #why > 0 then
-		text ..= " (" .. table.concat(why, ", ") .. ")"
-	end
 	local nxt = index < MAIN and CONTRACTS[index + 1] or nil
 	if first and nxt ~= nil then
-		text ..= ". A new file has decrypted: " .. nxt.code .. ", " .. money(nxt.pay) .. "."
+		text ..= ". New file: " .. nxt.code .. "."
 	elseif first and index == MAIN then
-		text ..= ". That was the last file. Every one of them can be taken again."
+		text ..= ". That was the last file."
 	else
 		text ..= "."
 	end
@@ -860,7 +857,7 @@ local function setup(x, y, z)
 end
 local function tick_travel()
 	local d = flat(job.x, job.y)
-	if job.squad == nil and job.c.kind ~= "snipe" and job.c.kind ~= "yacht" and spawning() and d <= CONFIG.setup_range then
+	if job.squad == nil and job.c.kind ~= "snipe" and not job.c.own and spawning() and d <= CONFIG.setup_range then
 		setup(job.x, job.y, job.z)
 	end
 	hud_1 = string.format("Go to the marked area: %d m %s", math.floor(d), compass(job.x - px, job.y - py))
@@ -893,7 +890,7 @@ local function hunt_search()
 			h = nil
 		end
 	end
-	h = h or (job.c.kind ~= "yacht" and find_mark() or nil)
+	h = h or (not job.c.own and find_mark() or nil)
 	if h ~= nil then
 		lock_on(h)
 	elseif clock > job.look_stop then
@@ -1313,7 +1310,7 @@ local function tick_escape()
 	if stars > (job.c.heat or 0) then
 		job.quiet = false
 	end
-	hud_1 = string.format("Get clear: %d of %d m", math.floor(math.min(d, CONFIG.escape_range)), CONFIG.escape_range)
+	hud_1 = job.hold or string.format("Get clear: %d of %d m", math.floor(math.min(d, CONFIG.escape_range)), CONFIG.escape_range)
 	hud_2 = stars > 0 and "Lose the wanted level" or ""
 	if job.detail ~= nil then
 		local ev = job.detail:tick(0.2, player, d, false, you_now(), job.bodies)
@@ -1322,7 +1319,7 @@ local function tick_escape()
 		end
 		job.sus = job.detail.sus
 	end
-	if d >= CONFIG.escape_range and stars == 0 then
+	if d >= CONFIG.escape_range and stars == 0 and not job.hold then
 		finish_job()
 	end
 end
@@ -1458,6 +1455,8 @@ local function phone_look()
 	phone.fails = 0
 	local ok3, foot = pcall(N, "PED::IS_PED_ON_FOOT", "h->b", player)
 	phone.veh = ok3 and foot == false
+	local ok4, inside = pcall(N, "PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", player, false)
+	phone.car = ok4 and inside == true
 	local out = state >= 0 and (task == true or (phone.veh and state == 9))
 	if state ~= phone.state or out ~= phone.out then
 		if CONFIG.debug and phone.said < 30 then
@@ -1868,6 +1867,13 @@ vise.on_tick(function(dt)
 	read_player()
 	if player == nil then
 		return
+	end
+	if ListMenu.driving ~= nil then
+		ListMenu.driving(CONFIG.drive_list ~= false and phone.fails < 5 and phone.car == true)
+		if not phone.car_said and ListMenu.in_car() then
+			phone.car_said = true
+			log("in a vehicle: the app's own list, so you can drive")
+		end
 	end
 	local ok, event, row = pcall(ListMenu.update)
 	if not ok then

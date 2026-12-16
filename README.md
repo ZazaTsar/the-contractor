@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%205-eafff2?style=for-the-badge" alt="Version 2.0 beta 5">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%206-eafff2?style=for-the-badge" alt="Version 2.0 beta 6">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -53,6 +53,14 @@ Then you get paid, into Buckme, and **rated**.
 - **Vehicle keycards.** A uniform opens its own vehicles, with no hotwiring and no crime for taking them: police cars, military vehicles, navy boats, aircraft, boats, forklifts and other building-site vehicles, fire trucks, ambulances and security vans.
 - **A fresh disguise clears every wanted star**, because the police lose your description until your cover is blown.
 
+### 🥷 Stealth, new in beta 6
+- **ASSASSINATE.** Come up behind anyone who has not noticed you and the game's prompt shows on them. One button, and you take them in the game's own grab from behind. They go down without a shot. Whoever sees it happen still sees it.
+- **Guards see for themselves.** They see well ahead, less to the sides and nothing behind them. Walls, cars and anything solid block their view. Stand still or walk slowly and you are seen from less far; run and you are seen from further, and heard from behind.
+- **Bushes hide you, and the bodies.** With leaves round you nobody sees you unless they are right on top of you. Pick a body up the game's own way, carry it into bushes and put it down there, and nobody finds it.
+- **Lures.** On a contract, **H** whistles a guard over to where you stood, and **J** throws a coin for the nearest guard to go and look at.
+- **A mansion to clear.** "A message to the cartel": a cartel boss at home, his bodyguards, armed guards round the grounds, a pool party, and his tiger loose in the house. The job is the boss and the tiger, both.
+- **The app while you drive.** In a vehicle the app keeps its own list and leaves you the steering and the pedals.
+
 ### 🛡️ Marks with real protection
 - **One to three armoured bodyguards** on the bigger files. They warn you off, close ranks, and turn on you while the mark runs.
 - **Bodies get found.** If the detail spots one, they go on alert and move the mark somewhere new.
@@ -91,7 +99,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.5.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.6.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 

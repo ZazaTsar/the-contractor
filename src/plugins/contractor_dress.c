@@ -49,6 +49,9 @@
 // composer makes looks of). The body is still the record's base slot (13 Dec: all of its pieces are
 // the body's own, "managed" kits: head, hair, skin; none is a garment), so nothing of the clothes
 // worn before stays.
+// Version 8: Lucia's body is only checked for her own parts when the Protagonist Swap Mod is
+// installed (its settings file is there). A character made with Modmee has other parts too, and
+// was refused as "still someone else's" (16 Dec); she is dressed as she is.
 // Version 7: "request" (whole looks, contractor_cover.luau's characters):
 //                        contractor_dress: <id> <character hex> request <collection hex>
 //   The script fills an outfit collection with natives (MISC::_REQUEST_OUTFIT_COLLECTION,
@@ -71,7 +74,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define VERSION 7
+#define VERSION 8
 #define MAGIC_KEY 0xE8
 
 static const uint64_t SPOTS[] = { 0x5D0000000000ull, 0x4D0000000000ull, 0x3D0000000000ull, 0x2D0000000000ull };
@@ -467,6 +470,19 @@ static int swapped_as(uint32_t who, char *as, size_t room)
     return 0;
 }
 
+// The Protagonist Swap Mod is installed: one of its settings files is there.
+static int swap_mod_here(void)
+{
+    static const wchar_t *const FILES[] = { L"mods\\protagonist-swap.ini", L"protagonist-swap.ini" };
+    for (size_t f = 0; f < sizeof FILES / sizeof FILES[0]; f++) {
+        wchar_t path[MAX_PATH];
+        _snwprintf(path, MAX_PATH, L"%ls%ls", g_dir, FILES[f]);
+        if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES)
+            return 1;
+    }
+    return 0;
+}
+
 static void give_back(uint32_t st)
 {
     if (st && n_spare < (int)(sizeof spare / sizeof spare[0]))
@@ -643,7 +659,7 @@ static void run_job(void)
                 say("request %u: %s, outfit look %08x/%08x: body %d pieces (state 0x%x%s), clothes %d, together %d",
                     doing.id, name, *(uint32_t *)doing.look, *(uint32_t *)(doing.look + 4), nb, base_state,
                     doing.who == LUCIA ? (lucia_hits >= 5 ? ", hers" : ", NOT hers") : "", nc, n);
-            if (n > 0 && (doing.who != LUCIA || lucia_hits >= 5)) {
+            if (n > 0 && (doing.who != LUCIA || lucia_hits >= 5 || !swap_mod_here())) {
                 say("  the look is made (state 0x%x holds %d pieces)", made_state, made_pieces);
                 job_nb = nb, job_nc = nc;   // answered with them on a later try too
                 if (dress_made(&result))

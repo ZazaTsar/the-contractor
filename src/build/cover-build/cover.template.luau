@@ -128,6 +128,12 @@ do
 	local ok, lib = pcall(require, "contractor_buff")
 	BUFF = ok and type(lib) == "table" and lib.available() and lib or nil
 end
+-- A chip for a few seconds (contractor_moves.luau: hidden in a bush, a body hidden).
+pcall(vise.events.on, "contractor_note", function(t)
+	if BUFF ~= nil and type(t) == "table" and type(t.name) == "string" then
+		BUFF.note(t.name, t.text, t.icon, t.secs)
+	end
+end)
 -- The rules of the disguise system, switched in the admin panel (F9; lib\contractor_admin.luau).
 local RULES = { suspicion = true, police_law = true, keycards = true, marked_cars = true }
 local ADMIN = nil
@@ -824,6 +830,106 @@ local function role_of(h)
 	return "civilian"
 end
 
+-- ---- The game dresses you again while you wear a disguise ----
+-- Putting a hat or glasses on or taking them off (or losing a hat) makes the game dress the lead
+-- again from its own record of their clothes, which is not the disguise: you stood there in your own
+-- clothes with the cover still on. So while a disguise is worn its garments are looked for twice a
+-- second. Gone, with your own clothes on in their place: the disguise goes back on, with the hat,
+-- glasses and mask the game has on you now (so the one you took off stays off). Gone with other
+-- clothes on (a shop, a wardrobe): you changed, and they are left alone.
+local ACCESSORY = { hats = true, shades = true, masks = true }
+local worn = nil       -- the disguise you wear: { who, pieces, snap (when its garments are read), core, n, next, tries }
+local own_kits = nil   -- your own clothes when the disguise went on: { kits = { [kit] = true }, n }
+local function accessory(cat)
+	return ACCESSORY[CAT[cat] or ""] == true
+end
+-- The garments of a list that are clothes proper (no hat, glasses or mask, nothing the leads always keep).
+local function core_of(list)
+	local kits, n = {}, 0
+	for _, g in list do
+		if not accessory(g.cat) and not LEAD_ONLY[g.cat] and not SKIP[g.cat] and not kits[g.kit] then
+			kits[g.kit] = true
+			n += 1
+		end
+	end
+	return { kits = kits, n = n }
+end
+local function count_in(list, set)
+	local n, seen = 0, {}
+	for _, g in list do
+		if set.kits[g.kit] and not seen[g.kit] then
+			seen[g.kit] = true
+			n += 1
+		end
+	end
+	return n
+end
+local function worn_on(c)
+	worn = { who = c.who, pieces = c.pieces, snap = clock + 2, tries = (c.redo and worn ~= nil) and worn.tries or 0 }
+end
+local function worn_tick()
+	local w = worn
+	if w == nil or change ~= nil or player == nil then
+		return
+	end
+	if w.core == nil then
+		if clock >= w.snap then
+			local core = core_of(garments(player))
+			if core.n < 2 then
+				worn = nil    -- one-piece clothes: the game does not list enough to tell
+				return
+			end
+			w.core, w.n, w.next = core, core.n, clock + 0.5
+		end
+		return
+	end
+	if clock < w.next then
+		return
+	end
+	w.next = clock + 0.5
+	local list = garments(player)
+	if #list == 0 then
+		return   -- nothing to read just now
+	end
+	local left = count_in(list, w.core)
+	if left * 2 > w.n then
+		return   -- the disguise is on
+	end
+	local own = own_kits ~= nil and own_kits.n >= 2 and count_in(list, own_kits) or nil
+	if own ~= nil and own * 5 < own_kits.n * 3 then
+		log(string.format("clothes: you changed into other clothes (%d of %d of the disguise's garments on, %d of %d of your own): left as they are",
+			left, w.n, own, own_kits.n))
+		worn = nil
+		return
+	end
+	if w.tries >= 5 then
+		log("clothes: the game took the disguise off five times: left as it is")
+		worn = nil
+		return
+	end
+	w.tries += 1
+	local pieces, have = {}, {}
+	for _, p in w.pieces do
+		local kit = tonumber(string.sub(p, 1, 8), 16)
+		local okc, cat = pcall(N, "MISC::_GET_KIT_CATEGORY", "u32->u32", kit or 0)
+		cat = (okc and type(cat) == "number") and bit32.band(cat, 0xFFFFFFFF) or 0
+		if not accessory(cat) then
+			table.insert(pieces, p)
+		end
+	end
+	local kept = {}
+	for _, g in list do
+		if accessory(g.cat) and not have[g.cat] then
+			have[g.cat] = true
+			table.insert(pieces, string.format("%08x:%08x", g.kit, g.var))
+			table.insert(kept, WORD[CAT[g.cat]] or CAT[g.cat])
+		end
+	end
+	log(string.format("clothes: the game dressed you again (%d of %d of the disguise's garments on, %s of your own): the disguise back on, with %s",
+		left, w.n, own ~= nil and (own .. " of " .. own_kits.n) or "?", #kept > 0 and table.concat(kept, ", ") or "no hat, glasses or mask"))
+	change = { pieces = pieces, who = w.who, give_up = clock + 7, redo = true }
+end
+
 local function start_change(victim)
 	local _, who = build()
 	local p = people[victim]
@@ -841,6 +947,9 @@ local function start_change(victim)
 		end
 	end
 	change = { pieces = pieces, victim = victim, who = who, give_up = clock + 7, what = p.words or "", role = role_of(victim) }
+	if worn == nil then
+		own_kits = core_of(garments(player))   -- your own clothes, as the game's record has them
+	end
 	if ROLES ~= nil then
 		local okr, info = pcall(ROLES.read, victim)
 		local oku, under = pcall(ROLES.strip_read, victim, p.female == true, SKIP)
@@ -983,17 +1092,30 @@ local function tick_change()
 		if CONFIG.debug then
 			log(string.format("clothes: plugin answer %d (body %d pieces, clothes %d)", st.result, st.body, st.clothes))
 		end
+		if c.redo then
+			if st.result == 1 then
+				worn_on(c)
+			else
+				log("clothes: the disguise did not go back on (plugin answer " .. tostring(st.result) .. ")")
+				if worn ~= nil then
+					worn.next = clock + 3
+				end
+			end
+			return
+		end
 		local p = c.victim and people[c.victim]
 		if st.result == 1 then
 			hats(false)
 			cover_on(c.what, c.role)
 			roles_on(c)
+			worn_on(c)
 			return
 		elseif p ~= nil then
 			p.used = false   -- nothing was taken: the body can be tried again
 			taken[c.victim] = nil
 		end
 		if st.result == 3 then
+			worn, own_kits = nil, nil
 			if BUFF ~= nil then
 				BUFF.off()
 			end
@@ -1025,6 +1147,12 @@ local function tick_change()
 		else
 			say("Their clothes would not go on you (see contractor-dress.log); try again.", 8)
 		end
+	elseif clock >= c.give_up and c.redo then
+		change = nil
+		log("clothes: no answer from contractor-dress.asi: the disguise is not back on")
+		if worn ~= nil then
+			worn.next = clock + 3
+		end
 	elseif clock >= c.give_up then
 		change = nil
 		local p = c.victim and people[c.victim]
@@ -1036,7 +1164,7 @@ local function tick_change()
 		end
 		if c.pieces ~= nil then
 			late = { sent = c.sent, what = c.what, role = c.role, victim = c.victim, until_ = clock + 30, info = c.info,
-				under = c.under, who = c.who }
+				under = c.under, who = c.who, pieces = c.pieces }
 		end
 		log("clothes: no answer from contractor-dress.asi")
 		say(back and "Your clothes stay as they are." or "Their clothes did not go on you; try again.", 8)
@@ -1062,6 +1190,7 @@ local function tick_late()
 			hats(false)
 			cover_on(l.what, l.role)
 			roles_on(l)
+			worn_on(l)
 		end
 	end
 end
@@ -1422,7 +1551,7 @@ vise.on_tick(function(dt)
 	if ADMIN ~= nil then
 		ADMIN.tick(dt)
 	end
-	if BUFF ~= nil and (BUFF.showing() or (ADMIN ~= nil and ADMIN.open)) then
+	if BUFF ~= nil and (BUFF.showing() or BUFF.noting() or (ADMIN ~= nil and ADMIN.open)) then
 		local sus = (cover > 0 and WATCH ~= nil) and WATCH.level() or 0
 		BUFF.meter(sus)
 		if cover > 0 and sus > 0.02 and WATCH.watcher() ~= nil then
@@ -1496,6 +1625,9 @@ vise.on_tick(function(dt)
 		tick_change()
 	elseif late ~= nil then
 		tick_late()
+	end
+	if worn ~= nil and change == nil then
+		worn_tick()
 	end
 	scan()
 	if ROLES ~= nil then

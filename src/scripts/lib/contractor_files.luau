@@ -92,13 +92,23 @@ for _, c in {
 	{ code = "THE OLIGARCH", kind = "yacht", after = 9, spot = 3, yacht = 2, guards = 3, posts = 4, guests = 12,
 		look = "suit", detail = "security", pay = 100000, far = { 0, 0 }, minutes = 20, armour = 75, heat = 0, loud = 5, driver = 0,
 		note = { "HIS SUPERYACHT, IN SOUTH VICE BAY.", "GO LOUD AND THE WHOLE STATE COMES." } },
+	-- kind "mansion": a level in one house (lib\contractor_mansion.luau): at = the house's middle
+	-- (where you stood to save it), office = the boss's spot (else the roofed spot nearest the
+	-- middle), guards = his bodyguards, posts = guards round the grounds, guests = the pool party.
+	-- The boss and his tiger both, then get clear.
+	{ code = "CARTEL MESSAGE", kind = "mansion", after = 0, at = { 467.37, 1220.62, 2.91 }, guards = 2, posts = 6,
+		guests = 12, look = "cartel", detail = "cartel", pay = 60000, far = { 0, 0 }, minutes = 25, armour = 50, heat = 3,
+		driver = 0, note = { "A MESSAGE TO THE CARTEL.", "THE BOSS AND HIS TIGER. BOTH." } },
 } do
 	table.insert(CONTRACTS, c)
+end
+for _, c in CONTRACTS do
+	c.own = c.kind == "yacht" or c.kind == "mansion" or nil
 end
 -- Demo mode (CONFIG demo in lib\contractor_crew.luau): a detail on every file but the rooftop and car ones.
 if require("contractor_crew").C.demo then
 	for _, c in CONTRACTS do
-		if c.kind ~= "snipe" and c.kind ~= "driveby" and c.kind ~= "yacht" then
+		if c.kind ~= "snipe" and c.kind ~= "driveby" and not c.own then
 			c.guards = math.max(2, c.guards or 0)
 			c.detail = c.detail or "security"
 		end

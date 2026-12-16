@@ -48,12 +48,19 @@ local C = {
 	vip_close = 3.0,    -- at a party aboard: metres from the mark a guest may not linger in,
 	vip_rate = 0.14,    -- how fast the bodyguards notice one who does (a second),
 	lead_close = 3.5,   -- and metres from their lead a stranger in security's clothes is noticed in
+	lure_for = 18,      -- seconds a guard looks into a whistle or a coin before he goes back
+	witness = 6,        -- metres from someone going down within which a guard who sees YOU knows it was you
 }
 
 local N = vise.native.call
 local TAG = "contractor: crew: "
+local STEALTH = require("contractor_stealth")   -- who sees what: view cones, walls, bushes
+local function use(f)   -- (the offline tests put a world of their own here)
+	N = f
+	STEALTH.use(f)
+end
 
-local M = { C = C }
+local M = { C = C, use = use }
 if C.demo then
 	vise.log(TAG .. "DEMO MODE: two bodyguards or more on every file, a perimeter walk every " .. C.demo_every .. " s")
 end
@@ -499,7 +506,7 @@ end
 -- body (yours, or a guard's).
 function M.you(me, px, py, pz, bodies, detail, role, raised, run_speed)
 	local function near(b)
-		if not exists(b) then
+		if not exists(b) or M.hidden[b] then
 			return false
 		end
 		local x, y, z = pos(b)
@@ -529,6 +536,8 @@ end
 -- fills the suspicion meter; full, they see through you.
 local Detail = {}
 Detail.__index = Detail
+M.hidden = {}      -- bodies you hid (contractor_moves.luau says): nobody finds them
+local LIVE = nil   -- the contract's detail, for the whistle and the coin
 
 -- Down: dead, or knocked out, or on the ground hurt (the checks the cover script uses). Asked
 -- once per person per tick (Detail:tick clears what is kept).
@@ -565,6 +574,7 @@ function M.detail(mark, guards)
 	local d = setmetatable({ mark = mark, guards = guards, state = "calm", near = 0, warned_at = nil, sus = 0,
 		lead = #guards >= 2 and guards[1] or nil, is_down = {}, found = {}, patrol_at = nil, away = nil,
 		alert_left = 0, said = {} }, Detail)
+	LIVE = d
 	for i, g in guards do
 		M.hold(g)
 		M.arm(g)
@@ -575,10 +585,7 @@ end
 
 -- What the contract's text says of them.
 function Detail:brief()
-	return " " .. #self.guards .. (#self.guards == 1 and " bodyguard" or " bodyguards")
-		.. ": a stranger gets warned off. Their clothes get you close, a police uniform too while they're calm."
-		.. (self.lead and " Their lead sees through any disguise if you linger." or "")
-		.. " Bodies they find put them on alert."
+	return " " .. #self.guards .. (#self.guards == 1 and " bodyguard." or " bodyguards.")
 end
 
 function Detail:follow(i)
@@ -632,8 +639,9 @@ function Detail:total()
 	return #self.guards
 end
 
+-- By sight (lib\contractor_stealth.luau): ahead of them, nothing solid in between, no leaves.
 local function sees(g, other)
-	return ask("PED::_CAN_PED_SEE_TARGET_ENTITY", "h,h->b", g, other) or ask("PED::_ARE_PED_AWARE_OF_ENTITY", "h,h->b", g, other)
+	return (STEALTH.sees(g, other))
 end
 
 -- Someone of the detail sees you: by sight, or by being aware of you.
@@ -644,6 +652,45 @@ function Detail:seen_by(me)
 		end
 	end
 	return nil
+end
+
+-- Someone went down: a guard (or the mark) who sees it happen, or who sees you right beside it.
+function Detail:witness(victim, me)
+	local close = dist(victim, me) < C.witness
+	for _, g in { self.mark, table.unpack(self.guards) } do
+		if g ~= victim and exists(g) and not down(g) and not dead(g)
+			and (STEALTH.sees_body(g, victim) or (close and g ~= self.mark and sees(g, me))) then
+			return g
+		end
+	end
+	return nil
+end
+
+-- A whistle or a coin at x, y, z: the nearest guard within `r` metres of it who is free comes over
+-- to look, his back to his post. Returns how many come (0 or 1).
+function Detail:lure(x, y, z, r)
+	if self.state == "hostile" or self.afloat or (self.zone ~= nil and not self.land) or self.away ~= nil then
+		return 0
+	end
+	local best, bd = nil, r
+	for i, g in self.guards do
+		if exists(g) and not down(g) and not ask("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", g, false) then
+			local gx, gy, gz = pos(g)
+			local d = gx and math.sqrt((gx - x) ^ 2 + (gy - y) ^ 2 + (gz - z) ^ 2) or 1e9
+			if d < bd and d > 1.5 then
+				best, bd = i, d
+			end
+		end
+	end
+	if best == nil then
+		return 0
+	end
+	local gx, gy, gz = M.ground(x, y, z, 4)
+	M.stroll(self.guards[best], gx, gy, gz, 1.5)
+	pcall(N, "PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", "h,b->", self.guards[best], true)
+	self.away = { i = best, left = C.lure_for, lure = true }
+	vise.log(string.format("%sa guard comes to look (%.0f m)", TAG, bd))
+	return 1
 end
 
 function Detail:turn(me, why)
@@ -682,9 +729,16 @@ end
 
 -- The guard sent round the area comes back.
 function Detail:recall()
-	if self.away ~= nil then
-		self:follow(self.away.i)
+	local a = self.away
+	if a ~= nil then
 		self.away = nil
+		local g = self.guards[a.i]
+		local p = self.posts and self.posts[g]
+		if a.lure and p ~= nil and p.stay and exists(g) and not down(g) then
+			M.stroll(g, p[1], p[2], p[3], 1.2)   -- (back to his post on foot)
+		else
+			self:follow(a.i)
+		end
 	end
 end
 
@@ -735,6 +789,12 @@ end
 -- "patrol" when a guard walks off alone, and "turn" once when they draw.
 function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 	table.clear(DOWN)
+	STEALTH.tick(dt)
+	self.stat_t = (self.stat_t or 0) + dt
+	if self.stat_t >= 120 then
+		self.stat_t = 0
+		vise.log(TAG .. STEALTH.stats())
+	end
 	if self.state == "hostile" or #self.guards == 0 then
 		return nil
 	end
@@ -772,12 +832,12 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 			if self.away and self.away.i == i then
 				self.away = nil
 			end
-			if self:seen_by(me) then
+			if self:witness(g, me) then
 				self:turn(me, "they saw a guard go down")
 				return "turn"
 			end
 			vise.log(TAG .. "a guard is down, unseen")
-		elseif not now and self.is_down[g] then
+		elseif not now and self.is_down[g] and not M.hidden[g] then
 			self.is_down[g] = nil
 			self.found[g] = true
 			vise.log(TAG .. "a guard came round and raised the alarm")
@@ -789,7 +849,7 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 		return nil
 	end
 	if dead(self.mark) then
-		if d_mark < C.sight and self:seen_by(me) then
+		if self:witness(self.mark, me) then
 			self:turn(me, "the mark went down in front of them")
 			return "turn"
 		end
@@ -810,11 +870,11 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 		self.body_t = 0
 	end
 	for _, b in list do
-		if not self.found[b] and exists(b) then
+		if not self.found[b] and not M.hidden[b] and exists(b) then
 			for _, w in { self.mark, table.unpack(self.guards) } do
 				if exists(w) and not down(w) then
 					local far = dist(w, b)
-					if far < 4 or (far < C.body_sight and sees(w, b)) then
+					if far < C.body_sight and STEALTH.sees_body(w, b) then
 						self.found[b] = true
 						vise.log(string.format("%sa body was found (%.0f m)", TAG, far))
 						self:alarm(b)
@@ -932,5 +992,31 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 	end
 	return nil
 end
+
+-- The whistle, the coin and the bodies you hide (contractor_moves.luau), on the event bus.
+local function unhex(x)
+	if type(x) ~= "string" or #x ~= 32 then
+		return nil
+	end
+	return (string.gsub(x, "%x%x", function(b)
+		return string.char(tonumber(b, 16))
+	end))
+end
+pcall(vise.events.on, "contractor_lure", function(t)
+	local n = 0
+	if LIVE ~= nil and type(t) == "table" and tonumber(t.x) and tonumber(t.y) and tonumber(t.z) then
+		n = LIVE:lure(tonumber(t.x), tonumber(t.y), tonumber(t.z), tonumber(t.r) or 12)
+	end
+	pcall(vise.events.emit, "contractor_lured", n)
+end)
+-- A body put down in bushes (its handle in hex), or picked up out of them again ("-" before it).
+pcall(vise.events.on, "contractor_hidden", function(x)
+	local off = type(x) == "string" and string.sub(x, 1, 1) == "-"
+	local h = unhex(off and string.sub(x, 2) or x)
+	if h ~= nil then
+		M.hidden[h] = (not off) or nil
+		vise.log(TAG .. (off and "a hidden body was picked up again" or "a body was hidden"))
+	end
+end)
 
 return M

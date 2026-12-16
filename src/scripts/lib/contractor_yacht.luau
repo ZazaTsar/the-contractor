@@ -121,6 +121,7 @@ local N = vise.native.call
 local KIT = require("contractor_kit")
 local TAG = "contractor: yacht: "
 local CREW = require("contractor_crew")
+local MANSION = require("contractor_mansion")   -- the mansion levels, run from here (kind "mansion")
 local M = { C = C, SPOTS = SPOTS }
 
 local function log(text)
@@ -140,7 +141,9 @@ end
 
 -- Where a sea file's work is (nil for any other file).
 function M.at(c, _px, _py)
-	if c.kind ~= "yacht" then
+	if c.kind == "mansion" then
+		return MANSION.at(c)
+	elseif c.kind ~= "yacht" then
 		return nil
 	end
 	local s = SPOTS[c.spot or 1] or SPOTS[1]
@@ -735,7 +738,7 @@ local function go_loud(job, player, clock, sms, why)
 	COVER.on = false   -- (only a disguise put on from now ends the lock)
 	pcall(N, "PLAYER::SET_PLAYER_WANTED_LEVEL", "h,i32->", player, 5)
 	log("loud: " .. why .. "; five stars for " .. C.lock .. " s and " .. C.reinforce .. " more security")
-	sms("You went loud at the party. Security called it in: five stars, and they won't let up. More of them are coming up on deck.", 10)
+	sms("You went loud. Five stars, and more security coming.", 8)
 	local b = s.yacht
 	if b == nil or not b.deck or #b.deck == 0 then
 		return
@@ -1173,8 +1176,7 @@ local function tick_chase(s, job, player, clock, sms, wanted, d)
 			end
 			log("the chase is on")
 			local him = job.c.her and "her" or "him"
-			sms(string.format("They've seen you. %s is running flat out and the security will shoot. Don't let %s get "
-				.. "more than %d m ahead.", job.who, him, C.lose), 9)
+			sms(string.format("They've seen you. Keep %s within %d m.", him, C.lose), 8)
 		end
 	end
 	return nil
@@ -1185,7 +1187,9 @@ end
 function M.tick(job, player, clock, sms, wanted, here_x, here_y)
 	pcall(KIT.tick, job, player, clock, sms)   -- what the agency hands you (lib\contractor_kit.luau)
 	local c = job.c
-	if c.kind ~= "yacht" then
+	if c.kind == "mansion" then
+		return MANSION.tick(job, player, clock, sms, wanted, here_x, here_y)
+	elseif c.kind ~= "yacht" then
 		return nil
 	end
 	local s = job.sea
@@ -1204,16 +1208,10 @@ function M.tick(job, player, clock, sms, wanted, here_x, here_y)
 	end
 	if not s.said and clock - s.started >= C.brief_after then
 		s.said = true
-		local him = c.her and "her" or "him"
 		if c.chase then
-			sms(string.format("%s is out on a speedboat %s, security in %s behind. Get a fast boat. Once they see you, "
-				.. "%s runs and they shoot: stay with %s.", job.who or "The mark", s.spot.where,
-				(c.escorts or 1) >= 2 and "two boats" or "a boat", c.her and "she" or "he", him), 14)
+			sms(string.format("%s is on a speedboat %s. Get a fast boat.", job.who or "The mark", s.spot.where), 8)
 		else
-			sms(string.format("The party is on %s superyacht, out at sea %s: guests in swimwear, security on every deck. "
-				.. "The mark is the one in %s. Get a boat. In a guest's or security's clothes nobody looks twice, but don't hang "
-				.. "about right by %s. Unseen, nobody knows you were there. Go loud and it's five stars.", c.her and "her" or "his",
-				s.spot.where, c.her and "formal wear" or "a suit", him), 14)
+			sms(string.format("A party on a superyacht %s. Get a boat; a guest's clothes get you aboard.", s.spot.where), 8)
 		end
 	end
 	if not CREW.available() then

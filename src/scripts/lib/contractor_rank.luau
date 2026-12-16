@@ -66,6 +66,10 @@ function R.payout(job, streak, bodies)
 		table.insert(why, string.format("bodies -%d%%", math.floor(off * 100 + 0.5)))
 	end
 	local total = math.floor(job.pay * rated.share * math.max(0, 1 + extra) / 10 + 0.5) * 10
+	if (job.cash or 0) > 0 then   -- cash picked up on the job (lib\contractor_mansion.luau)
+		total += job.cash
+		table.insert(why, string.format("cash $%d", job.cash))
+	end
 	return total, why, rated
 end
 
