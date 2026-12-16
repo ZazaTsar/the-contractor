@@ -14,14 +14,14 @@ do
 end
 
 -- From the main script (M.init), and what it is doing now (M.compose and M.step).
-local CONFIG, CONTRACTS, MAIN, JOB, STEP, RANK
+local CONFIG, CONTRACTS, MAIN, JOB, STEP, RANK, KEYS, MORE
 local money, clean, closed, is_open, pay_of, log
 local app, job, save, phase, clock, tick, phone, last = nil, nil, nil, "idle", 0, 0, nil, nil
 local spawning = false
 local bands, gen = {}, 0
 
 function M.init(k)
-	CONFIG, CONTRACTS, MAIN, JOB, STEP, RANK = k.CONFIG, k.CONTRACTS, k.MAIN, k.JOB, k.STEP, k.RANK
+	CONFIG, CONTRACTS, MAIN, JOB, STEP, RANK, KEYS, MORE = k.CONFIG, k.CONTRACTS, k.MAIN, k.JOB, k.STEP, k.RANK, k.KEYS, k.MORE
 	money, clean, closed, is_open, pay_of, log = k.money, k.clean, k.closed, k.is_open, k.pay_of, k.log
 	return GLYPH ~= nil
 end
@@ -106,7 +106,7 @@ local function note_lines(y, words, c, max)
 			Tx(8, y + k * 12, line, c)
 			k += 1
 			if k == max then
-				return
+				return k
 			end
 			line = w
 		else
@@ -115,7 +115,9 @@ local function note_lines(y, words, c, max)
 	end
 	if #line > 0 then
 		Tx(8, y + k * 12, line, c)
+		k += 1
 	end
+	return k
 end
 
 -- Rows of the game's list, as the display repeats them.
@@ -254,6 +256,51 @@ local ICONS = {
 		".#........#..",
 		".#.--.....#..",
 		".##########..",
+		".............",
+	},
+	more = {   -- three dots
+		".............",
+		".............",
+		".............",
+		".............",
+		".............",
+		".##..##..++..",
+		".##..##..++..",
+		".............",
+		".............",
+		".............",
+		".............",
+		".............",
+		".............",
+	},
+	about = {   -- an i in a box
+		".###########.",
+		"#...........#",
+		"#.....+.....#",
+		"#...........#",
+		"#....##.....#",
+		"#.....#.....#",
+		"#.....#.....#",
+		"#.....#.....#",
+		"#....###....#",
+		"#...........#",
+		".###########.",
+		".............",
+		".............",
+	},
+	controls = {   -- a controller
+		".............",
+		".............",
+		".............",
+		"..##.....##..",
+		".###########.",
+		"##+######-###",
+		"#+++####-#-##",
+		"##+######-###",
+		"#############",
+		"####.....####",
+		"###.......###",
+		".#.........#.",
 		".............",
 	},
 }
@@ -424,11 +471,12 @@ end
 -- list is on.
 local function draw_groups()
 	local G, row = M.GROUPS, app.sel
-	band(92, 200)
+	band(92, 206)
 	Tx(8, 97, "> WORK", GRN)
 	TxR(222, 97, save.done .. " OF " .. MAIN .. " FILES CLOSED", DIM)
-	for r = 1, #G + 1 do
-		local y, g = 111 + (r - 1) * 13, G[r]
+	for r = 1, #G + 2 do
+		local y, g = 109 + (r - 1) * 12, G[r]
+		local extra = r > #G + 1 and "more" or "record"
 		local open, done, n = true, 0, 0
 		if g ~= nil then
 			open, done, n = group_state(g)
@@ -438,46 +486,60 @@ local function draw_groups()
 			B(6, y - 3, 218, 13, GRN)
 			c = BG
 		end
-		icon(10, y - 3, g and g.key or "record", 1, (r == row and BG) or (not open and HASH) or nil)
-		Tx(30, y, g and g.name or "RECORD", c)
-		if g == nil then
+		icon(10, y - 3, g and g.key or extra, 1, (r == row and BG) or (not open and HASH) or nil)
+		Tx(30, y, g and g.name or string.upper(extra), c)
+		if g == nil and extra == "more" then
+			TxR(220, y, "CONTROLS, HELP", c)
+		elseif g == nil then
 			local _, name = RANK.rank(save)
 			TxR(220, y, name, c)
 		else
 			TxR(220, y, open and (done .. "/" .. n) or "--", r == row and BG or (done == n and OLD or DIM))
 		end
 	end
-	B(8, 198, 214, 1, FAINT)
+	B(8, 204, 214, 1, FAINT)
 
-	band(200, 366)
+	band(206, 366)
 	local g = G[row]
-	if g == nil then
+	if g == nil and row > #G + 1 then
+		Tx(8, 211, "AND THE REST", DIM)
+		Tx(8, 225, "MORE", INK, 2)
+		for k, it in MORE.ITEMS do
+			local y = 252 + (k - 1) * 16
+			icon(8, y - 3, it[3], 1)
+			Tx(28, y, it[1], INK)
+		end
+		kv(306, "OPEN APP", KEYS.summary()[1][2])
+		kv(320, "DISGUISE", KEYS.summary()[4][2])
+		Tx(8, 340, "VERSION " .. MORE.VERSION, HASH)
+		return
+	elseif g == nil then
 		local _, name, need = RANK.rank(save)
-		Tx(8, 205, "YOUR RECORD", DIM)
-		Tx(8, 219, name, INK, 2)
-		kv(246, "HITS", tostring(save.hits))
-		kv(260, "SA", tostring(save.sa or 0) .. " SILENT ASSASSIN")
-		kv(274, "FAILED", tostring(save.failed))
-		kv(288, "EARNED", money(save.earned))
-		note_lines(306, need ~= "" and ("NEXT: " .. need) or "THERE IS NOTHING ABOVE THIS.", DIM, 2)
+		Tx(8, 211, "YOUR RECORD", DIM)
+		Tx(8, 225, name, INK, 2)
+		kv(252, "HITS", tostring(save.hits))
+		kv(266, "SA", tostring(save.sa or 0) .. " SILENT ASSASSIN")
+		kv(280, "FAILED", tostring(save.failed))
+		kv(294, "EARNED", money(save.earned))
+		note_lines(312, need ~= "" and ("NEXT: " .. need) or "THERE IS NOTHING ABOVE THIS.", DIM, 2)
 		return
 	end
 	local open, done, n, need = group_state(g)
-	Tx(8, 205, string.format("TYPE %02d", row), DIM)
+	Tx(8, 211, string.format("TYPE %02d", row), DIM)
 	if open then
-		TxR(222, 205, done .. " OF " .. n .. " CLOSED", done == n and OLD or GRN)
+		TxR(222, 211, done .. " OF " .. n .. " CLOSED", done == n and OLD or GRN)
 	else
-		TxR(222, 205, "ENCRYPTED", RED)
+		TxR(222, 211, "ENCRYPTED", RED)
 	end
-	corners(83, 216, 64, 64, open and GRN or HASH)
-	icon(89, 222, g.key, 4, not open and HASH or nil)
+	corners(83, 222, 64, 64, open and GRN or HASH)
+	icon(89, 228, g.key, 4, not open and HASH or nil)
 	local lines = g.lines or { g.name }
 	for k, w in lines do
-		TxC(288 + (k - 1) * 18, w, open and INK or DIM, 2)
+		TxC(294 + (k - 1) * 16, w, open and INK or DIM, 2)
 	end
-	local yb = 288 + #lines * 18 + 4
+	local yb = 294 + #lines * 16 + 4
 	if open then
-		note_lines(yb, g.blurb, DIM, (364 - yb) // 12)
+		note_lines(yb, g.blurb, DIM, (366 - yb) // 12)
 	else
 		Tx(8, yb, string.format("CLOSE FILE %02d TO DECRYPT", need), DIM)
 		if app.flash ~= nil then
@@ -669,6 +731,91 @@ local function draw_debrief()
 	page_rows(318, { "FILES", "CLOSE" })
 end
 
+-- CONTROLS: every key and button of the mod (lib\contractor_keys.luau), the one being set.
+local function draw_controls()
+	local v = KEYS.view(app.sel)
+	band(92, 274)
+	icon(8, 94, "controls", 1)
+	Tx(26, 97, "MORE / CONTROLS", GRN)
+	TxR(222, 97, "KEPT", DIM)
+	for r, it in v.rows do
+		local y = 112 + (r - 1) * 13
+		local on = r == app.sel
+		if on then
+			B(6, y - 3, 218, 13, GRN)
+		end
+		Tx(10, y, it[1], on and BG or (r > #v.rows - 2 and GRN or DIM))
+		TxR(220, y, clean(it[2], 15), on and BG or (it[3] and RED or INK))
+	end
+	B(8, 270, 214, 1, FAINT)
+	band(274, 366)
+	if v.cap ~= nil then
+		local big = #v.cap * 12 <= 206
+		B(8, 278, 214, 26, GRN)
+		TxC(big and 284 or 288, v.cap, BG, big and 2 or 1)
+		note_lines(312, v.note, INK, 4)
+	else
+		note_lines(280, v.note, v.warn and RED or DIM, 7)
+	end
+end
+
+-- MORE: CONTROLS, HOW TO PLAY, ABOUT, BACK.
+local function draw_more()
+	band(92, 366)
+	icon(8, 94, "more", 1)
+	Tx(26, 97, "MORE", GRN)
+	for r = 1, #MORE.ITEMS + 1 do
+		local it, y = MORE.ITEMS[r], 116 + (r - 1) * 18
+		local on = r == app.sel
+		if on then
+			B(6, y - 5, 218, 17, GRN)
+		end
+		if it ~= nil then
+			icon(10, y - 3, it[3], 1, on and BG or nil)
+		end
+		Tx(30, y, it and it[1] or "BACK", on and BG or (it and INK or GRN))
+	end
+	B(8, 194, 214, 1, FAINT)
+	local it = MORE.ITEMS[app.sel]
+	if it == nil then
+		Tx(8, 204, "BACK TO", DIM)
+		Tx(8, 218, "WORK", INK, 2)
+		return
+	end
+	corners(83, 206, 64, 64, GRN)
+	icon(89, 212, it[3], 4)
+	TxC(282, it[1], INK, 2)
+	note_lines(306, it[4], DIM, 4)
+end
+
+-- HOW TO PLAY.
+local function draw_guide()
+	band(92, 366)
+	icon(8, 94, "record", 1)
+	Tx(26, 97, "MORE / HOW TO PLAY", GRN)
+	local y = 116
+	for _, p in MORE.guide() do
+		y += note_lines(y, p, INK, 5) * 12 + 8
+	end
+	page_rows(math.max(y + 6, 350), { "BACK" })
+end
+
+-- ABOUT.
+local function draw_about()
+	band(92, 366)
+	icon(8, 94, "about", 1)
+	Tx(26, 97, "MORE / ABOUT", GRN)
+	TxC(122, "THE CONTRACTOR", INK, 2)
+	TxC(144, "BY ZAZATSAR", GRN)
+	for k, line in MORE.about() do
+		kv(170 + (k - 1) * 14, line[1], line[2])
+	end
+	Tx(8, 236, "BUGS AND IDEAS:", DIM)
+	Tx(8, 250, MORE.SITE, INK)
+	note_lines(270, "EARLY BETA. MORE IS COMING: ROLES FOR THE DISGUISES, NEW KINDS OF WORK.", DIM, 3)
+	page_rows(340, { "BACK" })
+end
+
 local function draw_foot()
 	band(366, 402)
 	B(8, 368, 214, 1, FAINT)
@@ -698,6 +845,14 @@ local function compose()
 			draw_debrief()
 		elseif app.page == "home" then
 			draw_groups()
+		elseif app.page == "controls" then
+			draw_controls()
+		elseif app.page == "more" then
+			draw_more()
+		elseif app.page == "guide" then
+			draw_guide()
+		elseif app.page == "about" then
+			draw_about()
 		else
 			draw_files()
 		end

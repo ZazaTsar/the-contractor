@@ -54,6 +54,21 @@ on the home screen, a green cicada: choose it to open the app (tile = false turn
 RB (or Q) again, or B on the first list, closes the app. B on a kind's list goes back to the
 first one.
 
+MORE, the last row of the first list, holds CONTROLS, HOW TO PLAY (the work in five lines) and
+ABOUT (the version, and where to report a fault). CONTROLS sets every key and button of the
+mod: opening the app (a controller button and two keys), the no-phone key (F2), the mark's
+name while aiming (LT and the right mouse button), the disguise held (both sticks and B) and
+the disguise tapped (Y, the floating prompt's button; no key). The floating prompt can only
+show Y: with the tap on another button it is left off and a tip over the body names it. Pick a row, press the
+key or button you want, or two together, and let go: it is kept for the next game (in
+lib\contractor_keys.luau's storage). Backspace sets none, and ten seconds with nothing pressed
+changes nothing. A key that another of the mod's actions has too is shown in red. RESET ALL
+puts them all back as the mod came. The app's prompt on the phone shows the open button when
+the game has a prompt for it (RB, X, Y or the D-pad); for any other the prompt is left off
+and the tile and the button still open the app. The keys in CONFIG at the top of
+contractor.luau (pad_open, keys_open, key_anywhere, aim_keys) and contractor_cover.luau (key,
+pad) are what the mod comes with.
+
   File  Name             Pays up to Time     Police on the kill
   01    THE DEBTOR       $1,000     12 min   none
   02    THE WITNESS      $2,000     11 min   2 stars
@@ -213,8 +228,11 @@ stealth file's mark does not make you. The cover is blown if you are seen commit
 in the new clothes (a new wanted level), or if a bodyguard detail sees through the disguise and
 draws on you: then the police have your new clothes and the stars you had come back. One body
 gives one disguise. After a disguise goes on, the next one waits 75 seconds: press the prompt
-sooner and a DISGUISE card says how long is left. The key, the buttons and the numbers
-(stars_off, keep_last, stars_back, cooldown) are in CONFIG at the top of that file.
+sooner and a DISGUISE card says how long is left. The key and the buttons are set on the
+app's CONTROLS page; the numbers (stars_off, keep_last, stars_back, cooldown) are in CONFIG
+at the top of that file. A knocked-out body keeps its prompt for as long as it lies there,
+also when you walk off and come back: after a while the game stops saying it is knocked out,
+so the mod remembers who it saw go down (and counts anyone lying still for two seconds).
   * The rule, as in Hitman: you can only wear the clothes of your own sex. Women's for Lucia,
     men's for Jason. Everyone you put down gets the prompt; press it over someone of the
     other sex and a DISGUISE card says you cannot wear their clothes. The same for the few

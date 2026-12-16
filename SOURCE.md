@@ -33,7 +33,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 
 1. **Scripts:** compare `src/scripts` with `files/scripts` in the zip. They are byte for byte the same. To rebuild the generated ones: `node src/build/cover-build/mkcover.js src/build/cover-build/cover.template.luau out.luau` gives `contractor_cover.luau`. `build.ps1` needs the Drug Dealer mod's `drug_menu.luau` for the pixel letters (`-Reference`).
 2. **Plugins:** run [`src/plugins/build.cmd`](src/plugins/build.cmd). The results match the released `.asi` files except for build timestamps: 6 bytes for contractor-dress (PE header and debug stamp), 20 bytes for contractor-pay (PE header and build id).
-3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.2.zip` are below.
+3. **Checksums** of every file in `The-Contractor-by-ZazaTsar-v2.0-beta.3.zip` are below.
 
 ## Files in the zip that are not built from this repository
 
@@ -49,7 +49,7 @@ Both are loaded by VISE from `plugins\` beside `vodka.exe`. Neither uses the net
 b083fd36a841bf96268a8ba9f26ef87c9ccf3be1c71db9fac85c2d455d2bba6e  ADDITIONAL-TERMS.txt
 a84e3b546f6104683a196e929067e2709bccb8a02727960e56ed2d66ae098e40  Install.cmd
 e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052  LICENSE.txt
-e06237968924146dc2179f09b8beaf3a63e1d93b920351f618a4065a3040f180  README.txt
+9240b43b39ee3057faa219dfcff6be88b5445193728926454d0d8c43ca924b02  README.txt
 f1fa7e08c4cdac3fcf971b815faa6510052dd475f44dbb2c574a63985b155159  Tracker-Overlay-Off.cmd
 5741cfcd5eabeb745a19b37dda01ce409b98daeb480b9a37d61ed43dee8738f2  Tracker-Overlay-On.cmd
 b2394fd9ab555aae761566fc055c0cd17b08ef728745c9089621c0f50e49b4ce  Uninstall.cmd
@@ -61,16 +61,18 @@ de1b61e736f3bd8f8f5b3d4346b76912c14fa748c419e56b32cefb321afea9f5  files/plugins/
 381eb7b42e640f5bcc8b5a29455cbe134db13aae390ed5f4a4677a834f2d0761  files/plugins/vise-luau.asi
 4716aff968e8541f5920d983673c901961a6a1db96353110e928ff70d6bdfa22  files/profiles/1.0.2.1.json
 2ae5631f14f1c71ba3309ec6371226841128af288c10c6068c3819b2e24e15fd  files/profiles/natives.1.0.2.1.json
-6d41fa1b1dd9f0d2a17700973d9baa2c58879408dac922475690e0217e5728ec  files/scripts/contractor.luau
-4150c8a073f1f089de71ba540f1da9b84d713afca7d88efb6c776d37c096c5c5  files/scripts/contractor.readme.txt
-7b5650e3fa6efc0d74ee9fc553e85f45279170080399aded333ab77c80094f73  files/scripts/contractor_cover.luau
+326da4f3b778a9f0b6cfae95183231a26c2e0288015a81bf4f6c8c953f0bcf1b  files/scripts/contractor.luau
+a8f49bdf23ccf1403dd59bc26f2eab6b57ee5edb6c1969ca5ff3876698783660  files/scripts/contractor.readme.txt
+9d3b8b455791f0a8c3df6cc91a693594125283519498dcb9872f62ff2a4d2acd  files/scripts/contractor_cover.luau
 f5b784555297902004e382f6baa7e914c4b2a090a6d35d4e0bb22edebafe0c58  files/scripts/lib/contractor_crew.luau
 73bf79756db9c8e2c00be0383fb35a8d9cafed9ff81783e2a45dab6a33976b93  files/scripts/lib/contractor_files.luau
 082e37b31afa9a0a609ec47e1b17de98d4ddd07fa2bfdd4710357d962b929ec9  files/scripts/lib/contractor_font.luau
 b3c3e5031e7a8c951f71198d795d0bad67335823a533b294d346c3171477f80e  files/scripts/lib/contractor_icon.png
+1f503d0720f519681ee9c67abe0af23c082c22c247f5fca6229c8c6e3c85ca1d  files/scripts/lib/contractor_keys.luau
 37d0ec8bc1ea0d8ea5741a29e995c12a0bc4a0e84d11fcd66239fafde4a3aa8a  files/scripts/lib/contractor_kit.luau
+9102b1475ef33fdd3f8732a258ebaedcca69ce4568e66ad0d7cc05ff6c442780  files/scripts/lib/contractor_more.luau
 fa8701fdf24fbcc54e44973162f06ba966e85ab6e04fcb746a18ea8d589a16b1  files/scripts/lib/contractor_rank.luau
-0c6f548ccb433da2f6df527e382d82e10fa05c9ab4ab7af2b56d11c785f7bf53  files/scripts/lib/contractor_screen.luau
+3fe9c481be0d39c59cd1af2b73940c65fd2666297ac69774c5a3795fa3161fd3  files/scripts/lib/contractor_screen.luau
 96f027a31984e1686de5ab4644ff932908cf4a4ddbf950bb60e9a1d662950813  files/scripts/lib/contractor_snipe.luau
 ff6b4e5749d786d504c2fbf8dcdc3e774432ade3e7a45b6c7e7ac74c5aa00f78  files/scripts/lib/contractor_tile.luau
 f220e812370d3ad7c47e5def66d9768eee356264ab62ca6278b0a0b1c5ad064f  files/scripts/lib/contractor_yacht.luau

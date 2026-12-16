@@ -13,13 +13,14 @@
 -- a body of the other sex, or one whose clothes are all one piece (nothing listed), has no prompt
 -- and gives nothing; the first time you stand over one, a tip says why.
 -- A floating TAKE DISGUISE prompt shows over a body you can take clothes from; press its button,
--- or hold the key. Hold the key with nobody down near you to get your own clothes back.
+-- or hold the key. Hold the key with nobody down near you to get your own clothes back. The key
+-- and buttons below are the defaults: the Contractor app's CONTROLS page sets them in the game.
 --
 -- Edit CONFIG and save: the file reloads while the game runs.
 local CONFIG = {
 	enabled = true,
 	key = 0x42,            -- Windows key code held over the body: B (K is "look down" on
-	                       -- VODKA's keyboard). 0 = none. The words on screen say B: change them too
+	                       -- VODKA's keyboard). 0 = none
 	pad = { 0xD1, 0xD2 },  -- controller buttons held together, as drug-inv.asi reads them: both
 	                       -- sticks pressed in (0xCB to 0xCE the D-pad, 0xC3 A/Cross). {} = none
 	hold = 0.7,            -- seconds it is held
@@ -27,6 +28,10 @@ local CONFIG = {
 	                       -- own OPEN (loot) one, which needs you closer
 	prompt_height = 0.9,   -- metres above the body the prompt floats (OPEN sits on the body)
 	prompt = true,         -- the game's floating button prompt over a body in reach
+	tap = { 0xC6 },        -- one press over the body takes the clothes, as drug-inv.asi reads it: Y /
+	                       -- Triangle, the floating prompt's button. On any other the prompt is left
+	                       -- off (it can only show Y) and a tip names the button instead. {} = none
+	tap_key = 0,           -- the same press on the keyboard (0 = none)
 	back_hold = 2.0,       -- seconds the key is held with nobody down near you: your own clothes
 	                       -- back (0 = never)
 	seconds = 180,         -- how long the cover of a disguise lasts
@@ -101,6 +106,59 @@ pcall(vise.events.on, "contractor_crew", function(list)
 		end
 	end
 end)
+
+-- The key and buttons: CONFIG's, or what the app's CONTROLS page set (contractor.luau says, and
+-- it is kept here for the next load).
+local KEYS = nil
+do
+	local ok, lib = pcall(require, "contractor_keys")
+	KEYS = ok and type(lib) == "table" and lib or nil
+end
+local bind = { key = { CONFIG.key }, pad = CONFIG.pad, tap_pad = CONFIG.tap, tap_key = { CONFIG.tap_key } }
+local function use_keys(t)
+	if KEYS == nil then
+		return
+	end
+	t = type(t) == "table" and t or {}
+	bind.key = KEYS.parse(t.dis_key ~= nil and t.dis_key or { CONFIG.key })
+	bind.pad = KEYS.parse(t.dis_pad ~= nil and t.dis_pad or CONFIG.pad)
+	bind.tap_pad = KEYS.parse(t.tap_pad ~= nil and t.tap_pad or CONFIG.tap)
+	bind.tap_key = KEYS.parse(t.tap_key ~= nil and t.tap_key or { CONFIG.tap_key })
+end
+-- The game's floating prompt is used while the tap button is Y, the one it shows.
+local function world_prompt()
+	return KEYS == nil or (#bind.tap_pad == 1 and bind.tap_pad[1] == 0xC6)
+end
+local tapped = false
+do
+	local ok, kept = pcall(vise.storage.get, "keys")
+	use_keys(ok and kept or nil)
+end
+pcall(vise.events.on, "contractor_keys", function(t)
+	use_keys(t)
+	pcall(vise.storage.set, "keys", type(t) == "table" and t or {})
+end)
+local asked = false
+-- "B (or LS + RS on the controller)", as the key and buttons are now.
+local function how()
+	local k = KEYS and KEYS.name(bind.key)
+	local p = KEYS and KEYS.name(bind.pad)
+	if KEYS == nil then
+		return "B (or both sticks pressed in)"
+	end
+	return (k or p or "the key") .. ((k and p) and (" (or " .. p .. " on the controller)") or "")
+end
+-- "Press X, or hold B ..." when a tap button is set.
+local function tap_words()
+	local t = {}
+	for _, l in { bind.tap_pad, bind.tap_key } do
+		local n = KEYS and KEYS.name(l)
+		if n ~= nil then
+			t[#t + 1] = n
+		end
+	end
+	return #t > 0 and ("Press " .. table.concat(t, " or ") .. ", or hold ") or "Hold "
+end
 
 local held_back = 0             -- how long the key is held with nobody down near you
 local body_why = nil            -- why the body in reach gives nothing you can wear (nil: it does)
@@ -194,6 +252,9 @@ local function down(vk)
 	return ok and d == true
 end
 local function pressed()
+	if KEYS ~= nil then
+		return KEYS.held(bind.key) or KEYS.held(bind.pad)
+	end
 	if down(CONFIG.key) then
 		return true
 	end
@@ -347,6 +408,33 @@ local function is_down(h)
 		or ask("PED::IS_PED_INCAPACITATED", "h->b", h) or ask("PED::_IS_INCAPACITATED", "h,b,b->b", h, false, false)
 		or ask("PED::_IN_DOWNED_MOTION_STATE", "h->b", h)   -- (never TASK::IS_PED_IN_WRITHE: it crashes the game)
 		or ask("PED::IS_PED_FATALLY_INJURED", "h->b", h) or ask("PED::IS_PED_DEAD_OR_DYING", "h,b->b", h, true)
+end
+
+-- Down, or put down and still on the ground: a knock-out stops reading as any of the game's down
+-- states after a while (health state 0, full health) though they lie there until they get up.
+-- Someone lying ragdolled for 2 seconds counts too (put down while you were not near).
+local function still_down(h)
+	local p = people[h]
+	if is_down(h) then
+		if p ~= nil then
+			p.downed = true
+		end
+		return true
+	end
+	if p == nil then
+		return false
+	end
+	local rag = ask("PED::IS_PED_RAGDOLL", "h->b", h)
+	if (rag or ask("PED::_IS_PED_LYING_DOWN", "h->b", h)) and not ask("TASK::IS_PED_GETTING_UP", "h->b", h) then
+		p.lie_since = p.lie_since or clock
+		if p.downed or (rag and clock - p.lie_since >= 2) then
+			p.downed = true
+			return true
+		end
+		return false
+	end
+	p.downed, p.lie_since = false, nil
+	return false
 end
 
 -- Debug: what the game says of someone lying near you that does not count as down (once for each
@@ -570,7 +658,7 @@ local function prompt_tick()
 	if Prompt == nil or not CONFIG.prompt then
 		return
 	end
-	if body == nil then
+	if body == nil or not world_prompt() then
 		if prompt ~= nil then
 			prompt_off()
 		end
@@ -603,7 +691,7 @@ local function remember(h)
 		-- Forget the oldest who is neither down nor used (a body you are about to use stays).
 		local drop = 1
 		for i, o in order do
-			if not people[o].used and not is_down(o) then
+			if not people[o].used and not people[o].downed and not is_down(o) then
 				drop = i
 				break
 			end
@@ -614,7 +702,9 @@ end
 
 -- Four times a second: who is around you (the game is asked for the person nearest to you and
 -- to four points around you), and whether one of them is down, within reach, and gives clothes.
+local scans = 0
 local function scan()
+	scans += 1
 	for i = 0, 4 do
 		local x, y = px, py
 		if i > 0 then
@@ -643,8 +733,10 @@ local function scan()
 			local ok, x, y, z = pcall(N, "ENTITY::GET_ENTITY_COORDS", "h,b->v3", h, true)
 			if ok and type(x) == "number" and type(y) == "number" and type(z) == "number" then
 				local d = math.sqrt((x - px) ^ 2 + (y - py) ^ 2 + (z - pz) ^ 2)
-				if d <= CONFIG.reach + 1 then
-					if not is_down(h) and not STASH[hex(h)] then
+				if d > CONFIG.reach + 1 and d < 25 and scans % 4 == 0 then
+					still_down(h)     -- kept up to date for when you come back
+				elseif d <= CONFIG.reach + 1 then
+					if not still_down(h) and not STASH[hex(h)] then
 						if d <= CONFIG.reach then
 							tell_state(h)
 						end
@@ -684,7 +776,9 @@ local function scan()
 	prompt_tick()
 	if body ~= nil and told ~= body and prompt == nil then
 		told = body
-		say("Hold B, or press in both sticks, to take their clothes.", 6)
+		say(tap_words() .. how() .. " to take their clothes.", 6)
+	elseif body == nil then
+		told = nil     -- back in reach later: the tip again
 	end
 end
 
@@ -747,6 +841,12 @@ vise.on_tick(function(dt)
 	end
 	dt = (type(dt) == "number" and dt > 0 and dt < 1) and dt or 1 / 30
 	clock += dt
+	if not asked and KEYS ~= nil then     -- contractor.luau, loaded before or after: what was set
+		asked = true
+		pcall(vise.events.emit, "contractor_keys_ask", { dis_key = KEYS.str(KEYS.parse({ CONFIG.key })),
+			dis_pad = KEYS.str(KEYS.parse(CONFIG.pad)), tap_pad = KEYS.str(KEYS.parse(CONFIG.tap)),
+			tap_key = KEYS.str(KEYS.parse({ CONFIG.tap_key })) })
+	end
 	local ok, ped = pcall(N, "PLAYER::PLAYER_PED_ID", "->h")
 	if not ok or not vise.native.handle_valid(ped) then
 		player = nil
@@ -759,7 +859,10 @@ vise.on_tick(function(dt)
 	end
 	px, py, pz = x, y, z
 
-	if body ~= nil and change == nil and prompt ~= nil and Prompt ~= nil and Prompt.pressed(prompt) then
+	local tap = KEYS ~= nil and (KEYS.held(bind.tap_pad) or KEYS.held(bind.tap_key))
+	local tap_hit = tap and not tapped
+	tapped = tap
+	if body ~= nil and change == nil and (tap_hit or (prompt ~= nil and Prompt ~= nil and Prompt.pressed(prompt))) then
 		take()
 	elseif body ~= nil and change == nil and pressed() then
 		held += dt
@@ -828,5 +931,5 @@ vise.on_unload(function(reason)
 	end
 end)
 
-log("loaded: stand over someone of your own sex you put down and press TAKE DISGUISE or hold B (or press in both "
-	.. "sticks): their clothes, and cover; hold B with nobody down near you: your own clothes")
+log("loaded: stand over someone of your own sex you put down and press TAKE DISGUISE or hold " .. how()
+	.. ": their clothes, and cover; hold it with nobody down near you: your own clothes")

@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%202-eafff2?style=for-the-badge" alt="Version 2.0 beta 2">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%203-eafff2?style=for-the-badge" alt="Version 2.0 beta 3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -45,7 +45,7 @@ Then you get paid, into Buckme, and **rated**.
 | **WORK AT SEA** | Crash a **superyacht party** full of guests in swimwear and security on every deck, or chase a mark across the water on a **Speeder 700 GT** with security boats behind. |
 
 ### 🕴️ Disguises that work like the real thing
-- **Take the clothes off a body.** Knock out or kill someone of your character's sex, hold a button and wear their exact outfit, with the same cut and colours.
+- **Take the clothes off a body.** Knock out or kill someone of your character's sex, hold a button and wear their exact outfit, with the same cut and colours. A knocked-out body keeps its prompt for as long as it lies there, so you can come back for it.
 - **Disguises have roles.** A bodyguard's suit lets you walk with the detail, and a police uniform gets you close while they're calm.
 - **The enforcer sees through you.** Linger in front of the detail's lead and a **SUSPICION** meter starts to fill. Running, raising a gun or standing over a body fills it faster.
 - **A fresh disguise clears every wanted star**, because the police lose your description until your cover is blown.
@@ -72,6 +72,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 - The **detail's live state** on the job page.
 - A **debrief** after every payout.
 - Your **record and rank**.
+- **MORE:** set **every key and button** of the mod to your liking in the game (CONTROLS), plus HOW TO PLAY and ABOUT.
 - Objectives shown the same way as the game's own missions, and the target area marked on your map. **Your own waypoint is never touched.**
 
 ### 🧰 The agency has your back
@@ -87,7 +88,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.2.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.3.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 

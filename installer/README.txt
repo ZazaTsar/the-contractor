@@ -5,7 +5,9 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 2 (14 December 2026): open source (GPL-3.0), the same game as beta 1:
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 3 (16 December 2026): every key and button can be set in the game (MORE ->
+CONTROLS), a knocked-out body keeps its TAKE DISGUISE prompt, and the app has a MORE page with
+HOW TO PLAY and ABOUT. Beta 2 made it open source (GPL-3.0). Version 2 brought
 VISE 0.5.0, marks made for each contract with their own bodyguards, ratings, ranks and a
 debrief. A BETA: see "KNOWN ISSUES" below, and send vise.log with any report.
 
@@ -116,8 +118,13 @@ plugin: the Contractor does not use them, and VODKA has its own controls.
 
 CONTROLS AND OPTIONS
 --------------------
-  * The app opens on Q or mouse button 5 (VODKA's keys for RB), or RB / R1 on a controller.
-    If you change RB in VODKA's bindings.ini, change keys_open in contractor.luau to match.
+  * Every key and button of the mod can be changed in the game: open the app, choose MORE
+    (the last row of its first list), then CONTROLS. Pick a row, press the key or button you
+    want (or two together) and let go. Backspace sets none; RESET ALL puts them all back.
+    They are kept for the next game. DISGUISE TAP is the one press over a body (Y, the
+    floating prompt's button); on any other button the prompt is left off and a tip names it.
+  * As the mod comes, the app opens on Q or mouse button 5 (VODKA's keys for RB), or RB / R1
+    on a controller. If you change RB in VODKA's bindings.ini, set the app's key to match.
   * A disguise is taken by holding B (or both sticks pressed in) over a body.
   * VISE's overlay starts OFF, so the small on-screen tracker is not drawn (it has not been
     tried on VODKA). Tracker-Overlay-On.cmd turns it on, Tracker-Overlay-Off.cmd off; close the

@@ -16,7 +16,8 @@ local CONFIG = {
     enabled = true,
     app_name = "CONTRACTOR",      -- on the prompt and at the top of the app
 
-    -- Opening the app. It opens only while the game's phone is out. The app is drawn into the
+    -- The keys and buttons here are the defaults: the app's CONTROLS page sets them in the game
+    -- (kept by lib\contractor_keys.luau). Opening the app: only while the game's phone is out. The app is drawn into the
     -- phone's own screen, and the controller is read, by the Drug Dealer mod's helper plugin,
     -- plugins\drug-inv.asi (VISE itself sees no controller here).
     pad_open = 0xC7,              -- the controller's button, as the plugin reads it: RB / R1
@@ -86,6 +87,10 @@ local CONTRACTS = require("contractor_files")
 local CREW = require("contractor_crew")
 local RANK = require("contractor_rank")
 local YACHT = require("contractor_yacht")
+local KEYS = require("contractor_keys")
+local MORE = require("contractor_more")
+MORE.init(KEYS)
+KEYS.owner(CONFIG, function(t) vise.log("contractor: " .. t) end)
 local MAIN = 10
 local JOB = { quiet = "KILL, UNSEEN", take = "BRING ALIVE", snipe = "LONG SHOT", driveby = "FROM A CAR", yacht = "AT SEA" }
 local STEP = { load = "LOAD THEM", drive = "TO THE MEET", drop = "HANDOVER" }
@@ -1102,12 +1107,7 @@ end
 -- enough): their name in the game's help box for as long as you do. The game's own lock-on
 -- label cannot be changed from here; this stands in for it.
 local function aim_held()
-    local held = false
-    for _, vk in type(CONFIG.aim_keys) == "table" and CONFIG.aim_keys or {} do
-        local ok, down = pcall(vise.input.is_key_down, vk)
-        held = held or (ok and down == true)
-    end
-    return held
+    return KEYS.down("aim_pad") or KEYS.down("aim_key")
 end
 
 local function aim_name(x, y, d)
@@ -1677,7 +1677,7 @@ local function phone_look()
         phone.fails += 1
         if phone.fails == 5 then
             phone.out = false
-            log("the game does not say whether its phone is out: the app opens with F2 instead (key_anywhere)")
+            log("the game does not say whether its phone is out: the app opens with " .. (KEYS.name(KEYS.get("anywhere")) or "no key") .. " instead")
         end
         return
     end
@@ -1725,7 +1725,7 @@ local SCREEN
 do
     local ok, lib = pcall(require, "contractor_screen")
     if not ok or type(lib) ~= "table" or not lib.init({ CONFIG = CONFIG, CONTRACTS = CONTRACTS, MAIN = MAIN, JOB = JOB,
-        STEP = STEP, RANK = RANK, money = money, clean = clean, closed = closed, is_open = is_open, pay_of = pay_of, log = log }) then
+        STEP = STEP, RANK = RANK, KEYS = KEYS, MORE = MORE, money = money, clean = clean, closed = closed, is_open = is_open, pay_of = pay_of, log = log }) then
         vise.log(TAG .. "scripts\\lib\\contractor_screen.luau or contractor_font.luau is missing or broken; mod idle")
         return
     end
@@ -1825,7 +1825,8 @@ local function game_prompt(on)
         end
         prompt.id = nil     -- deleted, or dropped by the game with the script it was made under
     end
-    if not on or prompt.bad > 2 or tick < prompt.at then
+    local ctl = KEYS.control(CONFIG.prompt_control)
+    if not on or ctl == nil or prompt.bad > 2 or tick < prompt.at then
         return
     end
     prompt.at = tick + 60
@@ -1838,7 +1839,7 @@ local function game_prompt(on)
     end
     local ok2, id = U("REGISTER_BEGIN", "->i32")
     if ok2 and type(id) == "number" and id ~= 0 then
-        U("SET_CONTROL_ACTION", "i32,u32->i32", id, vise.joaat(CONFIG.prompt_control))
+        U("SET_CONTROL_ACTION", "i32,u32->i32", id, vise.joaat(ctl))
         pcall(N, "HUD::UI_PROMPT_SET_TEXT", "i32,u32->", id, label)
         U("SET_STANDARD_MODE", "i32,i32->", id, 1)
         for _, a in { 14, 17, 18 } do     -- beside other prompts, no group needed
@@ -1866,6 +1867,7 @@ end
 local function app_close()
     if app ~= nil then
         pcall(ListMenu.close)
+        KEYS.cancel()
         app, dirty = nil, true
     end
 end
@@ -1880,6 +1882,8 @@ local function show_page(page, sel)
         end
         table.insert(rows, "RECORD")
         table.insert(acts, "record")
+        table.insert(rows, "MORE")
+        table.insert(acts, "go:more")
     elseif page == "cat" then
         -- A kind's files (the game's list holds 12 rows), then BACK.
         app.files = SCREEN.files(app.cat)
@@ -1902,6 +1906,8 @@ local function show_page(page, sel)
         end
     elseif page == "confirm" then
         rows, acts = { "ACCEPT CONTRACT", "BACK" }, { "take", "back" }
+    elseif MORE.pages[page] then
+        rows, acts = MORE.rows(page)
     elseif page == "accepted" then
         rows, acts = { "OPEN FILE", "CLOSE" }, { "job", "bye" }
     else
@@ -1963,13 +1969,21 @@ local function app_step(event, row)
     end
     local function home()
         local _, _, g = SCREEN.where(SCREEN.files(app.cat or "hit")[1] or 1)
-        show_page("home", app.page == "cat" and g or nil)
+        show_page("home", app.page == "cat" and g or (app.page == "more" and #SCREEN.GROUPS + 2 or nil))
+    end
+    if KEYS.busy() then     -- a key being set: the list's own buttons do nothing
+        if not ListMenu.is_open() then
+            show_page("controls", app.sel)
+        end
+        return
     end
     if event == "back" then
         if app.page == "confirm" and app.offer ~= nil then
             file_page(app.offer.index)
-        elseif app.page == "cat" then
+        elseif app.page == "cat" or app.page == "more" then
             home()
+        elseif MORE.pages[app.page] then
+            show_page("more", MORE.from(app.page))
         else
             app_close()
         end
@@ -2007,6 +2021,11 @@ local function app_step(event, row)
             show_page("cat")
         elseif act == "home" then
             home()
+        elseif string.find(tostring(act), "^go:") then
+            show_page(string.sub(act, 4), MORE.from(app.page))
+        elseif act == "ctl" then
+            KEYS.pick(row)
+            show_page("controls", row)
         elseif act == "record" then
             if last ~= nil then
                 show_page("debrief")
@@ -2054,44 +2073,24 @@ local function app_step(event, row)
 end
 
 -- ---- Buttons -------------------------------------------------------------------------------
-local was = {}
--- True on the tick a Windows key code goes down. `slot` keeps its last state.
-local function key_hit(vk, slot)
-    if type(vk) ~= "number" or vk <= 0 or vk > 255 then
-        return false
-    end
-    local ok, now = pcall(vise.input.is_key_down, vk)
-    now = ok and now == true
-    local hit = now and not was[slot]
-    was[slot] = now
-    return hit
-end
-
 -- The controller is read through drug-inv.asi, which answers its buttons as Windows' gamepad
 -- key codes (VISE itself sees no controller here); then the keyboard keys VODKA turns into the
 -- bumper, and the app's own prompt, should the game report it pressed.
 local function keys()
-    local press = key_hit(CONFIG.pad_open, 1) and "the controller" or nil
-    if type(CONFIG.keys_open) == "table" then
-        for i, vk in CONFIG.keys_open do
-            if key_hit(vk, 10 + i) then
-                press = "key " .. vk
-            end
-        end
-    end
+    local press = KEYS.hit("open_pad") and "the controller" or ((KEYS.hit("open_key") or KEYS.hit("open_key2")) and "a key")
     if phone.out and prompt.id ~= nil then
         local ok, hit = U("IS_JUST_PRESSED", "i32->b", prompt.id)
         if ok and hit == true then
             press = "the prompt"
         end
     end
-    local anywhere = key_hit(CONFIG.key_anywhere, 2) and phone.fails >= 5
-    if tick < open_ok_at or not (press or anywhere) then
+    local anywhere = KEYS.hit("anywhere") and phone.fails >= 5
+    if KEYS.busy() or tick < open_ok_at or not (press or anywhere) then
         return
     end
     open_ok_at = tick + 10
     if CONFIG.debug and (phone.out or app ~= nil or anywhere) then
-        log((app ~= nil and "closed" or "opened") .. " by " .. tostring(press or "F2"))
+        log((app ~= nil and "closed" or "opened") .. " by " .. tostring(press or "the no-phone key"))
     end
     if app ~= nil then
         app_close()
@@ -2120,7 +2119,7 @@ load_career()
 load_last()
 route_ask("off")     -- a satnav path an earlier load of this script left
 compose()
-log("loaded: " .. standing() .. " The app is on the phone: take it out and choose its tile or press RB (Q on the keyboard). Spawning: "
+log("loaded: " .. standing() .. " The app is on the phone: take it out and choose its tile or press " .. (KEYS.name(KEYS.get("open_pad")) or "its key") .. ". Spawning: "
     .. (spawning() and ("on" .. (CONFIG.spawn_cars and ", cars too" or ", no cars")) or "off (the crowd only)"))
 if overlay then
     pcall(vise.ui.on_hud, function()
@@ -2153,6 +2152,15 @@ vise.on_tick(function(dt)
         phone.ent, phone.tries = nil, 0
     elseif app ~= nil and tick % 10 == 0 and (phone.ent == nil or not vise.native.handle_valid(phone.ent)) then
         phone_find()     -- the phone in your hand, for its screen
+    end
+    local ks = KEYS.step(type(dt) == "number" and dt or 1 / 30)
+    if ks == "set" then
+        game_prompt(false)     -- made again with the open button
+        if app ~= nil and app.page == "controls" then
+            show_page("controls", app.sel)
+        end
+    elseif ks then
+        dirty = true
     end
     keys()
     tile:step(type(dt) == "number" and dt or 1 / 30, CONFIG, log, function()
