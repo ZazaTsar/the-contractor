@@ -5,7 +5,7 @@
 -- in lib\contractor_font.luau), its files in lib\contractor_files.luau, the long shots' rules in
 -- lib\contractor_snipe.luau, the marks, bodyguards, crews and cars it makes (VISE 0.5.0's own
 -- spawning) in lib\contractor_crew.luau, the ratings and ranks in lib\contractor_rank.luau.
--- Needs plugins\drug-inv.asi (the Drug Dealer mod's helper) for the phone's screen, the
+-- Needs the helper plugin (plugins\contractor-helper.bin) for the phone's screen, the
 -- controller, the satnav path and the pay (into Buckme). The game call that looks for random
 -- cars is never used: it faulted inside the game.
 --
@@ -19,7 +19,7 @@ local CONFIG = {
     -- The keys and buttons here are the defaults: the app's CONTROLS page sets them in the game
     -- (kept by lib\contractor_keys.luau). Opening the app: only while the game's phone is out. The app is drawn into the
     -- phone's own screen, and the controller is read, by the Drug Dealer mod's helper plugin,
-    -- plugins\drug-inv.asi (VISE itself sees no controller here).
+    -- the helper plugin (VISE itself sees no controller here).
     pad_open = 0xC7,              -- the controller's button, as the plugin reads it: RB / R1
                                   -- (0xC6 Y / Triangle, 0xC5 X / Square). 0 = none
     keys_open = { 0x51, 0x06 },   -- Windows key codes: Q and mouse button 5, VODKA's keys for RB
@@ -46,11 +46,11 @@ local CONFIG = {
     grab_range = 15,              -- take contracts: aimed at from this close, the mark gives up
     meet_far = { 450, 900 },      -- and the meet is this far from where they did
     keep_target = true,           -- ask the game not to clear the mark away
-    route = true,                 -- a path on the satnav to the area, from drug-inv.asi, as the
+    route = true,                 -- a path on the satnav to the area, from the helper plugin, as the
                                   -- Drug Dealer mod's drop-offs have; your own waypoint is
                                   -- never touched. false = only the marker on the map
     route_slot = 3,               -- the plugin's route number (the Drug Dealer mod uses 1 and 2)
-    pay_with_helper = true,       -- ask drug-inv.asi for the money
+    pay_with_helper = true,       -- ask the helper plugin for the money
     pay_to_buckme = true,         -- into Buckme (needs plugins\contractor-pay.asi); else cash
     buckme_slot = 0x81CC2559,     -- the game's slot for the Buckme stack
     cash_cut = 0,                 -- this share of a Buckme payout comes in cash instead (0.1 =
@@ -59,7 +59,7 @@ local CONFIG = {
                                   -- left); "card", its message card (top right), which this
                                   -- VISE build shows with an empty space where a picture goes
     aim_keys = { 0xC9, 0x02 },    -- held while aiming at the mark, their name is shown: LT /
-                                  -- L2 (through drug-inv.asi) and the right mouse button
+                                  -- L2 (through the helper plugin) and the right mouse button
     name_range = 40,              -- metres within which it is
     marker_up = 1.0,              -- metres the mark's marker floats above their middle
     marker_icon = nil,            -- a blip picture's name for it (as "blip_ambient_cash");
@@ -474,7 +474,7 @@ local function blip_on(entity)
     return blip_colour(id, COLOR_RED)
 end
 
--- The path on the satnav, asked of drug-inv.asi with ROUT as the Drug Dealer mod does. It is
+-- The path on the satnav, asked of the helper plugin with ROUT as the Drug Dealer mod does. It is
 -- not your map waypoint: setting one of your own leaves this alone, and this never clears
 -- yours. The plugin asks again by itself if the game drops the path.
 local function route_ask(at)
@@ -747,7 +747,7 @@ end
 
 -- Buckme: plugins\contractor-pay.asi has the game make a real payment into your Buckme (so the
 -- figure on screen follows); if the game will not, it changes the amount of your Buckme stack in
--- the game's memory (drug-inv.asi's cash list gives its amount). Else cash.
+-- the game's memory (the helper's cash list gives its amount). Else cash.
 local SPOTS = { 0x5C0000000000, 0x4C0000000000, 0x3C0000000000, 0x2C0000000000 }
 local block = nil
 local function peek(at, n)
@@ -778,11 +778,11 @@ end
 local listed = 0
 
 -- A real payment: the plugin (version 8 on) puts a number and the dollars in its block; this
--- makes drug-inv's cash add for those dollars, once, and the plugin has the game put them in
+-- makes the helper's cash add for those dollars, once, and the plugin has the game put them in
 -- Buckme instead of your pocket. The plugin clears the dollars when the add has come.
 local armed, find_at = nil, 0
 -- Other scripts that use contractor-pay.asi (the Buckme & Cash mod) leave the real payments to
--- this one while it says so, so a payment is never asked of drug-inv.asi twice.
+-- this one while it says so, so a payment is never asked of the helper twice.
 local armer_at = 0
 local function arm_watch()
     if block == nil then
@@ -2073,7 +2073,7 @@ local function app_step(event, row)
 end
 
 -- ---- Buttons -------------------------------------------------------------------------------
--- The controller is read through drug-inv.asi, which answers its buttons as Windows' gamepad
+-- The controller is read through the helper plugin, which answers its buttons as Windows' gamepad
 -- key codes (VISE itself sees no controller here); then the keyboard keys VODKA turns into the
 -- bumper, and the app's own prompt, should the game report it pressed.
 local function keys()

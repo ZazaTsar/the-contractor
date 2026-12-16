@@ -22,4 +22,4 @@ The website and promotional media in this repository are **not** part of the pro
 
 ## Third-party parts
 
-VISE, the VI Script Extender, and its helper libraries, and Luau are under the MIT licence ([licenses](licenses)). `drug-inv.asi` belongs to the Drug Dealer mod. See [SOURCE.md](SOURCE.md) for every file.
+VISE, the VI Script Extender, and its helper libraries, and Luau are under the MIT licence ([licenses](licenses)). `contractor-helper.bin` is the Drug Dealer mod's plugin `drug-inv.asi` under another file name, and belongs to that mod. See [SOURCE.md](SOURCE.md) for every file.

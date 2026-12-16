@@ -7,7 +7,9 @@
 --   * a line of sight: the game's ray from the watcher's eyes to you, stopped by walls, cars and
 --     anything solid;
 --   * bushes: the same ray with the game's foliage added. Stopped by leaves only, you are hidden
---     unless the watcher is right on top of you or you run;
+--     unless the watcher is right on top of you or you run. A low hedge is under that ray (it
+--     runs from their eyes to your chest), so leaves round you from the hips up count as well
+--     (S.leaves, S.in_leaves): standing in a hedge hides you the same way;
 --   * how you move: standing still or walking slowly you are seen from less far; running you are
 --     seen from further, and heard from behind.
 -- A body is seen the same way (S.sees_body): in a bush or behind a wall it is not found.
@@ -38,6 +40,13 @@ S.C = {
 	low = 0.15,        -- and on a body lying down
 	solid = 19,        -- the game's ray: the map, vehicles and objects (1 + 2 + 16),
 	foliage = 256,     -- and its foliage
+	leaf_reach = 2.5,  -- metres round a spot leaves are looked for in,
+	leaf_sides = 5,    -- of 8 directions that must have them (3 let a pot plant beside you count, 16 Dec),
+	stand = { -0.2, 0.25 },   -- at these heights from a standing person's middle (hips, chest: a
+	                          -- hedge had leaves on 8 sides at the waist and 3 at the chest, 16 Dec),
+	lie = { 0.4, 0.1, -0.3, -0.7 },   -- and these from where the game says a body is (on the ground
+	                          -- or still at standing height: a body in a hedge had none at 0.35, 16 Dec)
+	leaf_keep = 0.4,   -- seconds an answer about the leaves round someone is kept
 	keep = 0.15,       -- seconds one answer is kept (several parts of the mod ask the same thing)
 }
 local C = S.C
@@ -58,6 +67,26 @@ function S.ray(x1, y1, z1, x2, y2, z2, mask)
 		return nil
 	end
 	return buffer.readi32(rb_hit, 0) ~= 0
+end
+
+-- Leaves round a spot: on how many of 8 sides the game's ray out from it is stopped by foliage and
+-- by nothing solid, at any of `heights` (metres from z). One height is not enough: a hedge reaches
+-- the waist, a tree's leaves start above it.
+function S.leaves(x, y, z, heights, reach)
+	local n = 0
+	reach = reach or C.leaf_reach
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		local tx, ty = x + math.cos(a) * reach, y + math.sin(a) * reach
+		for _, dz in ipairs(heights) do
+			local h = z + dz
+			if S.ray(x, y, h, tx, ty, h, C.solid + C.foliage) and S.ray(x, y, h, tx, ty, h, C.solid) == false then
+				n += 1
+				break
+			end
+		end
+	end
+	return n
 end
 
 local function pos(h)
@@ -96,20 +125,30 @@ function S.angle(w, wx, wy, wz, tx, ty)
 end
 
 -- What has been counted since the mod loaded (S.stats() for the log: do walls and leaves stop the ray?).
-local count = { asked = 0, seen = 0, wall = 0, leaves = 0, behind = 0, no_ray = 0 }
+local count = { asked = 0, seen = 0, wall = 0, leaves = 0, hedge = 0, behind = 0, no_ray = 0 }
 function S.stats()
-	return string.format("sight: %d asked, %d seen, %d behind or too far, %d stopped by something solid, %d hidden by leaves, %d rays failed",
-		count.asked, count.seen, count.behind, count.wall, count.leaves, count.no_ray)
+	return string.format("sight: %d asked, %d seen, %d behind or too far, %d stopped by something solid, %d hidden by leaves (%d of them by a hedge round you), %d rays failed",
+		count.asked, count.seen, count.behind, count.wall, count.leaves, count.hedge, count.no_ray)
 end
 
 local clock = 0
-local kept = {}
+local kept, leafy = {}, {}
 function S.tick(dt)
 	clock += dt
 	if clock > (S.swept or 0) + 5 then
 		S.swept = clock
 		table.clear(kept)
+		table.clear(leafy)
 	end
+end
+-- Whether `t`, standing at x, y, z, has leaves round them (asked once for all who look at them).
+function S.in_leaves(t, x, y, z)
+	local e = leafy[t]
+	if e == nil or clock - e[1] >= C.leaf_keep then
+		e = { clock, S.leaves(x, y, z, C.stand) >= C.leaf_sides }
+		leafy[t] = e
+	end
+	return e[2]
 end
 
 -- Whether watcher `w` sees `t`. `body`: `t` is someone lying down (still, low). Returns whether,
@@ -161,6 +200,10 @@ local function look(w, t, body)
 	end
 	local near = (not body and running) and C.bush_run or C.bush_near
 	if d > near and S.ray(wx, wy, ez, tx, ty, lz, C.solid + C.foliage) then
+		return false, "leaves"
+	end
+	if not body and d > near and S.in_leaves(t, tx, ty, tz) then
+		count.hedge += 1
 		return false, "leaves"
 	end
 	return true, how

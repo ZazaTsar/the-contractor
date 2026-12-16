@@ -3,7 +3,7 @@
 -- On foot the app's rows are the game's own list (lib\list_menu_helpers.luau), and the game takes
 -- all gameplay input away while that list is open: fine on foot, but in a vehicle you could neither
 -- accelerate nor steer. So in a vehicle the app keeps its own list instead: the rows are the ones
--- drawn on the phone's screen, the buttons are read here, and the helper plugin (drug-inv.asi) is
+-- drawn on the phone's screen, the buttons are read here, and the helper plugin is
 -- asked to hold the game's own controls, all but the driving (its key code 0xDB, as the Drug Dealer
 -- menu asks it), so the d-pad, A and B move the app and nothing else, while the triggers and the
 -- stick still drive.

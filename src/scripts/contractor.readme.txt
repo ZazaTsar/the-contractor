@@ -288,11 +288,15 @@ nothing behind), a line of sight that walls, cars and anything solid stop, and h
 (seen from less far standing still or walking slowly, from further running, and a runner is
 heard from behind).
   * Bushes: with leaves between you and a watcher you are hidden, unless they are within a few
-    metres or you run. A chip, HIDDEN IN THE BUSHES, shows for a few seconds when you get in.
+    metres or you run. A chip, HIDDEN IN THE BUSHES, shows for a few seconds when you get in
+    (off a contract too, so you can tell which bushes count). A low hedge is under the line from
+    a watcher to your chest, so leaves round you count as well: on 3 of 8 sides, at your hips or
+    your chest.
   * Bodies are seen the same way: behind a wall or in bushes one is not found. To hide one,
     pick it up the game's own way (its button held over someone who is down), carry it into
-    bushes and put it down. BODY HIDDEN shows when the leaves are enough. Picked up again, it
-    can be found again. Only the people the mod follows count: the mark, the guards, and
+    bushes and put it down. BODY HIDDEN shows when the leaves are enough. Water hides one too:
+    dropped, thrown or fallen in, it is hidden for as long as it is in the water. Picked up
+    again, or out of the water, it can be found again. Only the people the mod follows count: the mark, the guards, and
     anyone you assassinated.
   * On a contract, H whistles (RS + D-pad left): the nearest guard within 14 m comes to where
     you stood. J throws a coin (RS + D-pad right) 12 m the way you look: the guard nearest to
@@ -310,8 +314,12 @@ about 170 m (floors, roofs, the pool); if it cannot be read, the contract is voi
 
 WHAT IT STANDS ON, AND WHAT IT CANNOT DO
 ----------------------------------------
-  * It needs the Drug Dealer mod's helper plugin, plugins\drug-inv.asi (it comes
-    with this install; plugins are loaded when the game starts). The plugin draws the app into the
+  * It needs a helper plugin, which comes with this install as plugins\contractor-helper.bin.
+    It is the Drug Dealer mod's plugin (drug-inv.asi) under a name of the Contractor's own, so
+    that neither mod's installer ever touches the other's file. Only one copy may run: with
+    the Drug Dealer mod installed, its drug-inv.asi serves both mods; without it,
+    contractor-pay.asi loads contractor-helper.bin when the game starts (contractor-pay.log
+    says which, on a line starting "helper:"). The plugin draws the app into the
     phone's own screen, the way that mod's TRAP app is drawn; it reads the controller (VISE
     sees no controller in this setup, so RB / R1 works only through it); it draws the satnav
     path (route number 3; the Drug Dealer mod uses 1 and 2); and it pays you.
@@ -319,16 +327,16 @@ WHAT IT STANDS ON, AND WHAT IT CANNOT DO
   * It is not an icon on the phone's home screen: VISE 0.3.2 cannot add one.
   * The pay goes into Buckme through plugins\contractor-pay.asi, the Contractor's own small
     plugin (source in the install folder, under "source"). Version 8 has the game make a real
-    payment: when drug-inv.asi makes its cash add for the pay, the plugin has the game's own
+    payment: when the helper makes its cash add for the pay, the plugin has the game's own
     routine put it in your Buckme slot (006854cf) instead of your pocket, as a transaction like
-    any other, so the game knows about it. It does this only while drug-inv.asi and the game are
+    any other, so the game knows about it. It does this only while the helper and the game are
     the builds it was written from (it checks their bytes), and contractor-pay.log says
     "real payments are on" at the start when it will.
     If the game will not take the payment, the plugin does what it did before: it finds your
     Buckme stack in the game's memory and changes the amount (the figure in the HUD corner then
     follows only when the game itself next uses Buckme, ordering a ScooterBros ride for one).
     Either way it keeps the pay only if the game's own cash list then shows it, and logs every
-    step. If it can't be sure, or pay_to_buckme = false, drug-inv.asi pays cash.
+    step. If it can't be sure, or pay_to_buckme = false, the helper pays cash.
     The game does not keep a Buckme balance over $15,000 between starts here: every start it is
     back at $15,000. So the plugin keeps what the Contractor has paid into Buckme
     (contractor-pay.ledger) and pays it in again at each start. cash_cut in CONFIG sends a
@@ -369,7 +377,7 @@ FILES
   scripts\contractor_cover.luau        cover taken from a body (remove it to turn that off)
   scripts\contractor.readme.txt        this file
   scripts\.data\contractor.json        your progress (delete it to start over)
-  plugins\drug-inv.asi                 the Drug Dealer mod's helper plugin (shared with it)
+  plugins\contractor-helper.bin        the helper plugin (the Drug Dealer mod's, see above)
 
 VISE takes a script or library of at most 65536 bytes under an older vise.ini; contractor.luau
 is about 60100, so new things go into lib\ files or scripts of their own.
@@ -383,7 +391,7 @@ IF SOMETHING DOES NOT SHOW
 --------------------------
 Look in vise.log for lines that start with "contractor:".
   * No "contractor: loaded" line: the script did not load; the line above says why.
-  * "the app is on the phone's screen" but the screen is blank: drug-inv.asi did not load
-    (look for "drug_inv" lines near the top of vise.log).
+  * "the app is on the phone's screen" but the screen is blank: the helper did not load
+    (look for "drug_inv" lines near the top of vise.log, and "helper:" in contractor-pay.log).
   * "the game's list would not open": the app's rows could not be shown; the line says why.
   * "finder closest: ..." after you reach the area: how looking for the mark went.

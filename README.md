@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%206-eafff2?style=for-the-badge" alt="Version 2.0 beta 6">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%207-eafff2?style=for-the-badge" alt="Version 2.0 beta 7">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -56,7 +56,7 @@ Then you get paid, into Buckme, and **rated**.
 ### 🥷 Stealth, new in beta 6
 - **ASSASSINATE.** Come up behind anyone who has not noticed you and the game's prompt shows on them. One button, and you take them in the game's own grab from behind. They go down without a shot. Whoever sees it happen still sees it.
 - **Guards see for themselves.** They see well ahead, less to the sides and nothing behind them. Walls, cars and anything solid block their view. Stand still or walk slowly and you are seen from less far; run and you are seen from further, and heard from behind.
-- **Bushes hide you, and the bodies.** With leaves round you nobody sees you unless they are right on top of you. Pick a body up the game's own way, carry it into bushes and put it down there, and nobody finds it.
+- **Bushes hide you, and the bodies.** With leaves round you nobody sees you unless they are right on top of you. Low hedges count too (beta 7). Pick a body up the game's own way, carry it into bushes and put it down there, or drop it in water (beta 7), and nobody finds it.
 - **Lures.** On a contract, **H** whistles a guard over to where you stood, and **J** throws a coin for the nearest guard to go and look at.
 - **A mansion to clear.** "A message to the cartel": a cartel boss at home, his bodyguards, armed guards round the grounds, a pool party, and his tiger loose in the house. The job is the boss and the tiger, both.
 - **The app while you drive.** In a vehicle the app keeps its own list and leaves you the steering and the pedals.
@@ -94,12 +94,12 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## What you need
 
 - **GTA VI (build 1.0.2.1)** running on PC through **[VODKA](https://github.com/skuza-oss/vodka)**.
-- That's it. The script extender (VISE), its plugins and all the mod's files are **included in the download**. You don't need any other mod.
+- That's it. The script extender (VISE), its plugins and all the mod's files are **included in the download**. You don't need any other mod. If you have the Drug Dealer mod, the two install side by side: since beta 7 neither touches the other's files.
 
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.6.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.7.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 
@@ -153,7 +153,7 @@ You may share, study and change it. If you publish a changed version, it must st
 
 - **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
 - **Whole looks:** the method of putting a person's whole look on the player is credited to **KLVS and Z-ROX** and to **Modmee**. Modmee is not needed for this mod.
-- **drug-inv.asi** comes from the Drug Dealer mod and belongs to its author.
+- **contractor-helper.bin** is the Drug Dealer mod's helper plugin (`drug-inv.asi`) under another file name, and belongs to that mod's author.
 - **VODKA** by skuza (GPL-3.0-or-later). None of it is bundled here.
 
 *This is a fan-made mod. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or IO Interactive. All trademarks belong to their owners.*

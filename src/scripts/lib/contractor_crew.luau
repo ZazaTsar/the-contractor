@@ -18,7 +18,7 @@ local C = {
 	-- who walks. Save contractor.luau after changing it, so everything reloads.
 	demo = false,
 	load_wait = 6,      -- seconds a model may take to load
-	find_wait = 5,      -- and the new one to appear
+	find_wait = 12,     -- and the new one to appear (5 was too few: 4 to 5 s each at a full house, 16 Dec)
 	look_every = 0.25,  -- seconds between looks for a new one (each look asks the game to search the
 	                    -- area: every frame was too much for slower PCs, 2026-12-16)
 	share_models = 2,   -- at most this many different models among one role's people (bodyguards,

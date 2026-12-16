@@ -1,5 +1,5 @@
 -- The Contractor app's screen (scripts\contractor.luau): its pages, drawn into the game's phone
--- by the Drug Dealer mod's helper plugin, drug-inv.asi ("GFX" lines in vise.log, as
+-- by the helper plugin (plugins\contractor-helper.bin, the Drug Dealer mod's; "GFX" lines in vise.log, as
 -- drug_menu.luau draws its own). Its letters are in contractor_font.luau.
 -- After editing, save contractor.luau too so it reloads with this file.
 local M = {}
@@ -882,7 +882,7 @@ local function compose()
 end
 
 -- ---- Drawn into the phone's own display (the Drug Dealer mod's helper plugin) --------------
--- A surface is put on the phone and drug-inv.asi draws into it, asked as drug_menu.luau
+-- A surface is put on the phone and the helper plugin draws into it, asked as drug_menu.luau
 -- asks ("GFX" lines in vise.log). It keeps what was drawn: only changed bands are sent.
 local rt = { id = -1, ent = nil, was = -1, fail = 0, queue = {}, at = 1, wait = 0, live = false, painted = {}, gen = -1 }
 local DOT = string.format("%04X%04X", math.floor(65535 / 230 + 0.5), math.floor(65535 / 402 + 0.5))
@@ -1040,7 +1040,7 @@ local function real_step()
 		table.clear(rt.painted)
 		if CONFIG.debug then
 			log("the app is on the phone's screen (surface " .. rt.id .. ", the phone's own was " .. rt.was
-				.. "); drug-inv.asi draws it. A blank screen means that plugin is not loaded")
+				.. "); the helper plugin draws it. A blank screen means it is not loaded (contractor-pay.log says which helper is used)")
 		end
 	end
 	-- The plugin stops listening after 20 s without a word: the bottom strip again now and then.

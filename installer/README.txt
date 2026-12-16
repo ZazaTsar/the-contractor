@@ -5,11 +5,13 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 6 (16 December 2026):
-the stealth update. ASSASSINATE from behind, guards who see and hear for themselves, bushes
-that hide you and the bodies, a whistle and a coin, a mansion to clear, and the app usable
-while you drive (see "WHAT IS NEW IN BETA 6"). Beta 5 fixed the slowdown near a guarded mark
-and made a uniform count at any site or company. Beta 4 was the disguise
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 7 (16 December 2026):
+it now installs beside the Drug Dealer mod without the two sharing a file, low hedges hide
+you, bodies can go in the water, and the mansion is a house that stays open (see "WHAT IS NEW
+IN BETA 7"). Beta 6 was the stealth update: ASSASSINATE from behind, guards who see and hear
+for themselves, bushes that hide you and the bodies, a whistle and a coin, a mansion to clear,
+and the app usable while you drive (see "WHAT IS NEW IN BETA 6"). Beta 5 fixed the slowdown
+near a guarded mark and made a uniform count at any site or company. Beta 4 was the disguise
 update, with uniforms, roles, perks, the law, suspicion and vehicle keycards (see "WHAT IS NEW
 IN BETA 4"). Beta 3 let every key and button be set in the game and added the MORE
 page. Beta 2 made it open source (GPL-3.0). Version 2 brought
@@ -21,9 +23,33 @@ WHAT YOU NEED
 -------------
   * GTA VI (build 1.0.2.1) running on PC through VODKA. That is all: everything else the mod
     uses (the VISE script extender, its plugins, the scripts) is in this folder, and
-    Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else.
+    Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else,
+    and if you have that mod, the two now sit side by side: neither touches the other's files.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN BETA 7
+---------------------
+  * Beside the Drug Dealer mod. Earlier betas installed their helper plugin as
+    plugins\drug-inv.asi, which is that mod's own file name, so installing or removing one mod
+    could change or break the other. The Contractor's copy is now plugins\contractor-helper.bin
+    and its installer never writes or removes drug-inv.asi again. With the Drug Dealer mod
+    installed, its plugin serves both mods; without it, the Contractor starts its own copy.
+    contractor-pay.log (beside vodka.exe) says which, on a line starting "helper:".
+    Installing over an earlier beta takes the old drug-inv.asi away only if it is still the one
+    the Contractor put there and the Drug Dealer mod is not installed.
+  * Low hedges hide you. Waist-high hedges and planted borders were not counted as bushes;
+    now leaves anywhere from the knee to the chest count, and guards do not see you through
+    them. The HIDDEN IN THE BUSHES chip shows off a contract too. A single pot plant or tree
+    beside you no longer counts: it takes leaves on most sides.
+  * Bodies in water. A body dropped or thrown into water is hidden, as one put down in bushes
+    is. Washed out again, it can be found again.
+  * The mansion is a different house. The game locks the first one after its own robbery
+    there, which left the boss and the tiger shut inside. The new house stays open, and the
+    boss, his guards and the tiger are only put where there is a way to walk in.
+  * People who took long to appear (the boss, the tiger, some guards) were given up on after
+    five seconds and went missing from the job. They get twelve now.
 
 
 WHAT IS NEW IN BETA 6: THE STEALTH UPDATE
@@ -36,10 +62,12 @@ WHAT IS NEW IN BETA 6: THE STEALTH UPDATE
     you are seen from less far; running you are seen from further, and heard from behind.
     (The game's own test knew where you were through walls and hedges once it had seen you.)
   * Bushes hide you: with leaves round you nobody sees you, unless they are right on top of
-    you or you run. A chip, HIDDEN IN THE BUSHES, says so when you get into them.
+    you or you run. A chip, HIDDEN IN THE BUSHES, says so when you get into them. Low hedges
+    count too, from the waist up.
   * Bodies: pick one up the game's own way (its button held over someone who is down), carry
-    it into bushes and put it down there, and nobody finds it. Picked up again, it can be
-    found again. A body behind a wall is not seen either.
+    it into bushes and put it down there, or drop or throw it into water, and nobody finds
+    it. Picked up again, or washed out of the water, it can be found again. A body behind a
+    wall is not seen either.
   * Lures, on a contract: H whistles, and the nearest guard in earshot comes to where you
     stood. J throws a coin the way you look, and the guard nearest to where it lands goes to
     look. On a controller: the right stick pressed in with D-pad left, or with D-pad right.
@@ -169,8 +197,10 @@ Everything in the "files" folder, as it is:
   xinput1_4.dll, vise_core.dll, vise.ini   VISE 0.5.0, the script extender (MIT licence). VODKA
   profiles\, licenses\                     loads xinput1_4.dll by itself; that
   plugins\vise-luau.asi, scripts\lib\      file is VISE's loader and passes the controller on.
-  plugins\drug-inv.asi                     the Drug Dealer mod's helper: draws the app into the
-                                           phone, reads the controller, satnav path, the pay
+  plugins\contractor-helper.bin            the helper: draws the app into the phone, reads the
+                                           controller, satnav path, the pay. It is the Drug
+                                           Dealer mod's plugin under the Contractor's own name,
+                                           so the two mods never share a file (see below)
   plugins\contractor-pay.asi               the Contractor's own plugin: the pay into Buckme
   plugins\contractor-dress.asi             and the one that puts a body's clothes on you
   scripts\contractor.luau                  the mod (its settings are at the top)
@@ -186,7 +216,8 @@ Everything in the "files" folder, as it is:
 and contractor-install.json, the list Uninstall.cmd works from. Nothing of VODKA's own is
 changed, nothing goes into the game's folder, and your saves are not touched. The installer
 stops, changing nothing, if another mod already has an xinput1_4.dll there; it keeps a VISE
-that is already there, a vise.ini of yours, and a drug-inv.asi of yours. An older VISE kept
+that is already there and a vise.ini of yours, and it never writes or removes the Drug Dealer
+mod's plugins\drug-inv.asi. An older VISE kept
 that way (0.3.2) cannot make people: the marks then come from the crowd, without bodyguards.
 
 Only VISE's Luau host is installed, not VISE's menu, its mouse-and-keyboard plugin or its file
@@ -233,6 +264,12 @@ Beta 6 (16 December 2026): ASSASSINATE (the grab from behind), taking a guard's 
 it and the HIDDEN IN THE BUSHES chip were played in the game. Carrying a body into bushes, the
 whistle and the coin, the mansion, the app's list in a vehicle and the hat-and-glasses fix
 have been checked offline only so far: tell us how they go (send vise.log).
+Beta 7 (16 December 2026): the low-hedge chip and the longer wait for people to appear were
+played in the game. A body in a hedge, a body in water and the mansion at its new house have
+been checked offline only so far. The helper under its new name was run in VISE's own plugin
+host and the installer in test folders, with and without the Drug Dealer mod's plugin; it has
+not yet been played in the game without that mod installed. If the app's screen stays blank,
+send contractor-pay.log and vise.log.
 
 
 KNOWN ISSUES
@@ -261,7 +298,7 @@ Read vise.log beside vodka.exe.
   * No "matched target image" line: VISE did not find the game (another game build?).
   * No "contractor: loaded" line: the script did not load; the line above it says why.
   * "contractor: loaded" is there but the phone shows nothing: look for "drug_inv" lines near
-    the top (the helper plugin), and in contractor-pay.log for the pay.
+    the top (the helper plugin), and in contractor-pay.log for its "helper:" line and the pay.
 The mod's own readme (scripts\contractor.readme.txt) has more.
 
 
@@ -279,5 +316,8 @@ ZazaTsar", say they are changed, and use their own name and logo.
   * The VISE UI kit in scripts\lib (ui_kit_draw, ui_kit_font, ui_kit_atlas.png) is VISE's too.
   * Whole looks (contractor-dress.asi): the method of putting a person's whole look on the
     player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.
-  * drug-inv.asi comes from the Drug Dealer mod and belongs to it; it is the same file.
+  * contractor-helper.bin is the Drug Dealer mod's plugin, drug-inv.asi, and belongs to that
+    mod; only the file's name is the Contractor's. With the Drug Dealer mod installed its own
+    drug-inv.asi is used for both mods and contractor-helper.bin is not loaded (only one copy
+    may run); without it, contractor-pay.asi loads contractor-helper.bin.
   * VODKA by skuza, GPL-3.0-or-later; nothing of it is in this folder.

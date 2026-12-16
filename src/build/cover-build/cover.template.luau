@@ -21,14 +21,14 @@ local CONFIG = {
 	enabled = true,
 	key = 0x42,            -- Windows key code held over the body: B (K is "look down" on
 	                       -- VODKA's keyboard). 0 = none
-	pad = { 0xD1, 0xD2 },  -- controller buttons held together, as drug-inv.asi reads them: both
+	pad = { 0xD1, 0xD2 },  -- controller buttons held together, as the helper plugin reads them: both
 	                       -- sticks pressed in (0xCB to 0xCE the D-pad, 0xC3 A/Cross). {} = none
 	hold = 0.7,            -- seconds it is held
 	reach = 3.5,           -- metres from the body: the prompt shows from here, before the game's
 	                       -- own OPEN (loot) one, which needs you closer
 	prompt_height = 0.9,   -- metres above the body the prompt floats (OPEN sits on the body)
 	prompt = true,         -- the game's floating button prompt over a body in reach
-	tap = { 0xC6 },        -- one press over the body takes the clothes, as drug-inv.asi reads it: Y /
+	tap = { 0xC6 },        -- one press over the body takes the clothes, as the helper plugin reads it: Y /
 	                       -- Triangle, the floating prompt's button. On any other the prompt is left
 	                       -- off (it can only show Y) and a tip names the button instead. {} = none
 	tap_key = 0,           -- the same press on the keyboard (0 = none)

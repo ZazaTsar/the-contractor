@@ -12,8 +12,14 @@
 --  1. from close by, the ground round the file's middle is felt point by point with the game's
 --     ray test: the floor level there, whether a roof is over it (inside the house), and the low
 --     ground of a pool;
---  2. each person's spot is checked for walls round it before they are put there;
---  3. the people are made: bodyguards and guards first, then the boss, the tiger, the party.
+--  2. which of the readings under a roof you can walk to from the grounds: from each reading in the
+--     open, step by step to its neighbours, with two rays (waist and knee) that a wall or a window
+--     stops and a door does not (doors open; only the map is asked). The boss, his bodyguards and
+--     the tiger are only ever put where there is a way in. That does not catch a house whose doors
+--     the game has locked: the second house saved was locked after the game's own robbery there
+--     (16 Dec), with the tiger shut in, which is why the file is at the first one;
+--  3. each person's spot is checked for walls round it before they are put there;
+--  4. the people are made: bodyguards and guards first, then the boss, the tiger, the party.
 -- If the house cannot be read, the contract is void with no penalty.
 -- After editing, save contractor.luau too so it reloads with this file.
 local C = {
@@ -31,6 +37,8 @@ local C = {
 	                    -- house is read again (the last try puts him wherever there is room)
 	roof = 14,          -- something within this height over a reading: a roof (inside)
 	pool = 0.9,         -- outside, ground this far below the floor: a pool (or a sunken garden)
+	stair = 1.2,        -- two readings side by side this far apart in height at most: a way between them
+	walls = 1,          -- what stops that way: the game's map only (walls, windows), not doors or furniture
 	room = 0.6,         -- metres clear of walls round each person's spot (four rays at waist height)
 	spacing = 1.6,      -- metres at least between people
 	min_points = 40,    -- fewer readings at the house's level than this: read again
@@ -84,9 +92,9 @@ end
 local ZERO = string.rep("\0", 16)
 local rb_hit, rb_at, rb_n, rb_e = buffer.create(8), buffer.create(32), buffer.create(32), buffer.create(32)
 -- From one point to another: the height hit, false for nothing hit, nil if the test failed.
-local function ray(x1, y1, z1, x2, y2, z2)
+local function ray(x1, y1, z1, x2, y2, z2, mask)
 	local ok, id = pcall(N, "SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE", "v3,v3,u32,h,u32->i32",
-		x1, y1, z1, x2, y2, z2, 0xFFFFFFFF, ZERO, 0)
+		x1, y1, z1, x2, y2, z2, mask or 0xFFFFFFFF, ZERO, 0)
 	if not ok or type(id) ~= "number" or id == 0 then
 		return nil
 	end
@@ -153,6 +161,54 @@ local function read(s, clock)
 	end
 	return s.k > #s.cells
 end
+-- Which readings can be walked to from the grounds. Every reading in the open can; from those,
+-- outwards: a neighbour is reached when nothing is between the two at waist and at knee height.
+local SIDES = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
+local function new_walk(s)
+	s.grid, s.queue, s.qk = {}, {}, 1
+	s.key = function(x, y)
+		return math.floor((x - s.x) / C.step + 0.5) .. ":" .. math.floor((y - s.y) / C.step + 0.5)
+	end
+	for _, p in s.pts do
+		if not p.pool then
+			s.grid[s.key(p.x, p.y)] = p
+			if not p.inside then
+				p.walk = true
+				table.insert(s.queue, p)
+			end
+		end
+	end
+end
+-- A slice of it; true once done.
+local function walk(s, clock)
+	if clock < s.at_tick then
+		return false
+	end
+	s.at_tick = clock + C.every
+	local n = 0
+	while n < C.per_tick do
+		local a = s.queue[s.qk]
+		if a == nil then
+			return true
+		end
+		a.side = (a.side or 0) + 1
+		local d = SIDES[a.side]
+		if d == nil then
+			s.qk += 1
+		else
+			local b = s.grid[s.key(a.x + d[1] * C.step, a.y + d[2] * C.step)]
+			if b ~= nil and not b.walk and math.abs(b.z - a.z) <= C.stair then
+				n += 1
+				if M.ray(a.x, a.y, a.z + 1.0, b.x, b.y, b.z + 1.0, C.walls) == false
+					and M.ray(a.x, a.y, a.z + 0.45, b.x, b.y, b.z + 0.45, C.walls) == false then
+					b.walk = true
+					table.insert(s.queue, b)
+				end
+			end
+		end
+	end
+	return false
+end
 -- Room to stand: nothing within C.room of the spot at waist height, any way round.
 local function room(p)
 	local z = p.z + 1.0
@@ -203,23 +259,31 @@ end
 -- house read as too little to use.
 local function plan_party(s, job, player)
 	local c = job.c
-	local inside, outside, pool = {}, {}, {}
+	-- inside: under a roof and walked to from the grounds; shut: under a roof behind walls or doors
+	-- (nobody is put there); open: everywhere you can walk to.
+	local inside, outside, pool, open, shut = {}, {}, {}, {}, 0
 	for _, p in s.pts do
 		if p.pool then
 			table.insert(pool, p)
-		elseif p.inside then
-			table.insert(inside, p)
-		else
+		elseif not p.inside then
 			table.insert(outside, p)
+			table.insert(open, p)
+		elseif p.walk then
+			table.insert(inside, p)
+			table.insert(open, p)
+		else
+			shut += 1
 		end
 	end
-	if #inside + #outside < C.min_points then
+	if #inside + shut + #outside < C.min_points then
 		return false
 	end
-	if #inside < C.inside_min and s.tries + 1 < C.tries then
-		log(string.format("only %d readings inside the house: read again", #inside))
+	if #inside + shut < C.inside_min and s.tries + 1 < C.tries then
+		log(string.format("only %d readings inside the house: read again", #inside + shut))
 		return false
 	end
+	log(string.format("under a roof: %d readings with a way in, %d walled in%s", #inside, shut,
+		#inside < C.inside_min and ": the boss is out on the grounds" or ""))
 	local okm, male = pcall(N, "PED::IS_PED_MALE", "h->b", player)
 	local lucia = okm and not CREW.yes(male)
 	local team = CREW.GUARDS[c.detail or "cartel"] or CREW.GUARDS.security
@@ -238,7 +302,7 @@ local function plan_party(s, job, player)
 	local function step(f)
 		table.insert(s.steps, f)
 	end
-	local where = #inside >= C.inside_min and inside or s.pts
+	local where = #inside >= C.inside_min and inside or open
 	-- The boss: inside, in the middle of the house (the file's office spot, if it has one).
 	local ox, oy = s.x, s.y
 	if c.office then
@@ -279,10 +343,10 @@ local function plan_party(s, job, player)
 		local function near(q)
 			return math.abs(flat(q.x, q.y, b.x, b.y) - 8)
 		end
-		local cat = pick(s, where, near) or pick(s, s.pts, near)
+		local cat = pick(s, where, near) or pick(s, open, near)
 		if cat == nil then
 			local best = math.huge
-			for _, q in s.pts do
+			for _, q in open do
 				if not q.pool and not s.used[q] and near(q) < best then
 					cat, best = q, near(q)
 				end
@@ -298,7 +362,7 @@ local function plan_party(s, job, player)
 	for n = 1, posts do
 		step(function()
 			local b = s.boss
-			local list = (#outside >= 4 and n % 3 ~= 0) and outside or s.pts
+			local list = (#outside >= 4 and n % 3 ~= 0) and outside or open
 			local p = pick(s, list, function(q)
 				local m = flat(q.x, q.y, b.x, b.y)
 				for _, o in s.placed do
@@ -330,7 +394,7 @@ local function plan_party(s, job, player)
 	if px ~= nil then
 		for n = 1, c.guests or 0 do
 			step(function()
-				local p = pick(s, #outside > 0 and outside or s.pts, function(q)
+				local p = pick(s, #outside > 0 and outside or open, function(q)
 					return math.abs(flat(q.x, q.y, px, py) - 4) + math.random() * 2
 				end)
 				if p then
@@ -504,6 +568,14 @@ function M.tick(job, player, clock, sms, wanted, here_x, here_y)
 	end
 	if s.state == "read" then
 		if read(s, clock) then
+			s.state = "walk"
+			new_walk(s)
+		end
+		return nil
+	end
+	if s.state == "walk" then
+		if walk(s, clock) then
+			s.grid, s.queue, s.key = nil, nil, nil
 			s.state = plan_party(s, job, player) and "place" or "short"
 		end
 		return nil

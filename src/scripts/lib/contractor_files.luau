@@ -95,8 +95,9 @@ for _, c in {
 	-- kind "mansion": a level in one house (lib\contractor_mansion.luau): at = the house's middle
 	-- (where you stood to save it), office = the boss's spot (else the roofed spot nearest the
 	-- middle), guards = his bodyguards, posts = guards round the grounds, guests = the pool party.
-	-- The boss and his tiger both, then get clear.
-	{ code = "CARTEL MESSAGE", kind = "mansion", after = 0, at = { 467.37, 1220.62, 2.91 }, guards = 2, posts = 6,
+	-- The boss and his tiger both, then get clear. The house is the first one saved (16 Dec); the
+	-- second, at { 467.37, 1220.62, 2.91 }, is locked by the game once its own robbery there is done.
+	{ code = "CARTEL MESSAGE", kind = "mansion", after = 0, at = { 548.40, 444.68, 3.08 }, guards = 2, posts = 6,
 		guests = 12, look = "cartel", detail = "cartel", pay = 60000, far = { 0, 0 }, minutes = 25, armour = 50, heat = 3,
 		driver = 0, note = { "A MESSAGE TO THE CARTEL.", "THE BOSS AND HIS TIGER. BOTH." } },
 } do

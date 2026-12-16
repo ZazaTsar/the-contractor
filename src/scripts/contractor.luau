@@ -5,7 +5,7 @@
 -- in lib\contractor_font.luau), its files in lib\contractor_files.luau, the long shots' rules in
 -- lib\contractor_snipe.luau, the marks, bodyguards, crews and cars it makes (VISE 0.5.0's own
 -- spawning) in lib\contractor_crew.luau, the ratings and ranks in lib\contractor_rank.luau.
--- Needs plugins\drug-inv.asi (the Drug Dealer mod's helper) for the phone's screen, the
+-- Needs the helper plugin (plugins\contractor-helper.bin) for the phone's screen, the
 -- controller, the satnav path and the pay (into Buckme). The game call that looks for random
 -- cars is never used: it faulted inside the game.
 --
@@ -34,9 +34,9 @@ local CONFIG = {
 	grab_range = 15,              -- take contracts: aimed at from this close, the mark gives up
 	meet_far = { 450, 900 },      -- and the meet is this far from where they did
 	keep_target = true,           -- ask the game not to clear the mark away
-	route = true,                 -- a path on the satnav to the area, from drug-inv.asi, as the
+	route = true,                 -- a path on the satnav to the area, from the helper plugin, as the
 	route_slot = 3,               -- the plugin's route number (the Drug Dealer mod uses 1 and 2)
-	pay_with_helper = true,       -- ask drug-inv.asi for the money
+	pay_with_helper = true,       -- ask the helper plugin for the money
 	pay_to_buckme = true,         -- into Buckme (needs plugins\contractor-pay.asi); else cash
 	buckme_slot = 0x81CC2559,     -- the game's slot for the Buckme stack
 	cash_cut = 0,                 -- this share of a Buckme payout comes in cash instead (0.1 =

@@ -67,7 +67,7 @@ function M.about()
 		{ "VERSION", M.VERSION },
 		{ "BY", "ZAZATSAR" },
 		{ "LICENCE", "OPEN SOURCE, GPL-3.0" },
-		{ "NEEDS", "VODKA, VISE, DRUG-INV.ASI" },
+		{ "NEEDS", "VODKA AND VISE" },
 	}
 end
 M.SITE = "GITHUB.COM/ZAZATSAR/THE-CONTRACTOR"

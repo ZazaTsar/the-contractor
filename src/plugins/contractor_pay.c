@@ -46,7 +46,8 @@
 static const uint64_t SPOTS[] = { 0x5C0000000000ull, 0x4C0000000000ull, 0x3C0000000000ull, 0x2C0000000000ull };
 static const uint32_t BUCKME[] = { 0x81CC2559u, 0x006854CFu };
 static uint8_t *B = NULL, *chunk = NULL;
-static wchar_t g_dir[MAX_PATH];
+static wchar_t g_dir[MAX_PATH];    // the folder vodka.exe is in, with its backslash
+static wchar_t g_plug[MAX_PATH];   // the folder this plugin is in (plugins), with its backslash
 static LONGLONG line_off = 0;
 
 static uint32_t ls_slot[32], ls_amount[32];
@@ -382,7 +383,60 @@ static void *target(const uint8_t *fn, int off)
     return (void *)(fn + off + 4 + rel);
 }
 
-// Looks for drug-inv's call of the game's add and sends it through hook(). Tried until it settles.
+// ---- The helper plugin ---------------------------------------------------------------------------
+// The Contractor's scripts ask a helper plugin for the phone's screen, the controller, the satnav
+// route and cash ("drug_menu:" and "drug_dealer:" lines in vise.log). That helper is the Drug Dealer
+// mod's plugin, drug-inv.asi. The Contractor brings its own copy as contractor-helper.bin, a name
+// VISE does not load by itself, so that neither mod ever writes or removes the other's file.
+// Only one copy may run (two would each pay and each take the controller). So: when the Drug
+// Dealer mod's drug-inv.asi is in the plugins folder, VISE loads that one and ours stays on the
+// disk; when it is not, this plugin loads ours and hands it VISE's start-up call, which VISE
+// makes to every plugin through the export vise_plugin_init (VISE's vise.h, plugin ABI 1).
+#define HELPER_OWN L"contractor-helper.bin"
+#define HELPER_THEIRS L"drug-inv.asi"
+struct vise_view { const char *data; size_t len; };
+struct vise_info { uint32_t size; uint16_t abi_major, abi_minor; struct vise_view name, version, author; };
+typedef uint32_t (__cdecl *vise_entry)(const void *host, struct vise_info *info);
+static HMODULE g_helper = NULL;
+
+__declspec(dllexport) uint32_t __cdecl vise_plugin_init(const void *host, struct vise_info *info)
+{
+    wchar_t path[MAX_PATH];
+    _snwprintf(path, MAX_PATH, L"%ls" HELPER_THEIRS, g_plug);
+    if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) {
+        say("helper: the Drug Dealer mod's drug-inv.asi is in the plugins folder: that one is used (contractor-helper.bin is not loaded)");
+    } else {
+        _snwprintf(path, MAX_PATH, L"%ls" HELPER_OWN, g_plug);
+        g_helper = LoadLibraryW(path);
+        vise_entry entry = g_helper ? (vise_entry)(void *)GetProcAddress(g_helper, "vise_plugin_init") : NULL;
+        if (entry) {
+            uint32_t r = entry(host, info);  // the helper fills in the plugin's name for VISE
+            say("helper: contractor-helper.bin loaded and started (there is no drug-inv.asi in the plugins folder): answer %u", r);
+            if (r == 0)
+                return 0;
+        } else {
+            say("helper: contractor-helper.bin could not be loaded (error %lu): the app's screen stays blank and the controller is not read",
+                GetLastError());
+        }
+    }
+    if (!info)
+        return 1;
+    info->size = sizeof *info, info->abi_major = 1, info->abi_minor = 1;
+    info->name.data = "contractor-pay", info->name.len = 14;
+    info->version.data = "8.1", info->version.len = 3;
+    info->author.data = "ZazaTsar", info->author.len = 8;
+    return 0;
+}
+// The helper that is running, whichever it is.
+static uint8_t *helper_image(void)
+{
+    HMODULE m = GetModuleHandleW(HELPER_THEIRS);
+    if (!m)
+        m = GetModuleHandleW(HELPER_OWN);
+    return (uint8_t *)m;
+}
+
+// Looks for the helper's call of the game's add and sends it through hook(). Tried until it settles.
 static void native_setup(void)
 {
     static int settled = 0, tries = 0;
@@ -394,10 +448,10 @@ static void native_setup(void)
         settled = 1;
         return;
     }
-    uint8_t *img = (uint8_t *)GetModuleHandleW(L"drug-inv.asi");
+    uint8_t *img = helper_image();
     if (!img) {
         if (++tries > 300)
-            settled = 1, say("drug-inv.asi is not loaded: no real payments (Buckme's amount is changed instead)");
+            settled = 1, say("the helper is not loaded: no real payments (Buckme's amount is changed instead)");
         return;
     }
     IMAGE_NT_HEADERS64 *nt = (IMAGE_NT_HEADERS64 *)(img + ((IMAGE_DOS_HEADER *)img)->e_lfanew);
@@ -418,7 +472,7 @@ static void native_setup(void)
     }
     if (found != 1) {
         settled = 1;
-        say("drug-inv.asi makes its add %s: no real payments (Buckme's amount is changed instead)",
+        say("the helper makes its add %s: no real payments (Buckme's amount is changed instead)",
             found ? "in more than one place" : "in a way this plugin does not know");
         return;
     }
@@ -429,14 +483,14 @@ static void native_setup(void)
     uint8_t *holds = w + 11 + disp;
     if (holds < img || holds + 8 > img + nt->OptionalHeader.SizeOfImage) {
         settled = 1;
-        say("drug-inv.asi keeps the game's address somewhere unexpected: no real payments");
+        say("the helper keeps the game's address somewhere unexpected: no real payments");
         return;
     }
     uint64_t game = 0;
     memcpy(&game, holds, 8);
     if (game < 0x10000) {
         if (++tries > 300)
-            settled = 1, say("drug-inv.asi never found the game: no real payments");
+            settled = 1, say("the helper never found the game: no real payments");
         return;
     }
     uint8_t *fn = (uint8_t *)(uintptr_t)game + rva;
@@ -468,14 +522,14 @@ static void native_setup(void)
     memcpy(jump + 2, &to, 8);
     DWORD old = 0, old2 = 0;
     if (!VirtualProtect(w + 4, sizeof jump, PAGE_EXECUTE_READWRITE, &old)) {
-        say("drug-inv.asi's call could not be changed (error %lu): no real payments", GetLastError());
+        say("the helper's call could not be changed (error %lu): no real payments", GetLastError());
         return;
     }
     memcpy(w + 4, jump, sizeof jump);
     VirtualProtect(w + 4, sizeof jump, old, &old2);
     FlushInstructionCache(GetCurrentProcess(), w + 4, sizeof jump);
     g_native = 1;
-    say("real payments are on: drug-inv.asi's add at +%llx now goes through this plugin (game at %llx, its add at +%x)",
+    say("real payments are on: the helper's add at +%llx now goes through this plugin (game at %llx, its add at +%x)",
         (unsigned long long)(w - img), (unsigned long long)game, rva);
 }
 
@@ -643,7 +697,7 @@ static void native_step(void)
         nat.again = nat.amount;
         InterlockedExchange64(&nat.again_until, (LONGLONG)now + 6000);
         marker_set("ok");
-        say("request %u: drug-inv's add did not come in 8 seconds; no real payment", req.id);
+        say("request %u: the helper's add did not come in 8 seconds; no real payment", req.id);
     } else if (now < req.native_at + 11000) {
         return;     // hook() has it: a little longer
     } else {
@@ -671,7 +725,7 @@ static void list_done(void)
     int i = buckme_in_list(req.state != IDLE ? req.asked_slot : 0);
     if (req.state == WAIT_LIST) {
         if (i < 0) {
-            say("request %u: drug-inv's list has no Buckme stack; not paid", req.id);
+            say("request %u: the helper's list has no Buckme stack; not paid", req.id);
             answer(2);
             return;
         }
@@ -771,7 +825,7 @@ static void handle(const char *line)
         req.state = WAIT_LIST, req.asked_slot = slot, req.dollars = (uint32_t)dollars, req.at = GetTickCount64();
         *(volatile uint32_t *)(B + 0x10) += 1;
         *(volatile uint32_t *)(B + 0x18) = req.dollars;
-        say("request %u: %u dollars into Buckme; waiting for drug-inv's cash list", id, req.dollars);
+        say("request %u: %u dollars into Buckme; waiting for the helper's cash list", id, req.dollars);
         return;
     }
     if ((p = strstr(line, "drug_inv: cash: $")) != NULL) {
@@ -872,6 +926,10 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD why, LPVOID reserved)
         wchar_t *slash = wcsrchr(g_dir, L'\\');
         if (slash)
             *slash = 0;
+        if (up == 0) {
+            wcscpy(g_plug, g_dir);
+            wcscat(g_plug, L"\\");
+        }
     }
     wcscat(g_dir, L"\\");
 

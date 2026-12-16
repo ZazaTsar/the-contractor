@@ -1,5 +1,6 @@
 -- contractor_moves.luau (The Contractor): the quiet moves. ASSASSINATE and HIDE BODY work on anyone;
--- the whistle, the coin and the bush chip only on a contract (contractor.luau says who its people are).
+-- the whistle and the coin only on a contract (contractor.luau says who its people are). The bush
+-- chip shows anywhere, so you can tell which bushes count before you need them.
 --
 --   ASSASSINATE   come up behind someone who has not noticed you (not alerted, not fighting or
 --                 running from you): the game's prompt shows on them; press its button and they
@@ -8,8 +9,8 @@
 --   COIN          J (or RS + D-PAD RIGHT): thrown the way you look; the guard nearest to where it
 --                 lands goes to look, his back to where he was.
 --   HIDE BODY     pick the body up the game's own way (its button held over someone who is down),
---                 carry it into bushes and put it down there: nobody finds it. Picked up again, it
---                 can be found again.
+--                 carry it into bushes and put it down there, or drop or throw it into water:
+--                 nobody finds it. Picked up again, or washed out of the water, it can be found.
 --   IN A BUSH     leaves round you hide you from anyone not right on top of you: a chip says so
 --                 for a few seconds when you get into them (drawn by contractor_cover.luau).
 -- Who sees what (view cones, walls, bushes): lib\contractor_stealth.luau.
@@ -42,13 +43,15 @@ local CONFIG = {
 	hide_every = 0.4,      -- seconds between looks at the bodies (which is carried, which was put down),
 	hide_near = 1.6,       -- metres: a body this near you while you carry something is the one you carry
 	hide_rest = 0.15,      -- metres a body put down may still move between two looks; less: it lies
-	hide_up = 0.35,        -- metres above a lying body the leaves round it are felt at
+	water_looks = 2,       -- looks in a row a body must be in water to count as hidden there,
+	dry_looks = 5,         -- and looks in a row out of it before it can be found again
 	hide_tip = true,       -- a tip, the first time you pick a body up
 	bush = true,           -- the HIDDEN chip when you get into bushes,
 	bush_reach = 2.5,      -- metres round you leaves are looked for in,
-	bush_sides = 3,        -- of 8 directions that must have them,
+	bush_sides = 5,        -- of 8 directions that must have them,
 	bush_every = 0.4,      -- seconds between looks,
 	bush_again = 6,        -- seconds out of them before the chip shows again,
+	bush_again_off = 20,   -- or this many off a contract (it is only for your information there),
 	note_for = 4,          -- and seconds a chip stays
 	debug = false,
 }
@@ -446,24 +449,16 @@ local function assassinate(me, look, clock)
 end
 
 -- ---- HIDE BODY -----------------------------------------------------------------------------------
--- Leaves round a spot: the game's ray out from it in 8 directions, stopped by foliage but not by
--- anything solid. How many of the 8.
-local function leaves_at(x, y, z)
-	local C, n = STEALTH.C, 0
-	for i = 0, 7 do
-		local a = i * math.pi / 4
-		local tx, ty = x + math.cos(a) * CONFIG.bush_reach, y + math.sin(a) * CONFIG.bush_reach
-		if STEALTH.ray(x, y, z, tx, ty, z, C.solid + C.foliage) and STEALTH.ray(x, y, z, tx, ty, z, C.solid) == false then
-			n += 1
-		end
-	end
-	return n
-end
--- A body is hidden by carrying it (the game's own pick-up) and putting it down among leaves. The
+-- A body is hidden by carrying it (the game's own pick-up) and putting it down among leaves
+-- (lib\contractor_stealth.luau's S.leaves, at a lying body's heights), or by getting it into
+-- water (ENTITY::IS_ENTITY_IN_WATER, as lib\contractor_yacht.luau asks it): dropped, thrown or
+-- fallen in, carried there or not. The
 -- game says which entity is picked up (ENTITY::_GET_IS_PICKED_UP) and whether you carry something
 -- (ENTITY::_GET_IS_CARRYING_SOMETHING: one handle each, read from their code); a body right by
 -- you while you carry something counts as the one carried, should the first not say so of people.
 local carried = {}     -- body -> true on your shoulder; { x, y, z } once put down and coming to rest
+local soak = {}        -- body -> looks in a row in water (above 0) or, once hidden by it, out of it (below 0)
+local by_water = {}    -- body -> true while it is the water that hides it
 local hide_at, tipped, said_how = 0, false, false
 local function hide_set(h, on)
 	hidden[h] = on or nil
@@ -493,36 +488,55 @@ local function hiding(me, clock)
 						said_how = true
 						log("a body is picked up (" .. (told and "the game says so of it" or "you carry something and it is by you") .. ")")
 					end
+					soak[h], by_water[h] = nil, nil
 					if hidden[h] then
-						hide_set(h, false)     -- out of its bush: it can be found again
+						hide_set(h, false)     -- out of its bush or the water: it can be found again
 					end
 					if CONFIG.hide_tip and not tipped then
 						tipped = true
-						tip("Put the body down in bushes and nobody finds it.", 5)
+						tip("Put the body down in bushes or in water and nobody finds it.", 5)
 					end
 				end
+			elseif ask("ENTITY::IS_ENTITY_IN_WATER", "h->b", h) then
+				carried[h] = nil
+				soak[h] = math.max(soak[h] or 0, 0) + 1
+				if soak[h] >= CONFIG.water_looks and not hidden[h] then
+					by_water[h] = true
+					hide_set(h, true)
+					log("a body is in the water: hidden")
+					note("BODY HIDDEN", "IN THE WATER", "unseen")
+				end
+			elseif by_water[h] then
+				soak[h] = math.min(soak[h] or 0, 0) - 1
+				if soak[h] <= -CONFIG.dry_looks then
+					soak[h], by_water[h] = nil, nil
+					hide_set(h, false)
+					log("a body is out of the water again: it can be found")
+				end
 			elseif c ~= nil and x ~= nil then
+				soak[h] = nil
 				if c == true or math.sqrt((x - c[1]) ^ 2 + (y - c[2]) ^ 2 + (z - c[3]) ^ 2) > CONFIG.hide_rest then
 					carried[h] = { x, y, z }     -- put down: still coming to rest
 				else
 					carried[h] = nil
-					local n = leaves_at(x, y, z + CONFIG.hide_up)
-					log(string.format("a body was put down: leaves on %d of 8 sides (%d hide it)", n, CONFIG.bush_sides))
+					local n = STEALTH.leaves(x, y, z, STEALTH.C.lie, CONFIG.bush_reach)
+					log(string.format("a body was put down: leaves on %d of 8 sides (%d hide it) at %.1f %.1f %.1f", n, CONFIG.bush_sides, x, y, z))
 					if n >= CONFIG.bush_sides then
 						hide_set(h, true)
 						note("BODY HIDDEN", "IN THE BUSHES", "unseen")
 					end
 				end
 			end
-		elseif carried[h] ~= nil then
-			carried[h] = nil
+		elseif carried[h] ~= nil or soak[h] ~= nil then
+			carried[h], soak[h], by_water[h] = nil, nil, nil
 		end
 	end
 end
 
 -- ---- IN A BUSH -------------------------------------------------------------------------------------
--- Leaves round you: the game's ray out from your chest in 8 directions, stopped by foliage but not
--- by anything solid, in enough of them. Not while you run (leaves do not hide a runner).
+-- Leaves round you: the game's ray out from your hips and your chest in 8 directions, stopped by
+-- foliage but not by anything solid, in enough of them (the same test the guards' sight uses, so
+-- the chip and what they see agree). Not while you run (leaves do not hide a runner).
 local bush = { at = 0, on = false, out = 100 }
 local function in_bush(me)
 	local x, y, z = pos(me)
@@ -533,10 +547,10 @@ local function in_bush(me)
 	if ok and type(v) == "number" and v > STEALTH.C.run_speed then
 		return false
 	end
-	local n = leaves_at(x, y, z + STEALTH.C.chest)
+	local n = STEALTH.leaves(x, y, z, STEALTH.C.stand, CONFIG.bush_reach)
 	return n >= CONFIG.bush_sides, n
 end
-local function bushes(me, clock, dt)
+local function bushes(me, clock, dt, contract)
 	if not CONFIG.bush then
 		return
 	end
@@ -547,9 +561,12 @@ local function bushes(me, clock, dt)
 		return
 	end
 	bush.at = clock + CONFIG.bush_every
-	local now = in_bush(me)
+	local now, n = in_bush(me)
+	if now ~= bush.on then
+		log(now and string.format("in the bushes: leaves on %d of 8 sides", n or 0) or "out of the bushes")
+	end
 	if now and not bush.on then
-		if bush.out >= CONFIG.bush_again then
+		if bush.out >= (contract and CONFIG.bush_again or CONFIG.bush_again_off) then
 			note("HIDDEN", "IN THE BUSHES", "leaf")
 		end
 		bush.out = 0
@@ -630,8 +647,8 @@ vise.on_tick(function(dt)
 	hiding(me, clock)
 	if contract then
 		lures(me, clock)
-		bushes(me, clock, dt)
 	end
+	bushes(me, clock, dt, contract)
 end)
 
-log("loaded: come up behind anyone who has not noticed you for ASSASSINATE; carry a body into bushes and put it down to hide it; on a contract H whistles and J throws a coin")
+log("loaded: come up behind anyone who has not noticed you for ASSASSINATE; carry a body into bushes, or get it into water, to hide it; on a contract H whistles and J throws a coin")

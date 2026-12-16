@@ -3,9 +3,9 @@
 -- next one. After editing, save contractor.luau and contractor_cover.luau too so they reload.
 --
 -- A binding is up to two Windows key codes held together, kept as hex codes: "C7", "D1+D2", or
--- "" for none. The controller is read through drug-inv.asi, which answers Windows' gamepad key
+-- "" for none. The controller is read through the helper plugin, which answers Windows' gamepad key
 -- codes (0xC3 A to 0xD2 the right stick pressed in); the keyboard and mouse through Windows.
--- Only the keys named below are ever asked for: drug-inv.asi takes some unused key codes as
+-- Only the keys named below are ever asked for: the helper takes some unused key codes as
 -- requests of its own (0xBA, 0xDA and 0xDB hold the game's controls, for one), so a key the
 -- list does not name cannot be set.
 local M = {}
