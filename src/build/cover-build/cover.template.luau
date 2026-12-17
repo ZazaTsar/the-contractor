@@ -893,12 +893,27 @@ local function worn_tick()
 	end
 	local left = count_in(list, w.core)
 	if left * 2 > w.n then
+		w.ok, w.quiet = w.ok or clock, nil
+		if clock - w.ok > 20 then
+			w.tries = 0   -- (it held: the five tries are for a fight with the game, not a whole evening)
+		end
 		return   -- the disguise is on
 	end
+	w.ok = nil
 	local own = own_kits ~= nil and own_kits.n >= 2 and count_in(list, own_kits) or nil
-	if own ~= nil and own * 5 < own_kits.n * 3 then
-		log(string.format("clothes: you changed into other clothes (%d of %d of the disguise's garments on, %d of %d of your own): left as they are",
-			left, w.n, own, own_kits.n))
+	-- Other clothes on you (neither the disguise's nor your own): you changed. Hardly any: the game
+	-- took garments off you (a takedown, a car, body armour: 17 Dec 2026) and they go back on.
+	local other, seen = 0, {}
+	for _, g in list do
+		if not (accessory(g.cat) or LEAD_ONLY[g.cat] or SKIP[g.cat] or seen[g.kit] or w.core.kits[g.kit]
+			or (own_kits ~= nil and own_kits.kits[g.kit])) then
+			seen[g.kit] = true
+			other += 1
+		end
+	end
+	if own ~= nil and own * 5 < own_kits.n * 3 and other >= 2 then
+		log(string.format("clothes: you changed into other clothes (%d of %d of the disguise's garments on, %d of %d of your own, %d others): left as they are",
+			left, w.n, own, own_kits.n, other))
 		worn = nil
 		return
 	end
@@ -925,8 +940,10 @@ local function worn_tick()
 			table.insert(kept, WORD[CAT[g.cat]] or CAT[g.cat])
 		end
 	end
-	log(string.format("clothes: the game dressed you again (%d of %d of the disguise's garments on, %s of your own): the disguise back on, with %s",
-		left, w.n, own ~= nil and (own .. " of " .. own_kits.n) or "?", #kept > 0 and table.concat(kept, ", ") or "no hat, glasses or mask"))
+	if not w.quiet then   -- (said once while the plugin gives no answer)
+		log(string.format("clothes: the game dressed you again (%d of %d of the disguise's garments on, %s of your own, %d others): the disguise back on, with %s",
+			left, w.n, own ~= nil and (own .. " of " .. own_kits.n) or "?", other, #kept > 0 and table.concat(kept, ", ") or "no hat, glasses or mask"))
+	end
 	change = { pieces = pieces, who = w.who, give_up = clock + 7, redo = true }
 end
 
@@ -1149,9 +1166,17 @@ local function tick_change()
 		end
 	elseif clock >= c.give_up and c.redo then
 		change = nil
-		log("clothes: no answer from contractor-dress.asi: the disguise is not back on")
-		if worn ~= nil then
-			worn.next = clock + 3
+		-- No answer comes while another window is in front of the game (seen 17 Dec 2026: the plugin is
+		-- reached through a key read, and VISE reads none then). Not one of the five tries: it is asked
+		-- again, sooner at first, and said once.
+		local w = worn
+		if w == nil or not w.quiet then
+			log("clothes: no answer from contractor-dress.asi (none comes while another window is in front): the disguise goes back on when it answers")
+		end
+		if w ~= nil then
+			w.quiet = (w.quiet or 0) + 1
+			w.tries = math.max(0, w.tries - 1)
+			w.next = clock + (w.quiet > 3 and 10 or 3)
 		end
 	elseif clock >= c.give_up then
 		change = nil

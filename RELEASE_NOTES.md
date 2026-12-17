@@ -1,32 +1,25 @@
-## The Contractor by ZazaTsar, v2.0 beta 7: beside the Drug Dealer mod (early beta, open source)
+## The Contractor by ZazaTsar, v2.0 beta 8: the undressed-in-a-disguise fix (early beta, open source)
 
 > **Early beta.** Please report bugs with your `vise.log` (beside `vodka.exe`) on the Issues page. Copy it right after the problem, before you restart the game: the game rewrites it at every start.
 
 **Needs:** GTA VI build 1.0.2.1 on PC through VODKA. Everything else is in the zip.
 
-### Fixed: the clash with the Drug Dealer mod
-Earlier betas installed their helper plugin as `plugins\drug-inv.asi`, which is the Drug Dealer mod's own file name. Installing, updating or removing one mod could change or break the other.
-- The Contractor's copy of the helper is now `plugins\contractor-helper.bin`, and its installer never writes or removes `drug-inv.asi` again.
-- **With the Drug Dealer mod installed**, that mod's own plugin serves both mods. **Without it**, the Contractor starts its own copy. Only one copy ever runs.
-- `contractor-pay.log` (beside `vodka.exe`) says which is in use, on a line starting `helper:`.
-- Installing over an earlier beta removes the old `drug-inv.asi` only if it is still the file the Contractor put there and the Drug Dealer mod is not installed.
+This is beta 7 with one fix. Only `scripts\contractor_cover.luau` and the README changed.
 
-### New
-- **Low hedges hide you.** Waist-high hedges and planted borders were not counted as bushes. Now leaves anywhere from the knee to the chest count, and guards do not see you through them. The HIDDEN IN THE BUSHES chip shows off a contract too. One pot plant or tree beside you no longer counts: it takes leaves on most sides.
-- **Bodies in water.** A body dropped or thrown into water is hidden, as one put down in bushes is. Washed out again, it can be found again.
-
-### Fixed
-- **The mansion could be locked.** The game locks that house after its own robbery there, which left the boss and the tiger shut inside. "A message to the cartel" is now at a house that stays open, and the boss, his guards and the tiger are only put where there is a way to walk in.
-- **People missing from a job.** Anyone who took more than five seconds to appear (the boss, the tiger, some guards) was given up on. They get twelve seconds now.
+### Fixed: a disguise could leave you undressed
+While you wear a disguise the game sometimes takes garments off you again: after a takedown, getting out of a car, taking off a hat, glasses or body armour. The mod is meant to put the disguise back on. Instead it often took that for you changing clothes yourself, stopped watching, and left you part undressed.
+- **It now tells the two apart.** You are left alone only when you really have other clothes on: two garments or more that are neither the disguise's nor your own. Otherwise the disguise goes back on within about a second.
+- **It no longer gives up for good** after the game has taken the disguise off five times. The count starts again once the disguise has stayed on for 20 seconds.
+- **Another window in front of the game.** The plugin that dresses you is not reached while the game is not the window in front, and those unanswered tries used to end the watch. Now they are not counted: it keeps asking, and the disguise goes back on when you return to the game.
 
 ### How far it has been tested
-Played in the game: the low-hedge chip and the longer wait for people to appear. Checked offline only so far (a stand-in game that runs the scripts): a body in a hedge, a body in water, and the mansion at its new house. The helper under its new name was run in VISE's own plugin host, and the installer in test folders, with and without the Drug Dealer mod's plugin; **it has not yet been played in the game without the Drug Dealer mod installed.** If the app's screen stays blank after this update, please send `contractor-pay.log` and `vise.log`; beta 6 is still on the Releases page.
+Checked offline (a stand-in game that runs the scripts, with stand-in clothing data): stripped and put back, really changed and left alone, a minute with no answer, and the five tries. The same checks fail on beta 7. The rest of the offline checks give the same results as beta 7. In the game the new check has been seen spotting the stripped state and asking for the disguise back; the disguise going back on in the game has not been seen yet. You may see about a second of missing clothes before they return.
 
 ### Known
 - ASSASSINATE plays the game's grab from behind and then they drop; there is no finishing move of its own yet.
 - The whistle and coin keys are not on the app's CONTROLS page yet: they are in CONFIG at the top of `scripts\contractor_moves.luau`.
 
-Beta 6's stealth update is all still here: see the [beta 6 notes](https://github.com/ZazaTsar/the-contractor/releases/tag/v2.0-beta.6).
+Everything from beta 7 is still here: see the [beta 7 notes](https://github.com/ZazaTsar/the-contractor/releases/tag/v2.0-beta.7).
 
 ### Install
 Close the game, unzip, double-click `Install.cmd`, start the game. Installing over an earlier beta keeps your progress.

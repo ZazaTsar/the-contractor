@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%207-eafff2?style=for-the-badge" alt="Version 2.0 beta 7">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%208-eafff2?style=for-the-badge" alt="Version 2.0 beta 8">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -99,7 +99,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.7.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.8.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 

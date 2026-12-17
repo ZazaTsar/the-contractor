@@ -5,10 +5,11 @@ interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay i
 disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 7 (16 December 2026):
-it now installs beside the Drug Dealer mod without the two sharing a file, low hedges hide
-you, bodies can go in the water, and the mansion is a house that stays open (see "WHAT IS NEW
-IN BETA 7"). Beta 6 was the stealth update: ASSASSINATE from behind, guards who see and hear
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 8 (17 December 2026):
+one fix, for a disguise that left you undressed (see "WHAT IS NEW IN BETA 8"). Beta 7 made it
+install beside the Drug Dealer mod without the two sharing a file, made low hedges hide you,
+let bodies go in the water, and moved the mansion to a house that stays open (see "WHAT IS
+NEW IN BETA 7"). Beta 6 was the stealth update: ASSASSINATE from behind, guards who see and hear
 for themselves, bushes that hide you and the bodies, a whistle and a coin, a mansion to clear,
 and the app usable while you drive (see "WHAT IS NEW IN BETA 6"). Beta 5 fixed the slowdown
 near a guarded mark and made a uniform count at any site or company. Beta 4 was the disguise
@@ -27,6 +28,22 @@ WHAT YOU NEED
     and if you have that mod, the two now sit side by side: neither touches the other's files.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN BETA 8
+---------------------
+  * Undressed in a disguise. While you wear a disguise the game sometimes takes garments off
+    you again: after a takedown, getting out of a car, taking off a hat, glasses or body
+    armour. The mod is meant to put the disguise back on, but it mistook that for you changing
+    clothes yourself and left you as you were, part undressed. Now it only leaves you alone
+    when you really have other clothes on (two garments or more that are neither the
+    disguise's nor your own); otherwise the disguise goes back on within about a second.
+  * It no longer gives up for good after the game has taken the disguise off five times: the
+    count starts again once the disguise has stayed on for 20 seconds.
+  * With another window in front of the game the disguise cannot be put back on (the plugin
+    that dresses you is not reached then). That used to end the watch. Now it keeps asking
+    and the disguise goes back on when you return to the game.
+  Nothing else is changed from beta 7.
 
 
 WHAT IS NEW IN BETA 7
