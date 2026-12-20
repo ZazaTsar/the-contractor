@@ -16,6 +16,8 @@ R.COLLATERAL = 0.05     -- taken off for each bodyguard killed,
 R.COLLATERAL_MAX = 0.25 -- at most this much
 -- Small extras on top: done in half the time, a stealth kill, and each hit in a row (at most).
 R.FAST, R.SILENT, R.STREAK, R.STREAK_MAX = 0.05, 0.05, 0.02, 0.10
+-- Killed while begging for his life (a story mark cornered with nowhere to run: job.cold).
+R.COLD = 0.10
 
 -- Ranks: hits needed, and silent assassin ratings needed.
 R.RANKS = {
@@ -60,12 +62,17 @@ function R.payout(job, streak, bodies)
 	end
 	add(job.fast and R.FAST or 0, "fast")
 	add(job.silent and R.SILENT or 0, "silent")
+	add(job.cold and R.COLD or 0, "cold blooded")
 	add(math.min(streak or 0, R.STREAK_MAX / R.STREAK) * R.STREAK, "streak")
 	if off > 0 then
 		extra -= off
 		table.insert(why, string.format("bodies -%d%%", math.floor(off * 100 + 0.5)))
 	end
 	local total = math.floor(job.pay * rated.share * math.max(0, 1 + extra) / 10 + 0.5) * 10
+	if (job.front or 0) > 0 then   -- cash the Cicada fronted for the job (a parachute: lib\contractor_mansion.luau)
+		total = math.max(0, total - job.front)
+		table.insert(why, string.format("fronted -$%d", job.front))
+	end
 	if (job.cash or 0) > 0 then   -- cash picked up on the job (lib\contractor_mansion.luau)
 		total += job.cash
 		table.insert(why, string.format("cash $%d", job.cash))

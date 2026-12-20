@@ -20,6 +20,7 @@ local C = {
 }
 
 local N = vise.native.call
+local STAGE = require("contractor_stage")   -- a long shot at a place chosen by hand (a file with stage = ...)
 local TAG = "contractor: nest: "
 
 local function yes(v)
@@ -129,6 +130,9 @@ return function(lock_on, sms, tell)
 	-- Each fifth of a second while a long shot runs. True while this file has the say (nobody
 	-- is marked yet): job.hud is then the line for the tracker. False once the mark is up.
 	function M.nest(job, me, px, py, pz, clock)
+		if job.c.stage then
+			return STAGE.tick(job, me, px, py, pz, clock, sms, lock_on)
+		end
 		if job.target ~= nil then
 			local x, y, z = pos(job.target)
 			if x == nil then

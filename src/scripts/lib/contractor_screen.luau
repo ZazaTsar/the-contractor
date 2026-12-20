@@ -23,6 +23,17 @@ local bands, gen = {}, 0
 function M.init(k)
 	CONFIG, CONTRACTS, MAIN, JOB, STEP, RANK, KEYS, MORE = k.CONFIG, k.CONTRACTS, k.MAIN, k.JOB, k.STEP, k.RANK, k.KEYS, k.MORE
 	money, clean, closed, is_open, pay_of, log = k.money, k.clean, k.closed, k.is_open, k.pay_of, k.log
+	-- The ladder is as tall as the chapters made; a kind whose files all became chapters is not listed.
+	local n = 0
+	for _, c in CONTRACTS do
+		n = math.max(n, c.story or 0)
+	end
+	M.STORY.planned = n
+	for g = #M.GROUPS, 1, -1 do
+		if #M.files(M.GROUPS[g].key) == 0 then
+			table.remove(M.GROUPS, g)
+		end
+	end
 	return GLYPH ~= nil
 end
 
@@ -153,8 +164,29 @@ M.GROUPS = {
 		blurb = "ONE HOUSE, GUARDS ON EVERY DOOR. GET IN ANY WAY YOU CAN: A GUARD'S CLOTHES MAKE YOU FAMILY." },
 }
 
+-- STORY MODE: the chapters (a file with story = its number), climbed from the bottom of the chain.
+-- planned: the rungs the ladder shows (M.init: the chapters made); tiers: who each one is.
+M.STORY = { key = "story", name = "STORY MODE", one = "CHAPTER", planned = 1,
+	tiers = { "STREET", "SOCIETY", "CARTEL", "MONEY" },
+	blurb = "ONE STORY, IN ORDER. EVERY LINK OF THE CHAIN YOU CUT LEADS TO THE ONE ABOVE IT." }
+
 -- 13 x 13 pixel pictures for the kinds of work: "#" ink, "+" green, "-" dim, "r" red, "." none.
 local ICONS = {
+	story = {   -- a ladder, its top rung lit
+		"..#.......#..",
+		"..#+++++++#..",
+		"..#.......#..",
+		"..#.......#..",
+		"..#########..",
+		"..#.......#..",
+		"..#.......#..",
+		"..#########..",
+		"..#.......#..",
+		"..#.......#..",
+		"..#########..",
+		"..#.......#..",
+		"-------------",
+	},
 	mansion = {   -- a house with columns
 		".............",
 		"......#......",
@@ -355,7 +387,7 @@ local function corners(x, y, w, h, c)
 end
 
 local function kind_of(c)
-	return c.kind or "hit"
+	return c.story and "story" or c.kind or "hit"   -- (a story chapter is on the ladder, not with its kind)
 end
 -- The files of a kind, in order.
 function M.files(key)
@@ -365,11 +397,32 @@ function M.files(key)
 			table.insert(t, i)
 		end
 	end
+	if key == "story" then   -- (the ladder lists the highest chapter first)
+		table.sort(t, function(a, b)
+			return CONTRACTS[a].story > CONTRACTS[b].story
+		end)
+	end
 	return t
+end
+-- The row a kind's list opens on: STORY MODE's next chapter (the lowest open one not cut yet; the
+-- top once all are cut), else the first.
+function M.first(key)
+	local pick = nil
+	if key == "story" then
+		for r, i in M.files(key) do
+			if is_open(i) and not closed(i) then
+				pick = r
+			end
+		end
+	end
+	return pick or 1
 end
 -- Where file i is: its kind, its place among them, and that kind's row on the home list.
 function M.where(i)
 	local key = kind_of(CONTRACTS[i])
+	if key == "story" then
+		return key, table.find(M.files(key), i) or 1, 0
+	end
 	for g, gr in M.GROUPS do
 		if gr.key == key then
 			return key, table.find(M.files(key), i) or 1, g
@@ -395,6 +448,9 @@ function M.open(g)
 	return (group_state(g))
 end
 local function group_of(key)
+	if key == "story" then
+		return M.STORY
+	end
 	for _, g in M.GROUPS do
 		if g.key == key then
 			return g
@@ -404,7 +460,9 @@ local function group_of(key)
 end
 -- "FILE 03", "LONG SHOT 02": what a file is called on its pages.
 local function file_name(i)
-	if i <= MAIN then
+	if CONTRACTS[i].story then
+		return string.format("CHAPTER %02d", CONTRACTS[i].story)
+	elseif i <= MAIN then
 		return string.format("FILE %02d", i)
 	end
 	local key, pos = M.where(i)
@@ -461,7 +519,7 @@ local function detail_word(c)
 		local b = math.min(c.escorts or 1, 2)
 		return (c.guards or 0) .. " SECURITY, " .. b .. (b == 1 and " BOAT" or " BOATS")
 	elseif c.kind == "yacht" or c.kind == "mansion" then
-		return ((c.guards or 0) + (c.posts or 0)) .. (c.kind == "mansion" and " GUARDS, " or " SECURITY, ") .. (c.guests or 0) .. " GUESTS"
+		return ((c.guards or 0) + (c.posts or 0)) .. ((c.kind == "mansion" or c.barge) and " GUARDS, " or " SECURITY, ") .. (c.guests or 0) .. " GUESTS"
 	end
 	local n = c.guards or 0
 	if not spawning then
@@ -471,31 +529,110 @@ local function detail_word(c)
 end
 local function routine_word(c)
 	if c.kind == "snipe" then
-		return c.car and "DRIVES PAST" or "WALKS THE STREET"
+		return c.stage and "ONE OF A CROWD" or (c.car and "DRIVES PAST" or "WALKS THE STREET")
 	elseif c.kind == "driveby" then
 		return "ON THE ROAD"
 	elseif c.chase then
 		return "ON A SPEEDBOAT"
 	elseif c.kind == "yacht" then
-		return "PARTYING ON A SUPERYACHT"
+		return c.barge and "ON A PARTY BARGE, WITH HIS CARS" or "PARTYING ON A SUPERYACHT"
 	elseif c.kind == "mansion" then
-		return "AT HOME, WITH HIS TIGER"
+		return c.bar and "DRINKS ON THE ROOF" or "AT HOME, WITH HIS TIGER"
 	elseif c.driver >= 50 then
 		return "MOSTLY DRIVING"
 	end
 	return "WALKS, STOPS FOR CALLS"
 end
 
--- The first page: the kinds of work, each with its picture, and RECORD; under them the one the
--- list is on.
+-- What RECORD and MORE show under the first page's list.
+local function record_panel()
+	local _, name, need = RANK.rank(save)
+	Tx(8, 211, "YOUR RECORD", DIM)
+	Tx(8, 225, name, INK, 2)
+	kv(252, "HITS", tostring(save.hits))
+	kv(266, "SA", tostring(save.sa or 0) .. " SILENT ASSASSIN")
+	kv(280, "FAILED", tostring(save.failed))
+	kv(294, "EARNED", money(save.earned))
+	note_lines(312, need ~= "" and ("NEXT: " .. need) or "THERE IS NOTHING ABOVE THIS.", DIM, 2)
+end
+local function more_panel()
+	Tx(8, 211, "AND THE REST", DIM)
+	Tx(8, 225, "MORE", INK, 2)
+	local gap = #MORE.ITEMS > 3 and 13 or 16
+	for k, it in MORE.ITEMS do
+		local y = 252 + (k - 1) * gap
+		icon(8, y - 3, it[3], 1)
+		Tx(28, y, MORE.words(it), INK)
+	end
+	kv(306, "OPEN APP", KEYS.summary()[1][2])
+	kv(320, "DISGUISE", KEYS.summary()[4][2])
+	Tx(8, 340, "VERSION " .. MORE.VERSION, HASH)
+end
+
+-- STORY MODE's chapters (highest first, as the ladder lists them), the ones cut, and the next one.
+local function story_state()
+	local files, cut, nxt = M.files("story"), 0, nil
+	for _, i in files do
+		if closed(i) then
+			cut += 1
+		elseif is_open(i) then
+			nxt = i
+		end
+	end
+	return files, cut, nxt
+end
+
+-- The first page: STORY MODE or CONTRACTS, then RECORD and MORE; under them the one the list is on.
+local HOME = { { "STORY MODE", "story" }, { "CONTRACTS", "hit" }, { "RECORD", "record" }, { "MORE", "more" } }
+local function draw_home()
+	local row = app.sel
+	local _, cut, nxt = story_state()
+	band(92, 206)
+	Tx(8, 97, "> WORK", GRN)
+	TxR(222, 97, "CHOOSE HOW YOU WORK", DIM)
+	for r, it in HOME do
+		local y = 115 + (r - 1) * 21
+		local c = INK
+		if r == row then
+			B(6, y - 5, 218, 17, GRN)
+			c = BG
+		end
+		icon(10, y - 3, it[2], 1, r == row and BG or nil)
+		Tx(30, y, it[1], c)
+		local right = r == 1 and (cut .. "/" .. M.STORY.planned) or (r == 2 and (save.done .. "/" .. MAIN)
+			or (r == 3 and select(2, RANK.rank(save)) or "CONTROLS, HELP"))
+		TxR(220, y, right, r == row and BG or DIM)
+	end
+	B(8, 204, 214, 1, FAINT)
+
+	band(206, 366)
+	if row == 1 then
+		Tx(8, 211, "THE CHAIN", DIM)
+		Tx(8, 225, "STORY MODE", INK, 2)
+		kv(252, "CHAPTERS", cut .. " OF " .. M.STORY.planned .. " CUT")
+		kv(266, "NEXT", nxt ~= nil and (file_name(nxt) .. ": " .. CONTRACTS[nxt].code) or "MORE SOON")
+		note_lines(286, M.STORY.blurb, DIM, 4)
+	elseif row == 2 then
+		Tx(8, 211, "ANY ORDER", DIM)
+		Tx(8, 225, "CONTRACTS", INK, 2)
+		kv(252, "FILES", save.done .. " OF " .. MAIN .. " CLOSED")
+		kv(266, "KINDS", #M.GROUPS .. " KINDS OF WORK")
+		note_lines(286, "EVERY KIND OF CONTRACT THE CICADA HANDS OUT: HITS, STEALTH, KIDNAPPINGS, LONG SHOTS, DRIVE-BYS, AT SEA. PLAY THEM IN ANY ORDER.", DIM, 4)
+	elseif row == 3 then
+		record_panel()
+	else
+		more_panel()
+	end
+end
+
+-- CONTRACTS: the kinds of work, each with its picture, then BACK; under them the one the list is on.
 local function draw_groups()
 	local G, row = M.GROUPS, app.sel
 	band(92, 206)
-	Tx(8, 97, "> WORK", GRN)
+	Tx(8, 97, "> CONTRACTS", GRN)
 	TxR(222, 97, save.done .. " OF " .. MAIN .. " FILES CLOSED", DIM)
-	for r = 1, #G + 2 do
-		local y, g = 109 + (r - 1) * (#G > 6 and 11 or 12), G[r]
-		local extra = r > #G + 1 and "more" or "record"
+	for r = 1, #G + 1 do
+		local y, g = 109 + (r - 1) * 12, G[r]
 		local open, done, n = true, 0, 0
 		if g ~= nil then
 			open, done, n = group_state(g)
@@ -505,42 +642,22 @@ local function draw_groups()
 			B(6, y - 3, 218, 13, GRN)
 			c = BG
 		end
-		icon(10, y - 3, g and g.key or extra, 1, (r == row and BG) or (not open and HASH) or nil)
-		Tx(30, y, g and g.name or string.upper(extra), c)
-		if g == nil and extra == "more" then
-			TxR(220, y, "CONTROLS, HELP", c)
-		elseif g == nil then
-			local _, name = RANK.rank(save)
-			TxR(220, y, name, c)
-		else
+		if g ~= nil then
+			icon(10, y - 3, g.key, 1, (r == row and BG) or (not open and HASH) or nil)
+			Tx(30, y, g.name, c)
 			TxR(220, y, open and (done .. "/" .. n) or "--", r == row and BG or (done == n and OLD or DIM))
+		else
+			Tx(30, y, "BACK", c)
 		end
 	end
 	B(8, 204, 214, 1, FAINT)
 
 	band(206, 366)
 	local g = G[row]
-	if g == nil and row > #G + 1 then
-		Tx(8, 211, "AND THE REST", DIM)
-		Tx(8, 225, "MORE", INK, 2)
-		for k, it in MORE.ITEMS do
-			local y = 252 + (k - 1) * 16
-			icon(8, y - 3, it[3], 1)
-			Tx(28, y, it[1], INK)
-		end
-		kv(306, "OPEN APP", KEYS.summary()[1][2])
-		kv(320, "DISGUISE", KEYS.summary()[4][2])
-		Tx(8, 340, "VERSION " .. MORE.VERSION, HASH)
-		return
-	elseif g == nil then
-		local _, name, need = RANK.rank(save)
-		Tx(8, 211, "YOUR RECORD", DIM)
-		Tx(8, 225, name, INK, 2)
-		kv(252, "HITS", tostring(save.hits))
-		kv(266, "SA", tostring(save.sa or 0) .. " SILENT ASSASSIN")
-		kv(280, "FAILED", tostring(save.failed))
-		kv(294, "EARNED", money(save.earned))
-		note_lines(312, need ~= "" and ("NEXT: " .. need) or "THERE IS NOTHING ABOVE THIS.", DIM, 2)
+	if g == nil then
+		Tx(8, 211, "BACK TO", DIM)
+		Tx(8, 225, "WORK", INK, 2)
+		note_lines(252, "STORY MODE, CONTRACTS, YOUR RECORD.", DIM, 2)
 		return
 	end
 	local open, done, n, need = group_state(g)
@@ -568,8 +685,150 @@ local function draw_groups()
 	end
 end
 
+-- ---- STORY MODE: the ladder ------------------------------------------------------------------
+-- The best run of each chapter, kept ("story": { c1 = { n = 1 to 3, cold = true } }), from the
+-- debrief the main script keeps: 3 a silent assassin, 2 a professional, 1 done. cold: killed while
+-- he begged (the COLD BLOODED bonus).
+local best = nil
+local function story_best()
+	if best == nil then
+		local ok, kept = pcall(vise.storage.get, "story")
+		best = (ok and type(kept) == "table") and kept or {}
+	end
+	local d = last
+	local ch = (d ~= nil and type(d.index) == "number") and CONTRACTS[d.index] or nil
+	if ch ~= nil and ch.story ~= nil then
+		local k = tostring(d.time) .. "/" .. tostring(d.total) .. "/" .. tostring(d.code)
+		if best.last ~= k then
+			best.last = k
+			local key = "c" .. ch.story
+			local b = type(best[key]) == "table" and best[key] or { n = 0 }
+			b.n = math.max(b.n or 0, d.rating == "SA" and 3 or (d.rating == "PRO" and 2 or 1))
+			if type(d.why) == "string" and string.find(d.why, "COLD BLOODED", 1, true) then
+				b.cold = true
+			end
+			best[key] = b
+			pcall(vise.storage.set, "story", best)
+		end
+	end
+	return best
+end
+-- Three marks: n filled.
+local function marks(x, y, n, c)
+	for i = 1, 3 do
+		local sx = x + (i - 1) * 9
+		if i <= n then
+			B(sx, y, 6, 6, c)
+		else
+			B(sx, y, 6, 1, HASH)
+			B(sx, y + 5, 6, 1, HASH)
+			B(sx, y, 1, 6, HASH)
+			B(sx + 5, y, 1, 6, HASH)
+		end
+	end
+end
+-- The chain, climbed from the bottom: the rungs not made yet on top (locked), then the chapters,
+-- highest first, then BACK; a bar up the right edge fills as the chain is cut. Under it, the one
+-- the list is on.
+local function draw_ladder()
+	local files, row = app.files or {}, app.sel
+	local S, done = M.STORY, story_best()
+	local _, cut = story_state()
+	local made = 0
+	for _, i in files do
+		if type(i) == "number" then
+			made = math.max(made, CONTRACTS[i].story)
+		end
+	end
+	band(92, 196)
+	icon(8, 94, "story", 1)
+	Tx(26, 97, "STORY MODE: THE CHAIN", GRN)
+	local k = 0
+	for n = made + math.max(0, math.min(S.planned - made, 6 - #files)), made + 1, -1 do
+		local y = 113 + k * 13
+		Tx(10, y, string.format("%02d", n), HASH)
+		Tx(30, y, S.tiers[n] or "", HASH)
+		Tx(80, y, "???????", HASH)
+		TxR(218, y, "LOCKED", HASH)
+		k += 1
+	end
+	for r, i in files do
+		local y = 113 + k * 13
+		k += 1
+		local live = type(i) == "number" and is_open(i)
+		local c = type(i) ~= "number" and GRN or (closed(i) and OLD or (live and INK or DIM))
+		if r == row then
+			B(6, y - 3, 214, 13, GRN)
+			c = BG
+		end
+		if type(i) ~= "number" then
+			Tx(10, y, "BACK", c)
+		else
+			local ch = CONTRACTS[i]
+			local b = done["c" .. ch.story]
+			Tx(10, y, string.format("%02d", ch.story), c)
+			Tx(30, y, S.tiers[ch.story] or "", c)
+			Tx(80, y, live and clean(ch.code, 15) or "???????", c)
+			if type(b) == "table" and (b.n or 0) > 0 then
+				marks(194, y, b.n, r == row and BG or GRN)
+			else
+				TxR(218, y, live and "NEXT" or "LOCKED", c)
+			end
+		end
+	end
+	B(225, 110, 2, 82, FAINT)
+	local fill = math.floor(82 * cut / S.planned + 0.5)
+	if fill > 0 then
+		B(225, 192 - fill, 2, fill, GRN)
+	end
+	B(8, 194, 214, 1, FAINT)
+
+	band(196, 366)
+	if app.note ~= nil then
+		note_lines(330, app.note, RED, 3)
+	end
+	local sel = files[row]
+	if type(sel) ~= "number" then
+		Tx(8, 202, "BACK TO", DIM)
+		Tx(8, 216, "WORK", INK, 2)
+		note_lines(244, S.blurb, DIM, 4)
+		return
+	end
+	local ch = CONTRACTS[sel]
+	Tx(8, 202, file_name(sel) .. " / " .. (S.tiers[ch.story] or ""), DIM)
+	if not is_open(sel) then
+		TxR(222, 202, "ENCRYPTED", RED)
+		Tx(8, 216, "???????", DIM, 2)
+		hash_lines(244, sel * 31, 4)
+		Tx(8, 300, string.format("CUT CHAPTER %02d TO DECRYPT", ch.story - 1), DIM)
+		return
+	end
+	TxR(222, 202, closed(sel) and "CUT" or "OPEN", closed(sel) and OLD or GRN)
+	Tx(8, 216, ch.code, INK, 2)
+	kv(244, "PAYOUT", "UP TO " .. money(pay_of(sel)) .. (closed(sel) and " (REPEAT)" or ""))
+	kv(258, "WINDOW", ch.minutes .. " MIN")
+	local b = done["c" .. ch.story]
+	Tx(8, 272, "BEST", DIM)
+	if type(b) == "table" and (b.n or 0) > 0 then
+		marks(68, 272, b.n, GRN)
+		if b.cold then
+			Tx(104, 272, "COLD BLOODED", RED)
+		end
+	else
+		Tx(68, 272, "NOT PLAYED YET", DIM)
+	end
+	kv(286, "MARKS", "DONE, PRO, SILENT")
+	if app.note == nil then
+		Tx(8, 306, clean(ch.note[1] or "", 35), DIM)
+		Tx(8, 318, clean(ch.note[2] or "", 35), DIM)
+	end
+end
+
 -- A kind's page: its files, and under them the one the list is on.
 local function draw_files()
+	if app.cat == "story" then
+		return draw_ladder()
+	end
 	local files, row = app.files or {}, app.sel
 	local n, sel = #files, files[app.sel]
 	local g = group_of(app.cat)
@@ -648,6 +907,21 @@ local function draw_confirm()
 	band(92, 296)
 	Tx(8, 97, "> " .. file_name(o.index) .. " / CONFIRM", GRN)
 	Tx(8, 114, o.c.code, INK, 2)
+	if o.c.dossier then   -- (a story chapter: its file instead of the details)
+		kv(142, "MARK", o.who)
+		kv(156, "PAYOUT", "UP TO " .. money(o.pay) .. (o.replay and " (REPEAT)" or ""))
+		kv(170, "WINDOW", o.c.minutes .. " MIN")
+		if app.note ~= nil then
+			note_lines(188, app.note, RED, 3)
+		else
+			Tx(8, 188, "> THE FILE", GRN)
+			note_lines(202, o.c.dossier, INK, 7)
+		end
+		band(296, 366)
+		B(8, 298, 214, 1, FAINT)
+		page_rows(312, { "ACCEPT CONTRACT", "BACK" })
+		return
+	end
 	kv(142, "MARK", o.who)
 	kv(156, "AREA", o.where)
 	kv(170, "PAYOUT", "UP TO " .. money(o.pay) .. (o.replay and " (REPEAT)" or ""))
@@ -657,11 +931,14 @@ local function draw_confirm()
 	kv(212, "ARMOUR", armour_word(o.c.armour))
 	kv(226, "DETAIL", detail_word(o.c), (o.c.guards or 0) > 0 and RED or nil)
 	kv(240, "ROUTINE", routine_word(o.c))
-	Tx(8, 260, (o.c.guards or 0) > 0 and "A DISGUISE GETS YOU PAST THE DETAIL." or "THE CLOCK STARTS WHEN YOU ACCEPT.", DIM)
-	Tx(8, 272, o.c.kind == "take" and "PAID AT THE HANDOVER. ALIVE ONLY."
+	if app.note ~= nil then   -- (why it was not taken: the police are on you)
+		note_lines(260, app.note, RED, 3)
+	end
+	Tx(8, 260, app.note == nil and ((o.c.guards or 0) > 0 and "A DISGUISE GETS YOU PAST THE DETAIL." or "THE CLOCK STARTS WHEN YOU ACCEPT.") or "", DIM)
+	Tx(8, 272, app.note ~= nil and "" or o.c.kind == "take" and "PAID AT THE HANDOVER. ALIVE ONLY."
 		or (o.c.kind == "quiet" and "IF THEY SEE YOU, IT IS OVER."
 		or (o.c.kind == "driveby" and "FROM A CAR ONLY. THEN GET CLEAR."
-		or (o.c.chase and "GET A FAST BOAT. KEEP UP." or (o.c.kind == "yacht" and "GET A BOAT OR SWIM. BLEND IN." or (o.c.kind == "mansion" and "THE BOSS AND THE TIGER, THEN GET CLEAR." or "PAID ONCE YOU ARE CLEAR."))))), DIM)
+		or (o.c.chase and "GET A FAST BOAT. KEEP UP." or (o.c.kind == "yacht" and (o.c.barge and "TAKE THE JETSKI. CHECK THE SUVS." or "GET A BOAT OR SWIM. BLEND IN.") or (o.c.kind == "mansion" and "THE BOSS AND THE TIGER, THEN GET CLEAR." or "PAID ONCE YOU ARE CLEAR."))))), DIM)
 	band(296, 366)
 	B(8, 298, 214, 1, FAINT)
 	page_rows(312, { "ACCEPT CONTRACT", "BACK" })
@@ -783,8 +1060,9 @@ local function draw_more()
 	band(92, 366)
 	icon(8, 94, "more", 1)
 	Tx(26, 97, "MORE", GRN)
+	local gap = #MORE.ITEMS + 1 > 4 and 15 or 18
 	for r = 1, #MORE.ITEMS + 1 do
-		local it, y = MORE.ITEMS[r], 116 + (r - 1) * 18
+		local it, y = MORE.ITEMS[r], 116 + (r - 1) * gap
 		local on = r == app.sel
 		if on then
 			B(6, y - 5, 218, 17, GRN)
@@ -792,7 +1070,7 @@ local function draw_more()
 		if it ~= nil then
 			icon(10, y - 3, it[3], 1, on and BG or nil)
 		end
-		Tx(30, y, it and it[1] or "BACK", on and BG or (it and INK or GRN))
+		Tx(30, y, it and MORE.words(it) or "BACK", on and BG or (it and INK or GRN))
 	end
 	B(8, 194, 214, 1, FAINT)
 	local it = MORE.ITEMS[app.sel]
@@ -863,6 +1141,8 @@ local function compose()
 		elseif app.page == "debrief" and last ~= nil and last.code ~= nil then
 			draw_debrief()
 		elseif app.page == "home" then
+			draw_home()
+		elseif app.page == "work" then
 			draw_groups()
 		elseif app.page == "controls" then
 			draw_controls()
@@ -885,6 +1165,7 @@ end
 -- A surface is put on the phone and the helper plugin draws into it, asked as drug_menu.luau
 -- asks ("GFX" lines in vise.log). It keeps what was drawn: only changed bands are sent.
 local rt = { id = -1, ent = nil, was = -1, fail = 0, queue = {}, at = 1, wait = 0, live = false, painted = {}, gen = -1 }
+local VEH_PAGE = 4   -- seconds the page shows across the screen when the app is opened while not on foot (0: never)
 local DOT = string.format("%04X%04X", math.floor(65535 / 230 + 0.5), math.floor(65535 / 402 + 0.5))
 
 local function gfx(s)
@@ -1019,7 +1300,18 @@ end
 -- Every tick. App open and phone in hand: the surface on the phone and the page on it.
 -- Otherwise the phone's own screen is given back.
 local function real_step()
-	if not (app ~= nil and rt.fail < 2 and phone.out and phone.ent ~= nil) then
+	local show = app ~= nil and rt.fail < 2 and phone.out and phone.ent ~= nil
+	if show and phone.veh then
+		-- Not on foot (driving, swimming) no phone is in your hand: the game shows the surface large and
+		-- see-through across the whole screen, and every change of the page flickers over it. Liked as
+		-- an effect, not as a constant: it shows for VEH_PAGE seconds when the app opens, then the
+		-- surface is given back and the app's list is all there is (17 Dec 2026).
+		if rt.flash ~= app then
+			rt.flash, rt.flash_end = app, clock + VEH_PAGE
+		end
+		show = clock < rt.flash_end
+	end
+	if not show then
 		real_end()
 		return
 	end
@@ -1105,6 +1397,18 @@ function M.step(S)
 	real_step()
 end
 M.stop = real_end
+-- The words on the display, in order (for the offline tests).
+function M.words()
+	local t = {}
+	for _, b in bands do
+		for _, o in b.ops do
+			if o[1] == 3 then
+				table.insert(t, o[4])
+			end
+		end
+	end
+	return table.concat(t, " | ")
+end
 function M.status(S)
 	take(S)
 	return job_status() .. job_minutes() .. tostring(job.dline)

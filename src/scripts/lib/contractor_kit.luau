@@ -22,6 +22,7 @@ local C = {
 	insider_out = 150,    -- metres from the area he waits (on your side of it)
 	spawn_at = 250,       -- he is put there once you are this close to his spot
 	intel = true,         -- his intel: the bodyguards on the map
+	barge_near = 260,     -- a party barge: the jetski is put out once you are this close to the barge
 	sea = 0.0,
 }
 
@@ -115,6 +116,11 @@ local function boat_tick(job, player, clock, sms, px, py)
 		if clock < (b.look_at or 0) then
 			return
 		end
+		-- A party barge (a file with barge = true): the jetski waits at the water near the barge, so it is
+		-- only looked for once you are close to where the barge is.
+		if job.c.barge and (job.x == nil or (job.x - px) ^ 2 + (job.y - py) ^ 2 > C.barge_near ^ 2) then
+			return
+		end
 		local x, y, hd = water(b, px, py, job.x, job.y)
 		if x == nil then
 			if hd ~= true then
@@ -130,6 +136,7 @@ local function boat_tick(job, player, clock, sms, px, py)
 		b.list = job.c.chase and C.chase_ride or C.party_ride
 		b.try, b.x, b.y, b.hd = 1, x, y, hd
 		b.e = K.sq:add("car", "ride", b.list[1], x, y, C.sea + 0.5, hd)
+		job.ride = b.e   -- (the party barge clears its water of boats: not this one)
 		log(string.format("a boat for you %.0f m %s", math.sqrt((x - px) ^ 2 + (y - py) ^ 2), way(x - px, y - py)))
 		return
 	end
@@ -142,6 +149,7 @@ local function boat_tick(job, player, clock, sms, px, py)
 			return
 		end
 		b.e = K.sq:add("car", "ride", m, b.x, b.y, C.sea + 0.5, b.hd)
+		job.ride = b.e
 	elseif b.e.st == "have" and not b.said and not b.boarded then
 		b.said = true   -- (once, even if the game made no marker)
 		local x, y, z = CREW.pos(b.e.h)

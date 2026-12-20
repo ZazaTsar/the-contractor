@@ -29,6 +29,9 @@ local C = {
 	close = 7,          -- metres from the mark the detail will not let you come without a disguise
 	warn_after = 2.0,   -- seconds seen that close before they warn you
 	turn_after = 3.0,   -- and seconds more, still that close, before they draw
+	near_fade = 0.5,    -- how fast that fades while none of them sees you (seconds a second)
+	native_near = 35,   -- the game's own detection (a detail with native = true): the guards are your
+	                    -- enemies to the game from this many metres, so it is the game that notices you
 	sight = 30,         -- metres within which they see you aim at the mark
 	arm = false,        -- give bodyguards the police loadout (WEAPON::_GIVE_WEAPON_COLLECTION_TO_PED):
 	                    -- the game froze the first time it ran (2026-12-13), so it is off
@@ -48,6 +51,8 @@ local C = {
 	vip_close = 3.0,    -- at a party aboard: metres from the mark a guest may not linger in,
 	vip_rate = 0.14,    -- how fast the bodyguards notice one who does (a second),
 	lead_close = 3.5,   -- and metres from their lead a stranger in security's clothes is noticed in
+	guest_close = 2.5,  -- at a party: metres from one of their security a guest (swimwear, party clothes) is looked at in,
+	guest_rate = 0.22,  -- and how fast he sees you are no guest of theirs (a second)
 	lure_for = 18,      -- seconds a guard looks into a whistle or a coin before he goes back
 	witness = 6,        -- metres from someone going down within which a guard who sees YOU knows it was you
 }
@@ -210,6 +215,59 @@ end
 function M.flee(h, from)
 	pcall(N, "PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", "h,b->", h, false)
 	pcall(N, "TASK::TASK_FLEE_PED", "h,h,i32,u64->", h, from, 0, "0x0000000000000000")
+end
+-- The route to a contract's pink circle, in the circle's own colour (the user's call, 20 Dec 2026:
+-- pink, not the blue waypoint a player's own one replaces). MAP::_PLAYER_ADD_ROUTE_TO_BLIP (0, the
+-- blip; read from the game's code, as VISE's game_ui destination.set_blip). It shares the player's
+-- route with the map's waypoint: a waypoint of your own takes over, and once it is gone (cleared,
+-- or reached) the route to the circle comes back. MAP::IS_WAYPOINT_ACTIVE and _GET_WAYPOINT_COORDS
+-- tell the two apart. Called every tick with the circle (nil: none) and the clock.
+M.rt = nil
+local function route_add(r)
+	pcall(N, "MAP::_PLAYER_ADD_ROUTE_TO_BLIP", "i32,i32->", 0, r.blip)
+	r.added = (r.added or 0) + 1
+	if r.added <= 3 then
+		vise.log(TAG .. string.format("route to the pink circle at %.0f, %.0f (blip %d)", r.x, r.y, r.blip))
+	end
+end
+function M.route(blip, x, y, clock)
+	local r = M.rt
+	if type(blip) ~= "number" or blip == 0 or type(x) ~= "number" or type(y) ~= "number" then
+		if r ~= nil then
+			if not r.theirs then
+				pcall(N, "MAP::SET_WAYPOINT_OFF", "->")
+			end
+			M.rt = nil
+		end
+		return
+	end
+	if r == nil or r.blip ~= blip then
+		r = { blip = blip, x = x, y = y, next = clock + 2 }
+		M.rt = r
+		route_add(r)
+		return
+	end
+	if clock < r.next then
+		return
+	end
+	r.next = clock + 2
+	local on = ask("MAP::IS_WAYPOINT_ACTIVE", "->b")
+	local ok, wx, wy = pcall(N, "MAP::_GET_WAYPOINT_COORDS", "->v3")
+	local theirs = on and ok and type(wx) == "number" and type(wy) == "number"
+		and (math.abs(wx - r.x) > 30 or math.abs(wy - r.y) > 30) or false
+	if theirs ~= (r.theirs or false) then
+		r.theirs = theirs
+		vise.log(TAG .. (theirs and "a waypoint of your own: the route to the circle waits" or "the route to the circle is ours"))
+	end
+	if on then
+		r.seen = true
+	elseif r.seen then   -- (yours was cleared or reached, or ours was: the circle's route again)
+		r.seen = false
+		route_add(r)
+	elseif not r.told then
+		r.told = true
+		vise.log(TAG .. "the route to the circle does not show as a waypoint")
+	end
 end
 -- Into a car's front left seat, then off driving about; false when they are not in it.
 function M.drive(h, car, speed)
@@ -406,6 +464,9 @@ function Squad:tick(clock, me)
 				self.claimed[h] = true
 				pcall(N, "ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", h, true, true)
 				if e.kind == "ped" then
+					-- (the game now counts them as a mission's people, as it does the story's: this tells
+					-- contractor_moves.luau they are ours, so ASSASSINATE still shows on them)
+					pcall(vise.events.emit, "contractor_ours", M.hex(h))
 					pcall(N, "ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, true)
 					pcall(N, "ENTITY::SET_ENTITY_ALPHA", "h,i32,b->", h, 255, false)
 					if not e.aboard then
@@ -567,7 +628,8 @@ end
 -- On board: within a yacht's zone ({ x, y, z = its lowest deck, r }) and up on its deck.
 function M.aboard(zone, h)
 	local x, y, z = pos(h)
-	return x ~= nil and (x - zone.x) ^ 2 + (y - zone.y) ^ 2 <= zone.r ^ 2 and z >= zone.z - 1.5
+	-- (zone.drop: how far under the deck still counts; a barge's deck is low, so there you must be on it)
+	return x ~= nil and (x - zone.x) ^ 2 + (y - zone.y) ^ 2 <= zone.r ^ 2 and z >= zone.z - (zone.drop or 1.5)
 end
 
 function M.detail(mark, guards)
@@ -707,7 +769,11 @@ function Detail:turn(me, why)
 		end
 	end
 	if exists(self.mark) and not dead(self.mark) and not ask("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", self.mark, false) then
-		M.flee(self.mark, me)
+		if self.zone ~= nil and self.zone.keep then
+			M.stand(self.mark, 600000)   -- (a barge: running is into the water and out of the contract)
+		else
+			M.flee(self.mark, me)
+		end
 	end
 end
 
@@ -924,6 +990,19 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 	if zone ~= nil and g ~= nil and role == "guest" and d_mark < C.vip_close then
 		rise += C.vip_rate
 	end
+	-- Nor does a guest stand right by their security: up close a guard knows who was let in.
+	local by_guard = false
+	if zone ~= nil and role == "guest" then
+		for _, w in self.guards do
+			if exists(w) and not down(w) and dist(w, me) < C.guest_close and sees(w, me) then
+				by_guard = true
+				break
+			end
+		end
+		if by_guard then
+			rise += C.guest_rate
+		end
+	end
 	local lead = self.lead
 	if zone ~= nil and role == "guard" and lead ~= nil and exists(lead) and not down(lead) and dist(lead, me) < C.lead_close
 		and sees(lead, me) then
@@ -942,7 +1021,7 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 		self.sus = math.max(0, self.sus - C.calm_down * dt)
 	end
 	if self.sus >= 1 then
-		self:turn(me, zone ~= nil and role == "guest" and d_mark < C.vip_close and "a guest got too close to the mark"
+		self:turn(me, by_guard and "a guest got too close to security" or zone ~= nil and role == "guest" and d_mark < C.vip_close and "a guest got too close to the mark"
 			or (role ~= "none" and role ~= "civilian" and "they saw through your disguise" or "they saw what you were doing"))
 		return "turn"
 	end
@@ -959,6 +1038,9 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 	end
 	-- Strangers near the mark are warned off (no further for a trusted disguise); on a yacht,
 	-- anyone aboard.
+	if self.native_seen then
+		return nil   -- (the game's own detection is at work on them: it warns and draws, not this)
+	end
 	local close = alert and C.close * 1.8 or C.close
 	local near = d_mark
 	if zone ~= nil then
@@ -975,6 +1057,7 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 		return nil
 	end
 	if g == nil then
+		self.near = math.max(0, self.near - dt * C.near_fade)   -- nobody sees you: it fades
 		return nil
 	end
 	self.near += dt * (alert and 2 or 1)
@@ -986,11 +1069,117 @@ function Detail:tick(dt, me, d_mark, aiming, you, bodies)
 		M.face(g, me, 2500)
 		self.facing = { i = table.find(self.guards, g) or 1, left = 2.8 }
 		return "warn"
-	elseif self.said.warn_now and self.near >= (self.warned_at or 0) + C.turn_after then
+	elseif self.said.warn_now and self.near >= C.warn_after + C.turn_after then
 		self:turn(me, "you kept coming")
 		return "turn"
 	end
 	return nil
+end
+
+-- The game's own detection (17 Dec: "use the game's native detection system but apply it to those
+-- NPCs"). A detail with native = true (the party barge's, for now) puts its guards in a group of
+-- their own, CONTRACTOR_GUARDS, that hates the player's group while you are near and not in a
+-- disguise they trust: to the game they are enemies who have not noticed you yet, so its own
+-- perception, its own suspicion (PLAYER::_GET_SUSPICION_LEVEL_OF_PED, a number a person) and its
+-- own going-for-you are what happens. Here it is only read: the level is logged as it changes, and
+-- a guard the game sent after you turns the whole detail. Layouts by disassembly (17 Dec):
+-- ADD_RELATIONSHIP_GROUP u32,buf->b; _IS_RELATIONSHIP_GROUP_ADDED u32->b; _GET_SUSPICION_LEVEL_OF_PED
+-- h->f32; SET_PED_RELATIONSHIP_GROUP_HASH h,u32 and SET_RELATIONSHIP_BETWEEN_GROUPS i32,u32,u32 as
+-- VISE's own helpers call them.
+local GROUP, PLAYER_GROUP = vise.joaat("CONTRACTOR_GUARDS"), 0x6F0783F5
+local grp = { made = nil, rel = nil }
+local function group_rel(v)
+	if grp.made and grp.rel ~= v then
+		grp.rel = v
+		pcall(N, "PED::SET_RELATIONSHIP_BETWEEN_GROUPS", "i32,u32,u32->", v, GROUP, PLAYER_GROUP)
+		vise.log(string.format("%sthe guards' group is %s to you", TAG, v == 5 and "an enemy" or "nothing"))
+	end
+end
+local function group_make()
+	if grp.made == nil then
+		local was = ask("PED::_IS_RELATIONSHIP_GROUP_ADDED", "u32->b", GROUP)
+		if not was then
+			pcall(N, "PED::ADD_RELATIONSHIP_GROUP", "u32,buf->b", GROUP, buffer.create(16))
+		end
+		grp.made = was or ask("PED::_IS_RELATIONSHIP_GROUP_ADDED", "u32->b", GROUP)
+		vise.log(string.format("%sthe guards' own group %08x: %s", TAG, GROUP, grp.made and (was and "there already" or "made")
+			or "the game would not make it: the game's own detection is not used"))
+	end
+	return grp.made
+end
+function M.native_off()   -- the contract is over: they are nothing to you
+	group_rel(3)
+end
+function Detail:watchers(me, you)
+	if not group_make() then
+		self.native = false
+		return
+	end
+	self.enrolled = self.enrolled or {}
+	local near, top, fight = false, 0, nil
+	for _, g in self.guards do
+		if exists(g) and not down(g) then
+			if not self.enrolled[g] then
+				self.enrolled[g] = true
+				pcall(N, "PED::SET_PED_RELATIONSHIP_GROUP_HASH", "h,u32->", g, GROUP)
+				pcall(N, "PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS", "h,b->", g, false)
+			end
+			if dist(g, me) < C.native_near then
+				near = true
+			end
+			local ok, v = pcall(N, "PLAYER::_GET_SUSPICION_LEVEL_OF_PED", "h->f32", g)
+			if ok and type(v) == "number" and v == v and v > top then
+				top = v
+			end
+			if fight == nil and ask("PED::IS_PED_IN_COMBAT", "h,h->b", g, me) then
+				fight = g
+			end
+		end
+	end
+	local role = you and you.role or "none"
+	local trusted = role == "guard" or (self.zone ~= nil and role == "guest") or (role == "police" and self.state ~= "alert")
+	group_rel((self.state == "hostile" or (near and not trusted)) and 5 or 3)
+	local step = math.floor(top * 10 + 0.5)
+	if step ~= self.native_step then
+		self.native_step = step
+		vise.log(string.format("%sthe game's own detection: suspicion %.2f (you: %s%s)", TAG, top, role, near and ", near" or ""))
+	end
+	if top > 0.02 then
+		self.native_seen = true
+	end
+	self.native_level = top
+	if fight ~= nil and self.state ~= "hostile" then
+		vise.log(TAG .. "a guard went for you on the game's own say-so")
+		self:turn(me, "they made you")
+	end
+end
+
+-- The detection meter (drawn at the top of the screen by lib\contractor_buff.luau, which hears it
+-- on the event bus): how near the detail is to drawing on you. It fills while a guard sees you
+-- where you should not be (full: they draw; they warn you on the way) and empties when you are
+-- out of their sight. Where the game's own detection is at work (above) nothing is drawn: the
+-- game shows its own.
+local tick0 = Detail.tick
+function Detail:tick(dt, me, d_mark, aiming, you, bodies)
+	local r = tick0(self, dt, me, d_mark, aiming, you, bodies)
+	if self.native then
+		self:watchers(me, you)
+	end
+	local v, label, hot = 0, "SEEN", self.state == "hostile"
+	if self.native_seen then
+		v, hot = 0, false
+	elseif hot then
+		v, label = 1, "THEY KNOW"
+	elseif #self.guards > 0 then
+		v = math.max(self.sus, math.min(1, self.near / (C.warn_after + C.turn_after)))
+		label = self.said.warn_now and "WARNED" or "SEEN"
+	end
+	self.meter = v
+	if v > 0 or (self.told or 0) > 0 then
+		self.told = v
+		pcall(vise.events.emit, "contractor_seen", { v = v, t = label, hot = hot })
+	end
+	return r
 end
 
 -- The whistle, the coin and the bodies you hide (contractor_moves.luau), on the event bus.

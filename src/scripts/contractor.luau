@@ -1,16 +1,9 @@
 -- Contractor: hit contracts as an app on the game's phone (VISE Luau script, GTA VI 1.0.2.1; for VODKA).
--- Phone out, then RB / R1 (Q or mouse button 5 on the keyboard): ten files, one
--- contract each, opening one after the other. How it plays, what it needs and what it cannot
--- do: contractor.readme.txt, beside this file. Its pages are in lib\contractor_screen.luau (its letters
--- in lib\contractor_font.luau), its files in lib\contractor_files.luau, the long shots' rules in
--- lib\contractor_snipe.luau, the marks, bodyguards, crews and cars it makes (VISE 0.5.0's own
--- spawning) in lib\contractor_crew.luau, the ratings and ranks in lib\contractor_rank.luau.
--- Needs the helper plugin (plugins\contractor-helper.bin) for the phone's screen, the
--- controller, the satnav path and the pay (into Buckme). The game call that looks for random
--- cars is never used: it faulted inside the game.
---
--- Edit CONFIG below (and the files in lib\contractor_files.luau) and save: the file reloads while
--- the game runs. Close the app first: a list left open by a reload stays on screen.
+-- Phone out, then RB / R1 (Q or mouse button 5). How it plays: contractor.readme.txt, beside this
+-- file. Its parts are in lib\: contractor_screen (pages), _font, _files, _snipe, _crew (who it makes),
+-- _rank. Needs plugins\contractor-helper.bin (the screen, the
+-- pad, the satnav path, the pay). The game call for random cars is never used: it faulted.
+-- Edit CONFIG below and save: the file reloads while the game runs (close the app first).
 
 local CONFIG = {
 	enabled = true,
@@ -242,8 +235,12 @@ local function closed(i)
 	return bit32.btest(save.ops, bit32.lshift(1, i - MAIN))
 end
 local function is_open(i)
+	local c = CONTRACTS[i]
+	if c.prev then
+		return closed(c.prev)
+	end
 	if i > MAIN then
-		return save.done >= CONTRACTS[i].after
+		return save.done >= c.after
 	end
 	return i <= save.done + 1
 end
@@ -400,7 +397,7 @@ local function usable(h, partner, far)
 		return false
 	end
 	local ok4, mission = pcall(N, "ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", h)
-	if ok4 and yes(mission) then
+	if (ok4 and yes(mission)) or MORE.story(h) then
 		return false
 	end
 	local ok5, x, y = pcall(N, "ENTITY::GET_ENTITY_COORDS", "h,b->v3", h, true)
@@ -566,7 +563,7 @@ local function lock_on(h)
 	if job.detail ~= nil then
 		extra ..= job.detail:brief()
 	end
-	sms(job.who .. " is marked on your map." .. how .. extra, 8)
+	if not job.mute then sms(job.who .. " is marked on your map." .. how .. extra, 8) end
 end
 local function release(e)
 	if e ~= nil and exists(e) then
@@ -1238,9 +1235,9 @@ local function detail_said(ev, during)
 		if during == "escape" then
 			tell("The detail saw it. They are coming for you.", 7)
 		elseif dt.why == "they saw through your disguise" then
-			tell("Your disguise is blown. The detail drew on you. " .. job.who .. " is running.", 7)
+			tell("Your disguise is blown. The detail drew on you. " .. job.who .. (job.c.bar and " is scared." or " is running."), 7)
 		else
-			tell("The detail drew on you. " .. job.who .. " is running.", 7)
+			tell("The detail drew on you. " .. job.who .. (job.c.bar and " is scared." or " is running."), 7)
 		end
 	end
 end
@@ -1283,6 +1280,7 @@ local function hunt_watch()
 		job.tx, job.ty = x, y
 		hud_1 = string.format("Take out %s: %d m %s", job.who, math.floor(d), compass(x - px, y - py))
 		local on = aim_name(x, y, d)
+		job.aimed = on
 		routine()
 		local dt = job.detail
 		if dt ~= nil then
@@ -1328,7 +1326,7 @@ local function tick_job()
 		fail_job("You went down. Nobody pays a dead contractor.")
 		return
 	end
-	hud_title = string.format("FILE %02d // %s", job.index, job.c.code)
+	hud_title = string.format(job.c.story and "CHAPTER %02d // %s" or "FILE %02d // %s", job.c.story or job.index, job.c.code)
 	if job.c.kind == "quiet" and phase ~= "escape" and wanted() > 0 then
 		fail_job("The police are on it. Quiet means quiet.")
 		return
@@ -1625,13 +1623,13 @@ end
 local function show_page(page, sel)
 	local rows, acts = {}, {}
 	if page == "home" then
+		rows, acts = { "STORY MODE", "CONTRACTS", "RECORD", "MORE" }, { "story", "work", "record", "go:more" }
+	elseif page == "work" then
 		for k, g in SCREEN.GROUPS do
 			rows[k], acts[k] = SCREEN.open(g) and g.name or { text = g.name, enabled = false }, "cat"
 		end
-		table.insert(rows, "RECORD")
-		table.insert(acts, "record")
-		table.insert(rows, "MORE")
-		table.insert(acts, "go:more")
+		table.insert(rows, "BACK")
+		table.insert(acts, "home")
 	elseif page == "cat" then
 		app.files = SCREEN.files(app.cat)
 		for k, i in app.files do
@@ -1644,7 +1642,7 @@ local function show_page(page, sel)
 		table.insert(app.files, "home")
 		table.insert(rows, "BACK")
 		table.insert(acts, "home")
-		sel = sel or (app.cat == "hit" and math.min(save.done + 1, MAIN) or 1)
+		sel = sel or (app.cat == "hit" and math.min(save.done + 1, MAIN) or SCREEN.first(app.cat))
 	elseif page == "debrief" then
 		rows, acts = { "FILES", "CLOSE" }, { "home", "bye" }
 		if last ~= nil then
@@ -1709,7 +1707,11 @@ local function app_step(event, row)
 	end
 	local function home()
 		local _, _, g = SCREEN.where(SCREEN.files(app.cat or "hit")[1] or 1)
-		show_page("home", app.page == "cat" and g or (app.page == "more" and #SCREEN.GROUPS + 2 or nil))
+		if app.page == "cat" and g > 0 then
+			show_page("work", g)
+		else
+			show_page("home", app.page == "cat" and 1 or (app.page == "work" and 2 or (app.page == "more" and 4 or nil)))
+		end
 	end
 	if KEYS.busy() then
 		if not ListMenu.is_open() then
@@ -1720,7 +1722,7 @@ local function app_step(event, row)
 	if event == "back" then
 		if app.page == "confirm" and app.offer ~= nil then
 			file_page(app.offer.index)
-		elseif app.page == "cat" or app.page == "more" then
+		elseif app.page == "cat" or app.page == "more" or app.page == "work" then
 			home()
 		elseif MORE.pages[app.page] then
 			show_page("more", MORE.from(app.page))
@@ -1745,8 +1747,9 @@ local function app_step(event, row)
 				show_page("confirm", 1)
 			end
 		elseif act == "take" and app.offer ~= nil and job == nil and wanted() > 0 then
-			app.note = "LOSE THE POLICE FIRST. NOBODY HIRES A CONTRACTOR WITH HEAT ON HIM."
-			dirty = true
+			if show_page("confirm", 1) then
+				app.note = "LOSE THE POLICE FIRST. NOBODY HIRES A CONTRACTOR WITH HEAT ON HIM."
+			end
 		elseif act == "take" and app.offer ~= nil and job == nil then
 			take_job(app.offer)
 			if show_page("accepted", 1) then
@@ -1761,6 +1764,11 @@ local function app_step(event, row)
 			show_page("cat")
 		elseif act == "home" then
 			home()
+		elseif act == "story" or act == "work" then
+			app.cat = "story"
+			show_page(act == "story" and "cat" or "work")
+		elseif MORE.opt(act) then
+			show_page("more", row)
 		elseif string.find(tostring(act), "^go:") then
 			show_page(string.sub(act, 4), MORE.from(app.page))
 		elseif act == "ctl" then
@@ -1936,7 +1944,12 @@ vise.on_tick(function(dt)
 		pay_watch()
 	end
 	if job ~= nil and have_pos then
-		tick_job()
+		local ok, e = pcall(tick_job)
+		if not ok then
+			vise.log("contractor: FAULT " .. tostring(e))
+			clear_job()
+			sms("Contract void: a fault on our side.", 9)
+		end
 	end
 	pcall(YACHT.guide, job, hud_1, hud_2)
 end)

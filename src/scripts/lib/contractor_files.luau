@@ -92,6 +92,13 @@ for _, c in {
 	{ code = "THE OLIGARCH", kind = "yacht", after = 9, spot = 3, yacht = 2, guards = 3, posts = 4, guests = 12,
 		look = "suit", detail = "security", pay = 100000, far = { 0, 0 }, minutes = 20, armour = 75, heat = 0, loud = 5, driver = 0,
 		note = { "HIS SUPERYACHT, IN SOUTH VICE BAY.", "GO LOUD AND THE WHOLE STATE COMES." } },
+	-- barge = true: a party barge on the waterways (lib\contractor_barge.luau): at = where it is put
+	-- on the water, hd = the way it points, cars = supercars on its deck (5 at most), guards = the
+	-- mark's bodyguards, posts = guards round the deck, guests = the girls; beast = false for no
+	-- animal. The boots of the cars hold product. heat 0: unseen, nobody knows you were there.
+	{ code = "THE SHOWMAN", kind = "yacht", barge = true, after = 0, at = { -64.52, 1793.53, 0.0 }, hd = 124.5, cars = 3, suvs = 2,
+		guards = 2, posts = 4, guests = 7, look = "rich", detail = "cartel", pay = 50000, far = { 0, 0 }, minutes = 25, armour = 25,
+		heat = 0, loud = 4, driver = 0, note = { "HIS CAR SHOW, ON A PARTY BARGE.", "PRODUCT IN THE SUVS' BOOTS." } },
 	-- kind "mansion": a level in one house (lib\contractor_mansion.luau): at = the house's middle
 	-- (where you stood to save it), office = the boss's spot (else the roofed spot nearest the
 	-- middle), guards = his bodyguards, posts = guards round the grounds, guests = the pool party.
@@ -100,6 +107,29 @@ for _, c in {
 	{ code = "CARTEL MESSAGE", kind = "mansion", after = 0, at = { 548.40, 444.68, 3.08 }, guards = 2, posts = 6,
 		guests = 12, look = "cartel", detail = "cartel", pay = 60000, far = { 0, 0 }, minutes = 25, armour = 50, heat = 3,
 		driver = 0, note = { "A MESSAGE TO THE CARTEL.", "THE BOSS AND HIS TIGER. BOTH." } },
+	-- kind "snipe" with stage = a place of lib\contractor_stage.luau: a long shot at a place chosen by
+	-- hand. "maven": from the helipad of Maven Residences (a lift inside goes up), at the walkway by
+	-- the concert hall, about 250 m off. The mark is one of a crowd there, marked.
+	{ code = "THE PATRON", kind = "snipe", stage = "maven", after = 0, guards = 0, look = "suit", pay = 30000, far = { 0, 0 },
+		minutes = 25, armour = 0, heat = 3, driver = 0, note = { "A PATRON OF THE CONCERT HALL.", "ONE OF A CROWD. FROM THE HELIPAD." } },
+	-- STORY MODE (the app's ladder, lib\contractor_screen.luau): story = the chapter's number, from
+	-- the bottom of the chain up. dossier: its page; say: the Cicada's texts when it is taken (with
+	-- seconds after it), done: after the hit.
+	-- Chapter 1: the rooftop bar of Effluvia (saved there with F9, 20 Dec 2026). A mansion level with
+	-- bar = true (lib\contractor_mansion.luau): no tiger, a bar crowd; once the mark knows he is scared
+	-- (he does not run: there is nowhere to go on a roof), and face to face he goes down and begs (killed
+	-- then: the COLD BLOODED bonus). chute: a parachute first, the one quick way down, from the nearest
+	-- of shops (Ammu-Nation doors, saved with F9: none yet, so none is marked); short of cash there,
+	-- the Cicada fronts it, off the fee.
+	{ code = "THE COURIER", kind = "mansion", bar = true, chute = true, story = 1, after = 0, at = { 1477.40, 1322.24, 43.23 },
+		guards = 1, posts = 2, guests = 10, look = "suit", mark = "0x37E46824DE0001A9", detail = "escort", pay = 15000,
+		far = { 0, 0 }, minutes = 30, armour = 0, heat = 2, driver = 0, shops = {},
+		note = { "A COURIER WITH A HABIT.", "EFFLUVIA'S ROOF. BRING A PARACHUTE." },
+		dossier = "EVERY NIGHT HE CARRIES UNCUT STONES ACROSS THE CITY, AND EVERY NIGHT HE STOPS FOR A DRINK ON THE ROOF OF EFFLUVIA. NOBODY PAYS HIM ENOUGH TO CHANGE HIS HABITS. THAT ROOF HAS ONE QUICK WAY DOWN: BRING A PARACHUTE.",
+		say = { { 4, "You don't know us. We know you. One job, then we talk." },
+			{ 14, "First, a parachute from Ammu-Nation: that roof has one quick way down. Short on cash? We'll front it.", chute = true } },
+		near = "He's at the bar. One bodyguard, security on the stairs. Nowhere to run up there.",
+		done = "Good. He carried for a man at the concert hall. Wait for our call." },
 } do
 	table.insert(CONTRACTS, c)
 end
@@ -113,6 +143,33 @@ if require("contractor_crew").C.demo then
 			c.guards = math.max(2, c.guards or 0)
 			c.detail = c.detail or "security"
 		end
+	end
+end
+-- STORY MODE's chapters after the first: contracts already made, up the chain in this order (each
+-- gets story = its number and leaves its kind's list; its progress stays, kept by its place here).
+-- prev: the chapter before it, which has to be cut first (contractor.luau is_open).
+local CHAPTERS = {
+	{ "THE PATRON", dossier = "THE COURIER'S STONES WENT TO ONE MAN: A PATRON OF THE CONCERT HALL WHO PAYS IN CASH AND NEVER SIGNS. TONIGHT HE STANDS WITH A CROWD ON THE WALKWAY. HE IS MARKED: ONE SHOT FROM THE HELIPAD OF MAVEN RESIDENCES." },
+	{ "CARTEL MESSAGE", dossier = "THE PATRON'S CASH CAME FROM ONE HOUSE. ITS BOSS THROWS POOL PARTIES BEHIND A DOZEN GUARDS AND KEEPS A TIGER IN THE GARDEN. THE CARTEL WANTS A MESSAGE SENT: THE BOSS AND HIS TIGER, BOTH." },
+	{ "THE FINANCIER", dossier = "EVERY DOLLAR ON THIS CHAIN ENDS UP WITH ONE MAN, AND HE MOVES IT AT SEA. TONIGHT HE THROWS A PARTY ON HIS YACHT, GUARDS ON THE DECKS. BLEND IN, OR DON'T." },
+}
+local at = {}
+for i, c in CONTRACTS do
+	at[c.code] = i
+end
+for n, ch in CHAPTERS do
+	local c = CONTRACTS[at[ch[1]]]
+	c.story, c.dossier = n + 1, ch.dossier
+end
+local by = {}
+for i, c in CONTRACTS do
+	if c.story then
+		by[c.story] = i
+	end
+end
+for _, c in CONTRACTS do
+	if c.story and c.story > 1 then
+		c.prev = by[c.story - 1]
 	end
 end
 return CONTRACTS

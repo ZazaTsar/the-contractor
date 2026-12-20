@@ -7,6 +7,10 @@
 --     disguise goes on and whenever your cover's state changes (held, watched, seen through...).
 --   * The badge: while you wear a disguise, the cicada small and faint at the top left of the screen,
 --     the disguise's icon under it, and the suspicion under that. In your own clothes, nothing.
+--   * The detection meter: at the top of the screen under the compass, while a contract's guards
+--     see you where you should not be or grow suspicious (lib\contractor_crew.luau tells it on
+--     the event bus as "contractor_seen": { v = 0..1, t = its word, hot = they have drawn }).
+--     Full, they draw. Shown with or without a disguise.
 --   * A note: the same chip for a few seconds for something that just happened (hidden in a bush,
 --     a body hidden): B.note(title, text, icon, seconds). Shown with or without a disguise.
 --
@@ -56,6 +60,20 @@ local feed = nil    -- { t, name, icon, lines }
 local note = nil    -- { name, text, icon, t, stay }
 local chip = nil    -- { name, icon, text, hot, t, sus (0..1, wanted), shown (drawn) }
 
+-- The detection meter: what the crew last said, and what is drawn (it follows smoothly).
+local seen = { v = 0, shown = 0, t = "", at = 0, hot = false, hot_for = 0 }
+local now = 0
+B.SEEN_Y, B.SEEN_W = 118, 300   -- the bar's top and width (UI units, 1080 high), centred
+pcall(vise.events.on, "contractor_seen", function(t)
+	if type(t) == "table" then
+		seen.v = math.clamp(tonumber(t.v) or 0, 0, 1)
+		seen.t, seen.hot, seen.at = tostring(t.t or ""), t.hot == true, now
+	end
+end)
+function B.seen()
+	return seen.v, seen.shown, seen.t
+end
+
 -- A disguise went on: its feed and its chip.
 function B.show(kind, name, icon_name, lines)
 	feed = { t = 0, name = name, icon = icon_name, lines = lines or {} }
@@ -85,8 +103,8 @@ end
 function B.note(name, text, icon_name, secs)
 	note = { name = tostring(name or ""), text = tostring(text or ""), icon = icon_name, t = 0, stay = tonumber(secs) or 4 }
 end
-function B.noting()
-	return note ~= nil
+function B.noting()   -- (or the detection meter shows: the disguise script draws while this is true)
+	return note ~= nil or seen.v > 0 or seen.shown > 0
 end
 -- Your own clothes again.
 function B.off()
@@ -252,14 +270,40 @@ local function draw_note(dt)
 	Draw.set_alpha(1)
 end
 
+local function draw_seen(dt)
+	local s = seen
+	if now - s.at > 1.2 then   -- (the crew says it five times a second while there is anything to say)
+		s.v, s.hot = 0, false
+	end
+	s.hot_for = s.hot and s.hot_for + dt or 0
+	local want = (s.hot and s.hot_for > 4) and 0 or s.v   -- once they have drawn it stays a moment, then goes
+	s.shown += (want - s.shown) * math.min(1, dt * 6)
+	local v = s.shown
+	if v < 0.01 then
+		s.shown = 0
+		return
+	end
+	local w = B.SEEN_W
+	local x, y = (Draw.width() - w) / 2, B.SEEN_Y
+	local col = (s.hot or v >= 0.66) and HOT or v >= 0.33 and WARM or ACCENT
+	Draw.set_alpha(math.min(1, v * 8))
+	Draw.rect(x - 12, y - 32, w + 24, 54, INK_SOFT)
+	local tw = Draw.text(s.t, 0, 0, { size = 18, face = "condensed", measure = true })
+	Draw.text(s.t, x + (w - tw) / 2, y - 23, { size = 18, face = "condensed", color = col, capline = true })
+	Draw.rect(x, y, w, 10, TRACK)
+	Draw.rect(x, y, w * v, 10, col)
+	Draw.set_alpha(1)
+end
+
 -- Every tick (before anything that returns early).
 -- Something more drawn in the same frame (the admin panel): function(Draw, dt), or nil.
 B.overlay = nil
 function B.draw(dt)
-	if Draw == nil or (feed == nil and chip == nil and note == nil and B.overlay == nil) then
+	if Draw == nil or (feed == nil and chip == nil and note == nil and B.overlay == nil and seen.v <= 0 and seen.shown <= 0) then
 		return
 	end
 	dt = math.clamp(type(dt) == "number" and dt or 1 / 30, 0, 0.25)
+	now += dt
 	local ok, why = pcall(function()
 		Draw.begin_frame(dt)
 		if feed ~= nil then
@@ -275,6 +319,7 @@ function B.draw(dt)
 		if note ~= nil then
 			draw_note(dt)
 		end
+		draw_seen(dt)
 		if B.overlay ~= nil then
 			B.overlay(Draw, dt)
 		end

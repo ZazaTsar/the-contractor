@@ -87,7 +87,12 @@ M.KINDS = {
 		{ "The detail takes you for one of them", "detail" },
 		{ "Only their lead can see through it", "detail" } } },
 	guest = { name = "PARTY CLOTHES", icon = "glass", perks = {
-		{ "At their party nobody looks twice", "detail" } } },
+		{ "At their party nobody looks twice", "detail" },
+		{ "Keep your distance from their security", "detail" } } },
+	-- Swimwear (a bikini, trunks), whoever wore it: a guest at any pool or boat party.
+	swim = { name = "SWIMWEAR", icon = "glass", perks = {
+		{ "At pool and boat parties nobody looks twice", "detail" },
+		{ "Keep your distance from their security", "detail" } } },
 	civilian = { name = "THEIR CLOTHES", icon = "mask", perks = {
 		{ "Their friends take you for one of them", "group" } } },
 }
@@ -144,7 +149,7 @@ M.MATCH = MATCH
 -- The kind of disguise: `special` is the cover script's own role for the contract's people
 -- ("guard", "guest") or "police" when the game calls them police.
 function M.kind(info, special)
-	if special == "guard" or special == "guest" then
+	if special == "guard" or special == "guest" or special == "swim" then
 		return special
 	end
 	if info ~= nil then
@@ -230,7 +235,7 @@ end
 -- The clothes of `victim` (read with M.read before they changed) are on `player`. Gives back the kind.
 -- M.ORDER: every kind, in the admin panel's order.
 M.ORDER = { "police", "security", "construction", "pilot", "sailor", "fire", "medic", "military", "navy", "staff",
-	"guard", "guest", "civilian" }
+	"guard", "guest", "swim", "civilian" }
 function M.on(info, player, victim, special, force)
 	M.off(player)
 	-- force: a kind set by hand (the admin panel).
@@ -283,6 +288,76 @@ function M.off(player)
 end
 function M.on_now()
 	return active ~= nil
+end
+-- What the role is to a contract's people (contractor.luau, lib\contractor_crew.luau): swimwear is a guest's.
+function M.role_now()
+	local k = active ~= nil and active.kind or "civilian"
+	return (k == "police" or k == "guard" or k == "guest") and k or (k == "swim" and "guest" or "civilian")
+end
+
+-- ---- Swimwear ----
+-- A bikini or trunks make you a guest at a pool or boat party, like a uniform: whoever wore them,
+-- and your own too (17 Dec 2026). Read from the garments on (contractor_cover.luau's list of
+-- { kit, var, cat }): nothing that covers (a top, trousers, a skirt, a dress), and a swimsuit, or
+-- a bra top on a woman, or shorts on a man.
+local SWIMSUIT, BRAS, SHORTS = 0x1FA32872, 0xA997270C, 0x917311A8
+local COVERS = { [0xB82D0DBA] = true, [0xB7174333] = true, [0x1B3E549C] = true, [0x3F50F104] = true, [0x690FFEE0] = true,
+	[0x70D4BE6A] = true, [0x96B79275] = true, [0x485EE834] = true, [0xAC641C9A] = true, [0xE067789F] = true,
+	[0x1D4C528A] = true, [0xA0E3AB7F] = true }   -- jackets, T-shirts, shirts, tank tops, sweatshirts, hoodies, corset tops, vests, gilets, dresses, trousers, skirts
+function M.swim(list, ped)
+	local suit, bra, shorts = false, false, false
+	for _, g in list or {} do
+		if COVERS[g.cat] then
+			return false
+		end
+		suit, bra, shorts = suit or g.cat == SWIMSUIT, bra or g.cat == BRAS, shorts or g.cat == SHORTS
+	end
+	if suit then
+		return true
+	elseif not (bra or shorts) then
+		return false
+	end
+	local male = yes(get("PED::IS_PED_MALE", "h->b", ped))
+	return (male and shorts) or (not male and bra)
+end
+-- Your own clothes, asked about once a second by contractor_cover.luau. `list`: nil while a
+-- disguise is on (that has its own role), your garments while a party is on, else anything.
+-- `party`: the contract's security while it has guests too (the table itself: a new one is a new
+-- detail, told again), nil with no party. In swimwear at a party you are a guest
+-- ("contractor_disguise"), with a chip to say so; two readings the same before anything changes
+-- (the game dresses you in steps).
+local own = { role = "none", seen = "none", n = 0, party = nil, calls = 0, noted = -100 }
+function M.own(list, party, ped)
+	own.calls += 1   -- (one a second: the chip comes at most once a minute)
+	if list == nil then
+		own.role, own.seen, own.n, own.party = "none", "none", 0, nil
+		return nil
+	end
+	if party ~= own.party then
+		own.party, own.role = party, nil   -- (whatever you wear is said again: the main script may be new)
+	end
+	if party and #list == 0 then
+		return nil   -- (nothing read just now)
+	end
+	local now = party and M.swim(list, ped) and "guest" or "none"
+	if now ~= own.seen then
+		own.seen, own.n = now, 0
+	end
+	own.n += 1
+	if now == own.role or own.n < 2 then
+		return nil
+	end
+	own.role = now
+	pcall(vise.events.emit, "contractor_disguise", now)
+	if now == "guest" and own.calls - own.noted > 60 then
+		own.noted = own.calls
+		pcall(vise.events.emit, "contractor_note", { name = "SWIMWEAR", icon = "glass", secs = 7,
+			text = "A guest at their party. Keep clear of security." })
+	end
+	if api ~= nil then
+		api.log("role: your own clothes: " .. (now == "guest" and "swimwear, a guest at the party" or "no guest's (or the party is over)"))
+	end
+	return now
 end
 function M.kind_now()
 	return active ~= nil and active.kind or nil

@@ -11,12 +11,24 @@
 --   HIDE BODY     pick the body up the game's own way (its button held over someone who is down),
 --                 carry it into bushes and put it down there, or drop or throw it into water:
 --                 nobody finds it. Picked up again, or washed out of the water, it can be found.
+--   PRONE         F3 (or RS + D-PAD DOWN): lie down; the same again to get up. Crawl with the stick.
+--                 Lying, you are seen from half as far and low walls hide you. With the plugin
+--                 contractor-prone.asi a gun stays in your hands and works (lib\contractor_prone.luau).
 --   IN A BUSH     leaves round you hide you from anyone not right on top of you: a chip says so
 --                 for a few seconds when you get into them (drawn by contractor_cover.luau).
 -- Who sees what (view cones, walls, bushes): lib\contractor_stealth.luau.
 local CONFIG = {
 	assassinate = true,
 	anyone = true,         -- on anyone you get behind, not only a contract's people
+	story = false,         -- false: never on the story's people (a named character's model, listed in
+	                       -- lib\contractor_story.luau, in a mission or out of one; and anyone the
+	                       -- game's own scripts made a mission entity); a contract's own people still
+	                       -- can be. true: on them too, as before
+	no_weapons = true,     -- true: no ASSASSINATE where the game does not let you take out a weapon
+	                       -- (WEAPON::_IS_WEAPON_SELECTION_DISABLED_FOR_PED on you: safe places), not
+	                       -- even on a contract's people; a move already begun still finishes
+	walls = true,          -- the prompt only shows when nothing solid (a wall, a door, a car) is between
+	                       -- you and them: the game's ray from your chest to theirs
 	strike = "grab",        -- how ASSASSINATE is carried out. "grab": the mod gives you the game's own grab
 	                       -- from behind (the task its missions give the player), then the finishing
 	                       -- blow, so the game plays its own takedown for what you hold. "task": only
@@ -40,6 +52,9 @@ local CONFIG = {
 	coin_throw = 12,       -- metres a coin flies,
 	coin_reach = 10,       -- and from how far its landing is heard
 	wait = 4,              -- seconds between two lures
+	prone = true,                    -- lying down (lib\contractor_prone.luau has its own settings)
+	prone_key = { 0x72 },            -- F3
+	prone_pad = { 0xD2, 0xCC },      -- RS + D-PAD DOWN
 	hide_every = 0.4,      -- seconds between looks at the bodies (which is carried, which was put down),
 	hide_near = 1.6,       -- metres: a body this near you while you carry something is the one you carry
 	hide_rest = 0.15,      -- metres a body put down may still move between two looks; less: it lies
@@ -65,6 +80,11 @@ local ok_s, STEALTH = pcall(require, "contractor_stealth")
 if not ok_s then
 	STEALTH = nil
 	log("lib\\contractor_stealth.luau is missing: the quiet moves are off")
+end
+local ok_st, STORY = pcall(require, "contractor_story")
+if not ok_st or type(STORY) ~= "table" then
+	STORY = nil
+	log("lib\\contractor_story.luau is missing: only the people of a mission count as the story's")
 end
 local ok_p, Prompt = pcall(require, "prompt_helpers")
 if not ok_p then
@@ -194,6 +214,45 @@ local function people(with_near)
 end
 -- The nearest person to you who is not yours (the partner) nor you: looked for a few times a second.
 local scan_at, scan_out = 0, buffer.create(16)
+local story_said = {}  -- the story's people already named in the log (once each)
+-- The people this mod made (lib\contractor_crew.luau says each one): the game counts them as a
+-- mission's people too, but they are never the story's.
+local ours, ours_n = {}, 0
+pcall(vise.events.on, "contractor_ours", function(x)
+	local h = unhex(x)
+	if h ~= nil and not ours[h] then
+		if ours_n >= 600 then   -- (a long session: start the list again)
+			ours, ours_n = {}, 0
+		end
+		ours[h], ours_n = true, ours_n + 1
+	end
+end)
+-- One of the story's people (and why), never one of ours.
+local function storys(h)
+	if ours[h] then
+		return false, nil
+	end
+	if STORY ~= nil then
+		return STORY.is(h)
+	end
+	return ask("ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", h), "mission"
+end
+local unkillable = {}  -- people the game would not let die when assassinated (it protects them): no prompt again
+local doubt = nil      -- { t, at }: someone just assassinated, to be looked at once more a moment later
+-- Not to be offered: one of the story's people (unless CONFIG.story) or someone the game protects.
+-- A contract's mark and guards are always offered (the mod made them mission entities itself).
+local function off_limits(h)
+	if h == mark or table.find(guards, h) then
+		return false
+	end
+	if unkillable[h] then
+		return true
+	end
+	if CONFIG.story then
+		return false
+	end
+	return (storys(h))
+end
 local function scan(me, clock)
 	if not CONFIG.anyone or clock < scan_at then
 		return
@@ -216,6 +275,19 @@ local function scan(me, clock)
 	local ok2, partner = pcall(N, "PLAYER::_GET_PARTNER_PED", "->h")
 	if ok2 and partner == h then
 		return
+	end
+	-- The story's people: a named character's model (lib\contractor_story.luau), or made mission
+	-- entities by the game's own scripts (the people this mod made are mission entities too: storys
+	-- leaves them out).
+	if not CONFIG.story then
+		local story, why = storys(h)
+		if story then
+			if not story_said[h] then
+				story_said[h] = true
+				log("no ASSASSINATE on the story's people: " .. tostring(why))
+			end
+			return
+		end
 	end
 	near = h
 end
@@ -317,6 +389,7 @@ end
 local function finish(b, clock, me, why)
 	blow = nil
 	local ok, err = kill(b.t)
+	doubt = { t = b.t, at = clock + 1.0 }
 	log(ok and string.format("assassinated: %s (%.1f s in all; %s; presses sent %d, seen by the game: %s)", why, clock - b.at, said(me, b.t),
 		b.sent or 0, b.seen and "yes" or "no")
 		or ("the kill could not be made: " .. tostring(err)))
@@ -390,13 +463,36 @@ local function blow_tick(me, clock)
 	end
 end
 
+-- Nothing solid between you and them (walls, doors, cars, objects; people do not count): the
+-- stealth library's ray from chest to chest, or the game's own answer when no ray could be made.
+local function clear_to(me, h)
+	if not CONFIG.walls then
+		return true
+	end
+	local mx, my, mz = pos(me)
+	local tx, ty, tz = pos(h)
+	if mx == nil or tx == nil then
+		return false
+	end
+	local blocked = nil
+	if STEALTH ~= nil and type(STEALTH.ray) == "function" then
+		local mask = type(STEALTH.C) == "table" and STEALTH.C.solid or 19
+		blocked = STEALTH.ray(mx, my, mz + 0.25, tx, ty, tz + 0.25, mask)
+	end
+	if blocked == nil then
+		-- (two entities, then two flags as the game's own scripts pass them, 1 and 1: read from the
+		-- game's code)
+		return ask("ENTITY::HAS_ENTITY_CLEAR_LOS_TO_ENTITY", "h,h,i32,i32->b", me, h, 1, 1)
+	end
+	return not blocked
+end
 local function target(me)
 	local best, bd = nil, CONFIG.reach
 	for _, h in people(true) do
 		if exists(h) and not down(h) and not ask("PED::IS_PED_IN_ANY_VEHICLE", "h,b->b", h, false)
-			and not wary(h, me) then
+			and not wary(h, me) and not off_limits(h) then
 			local behind, d = STEALTH.behind(me, h, CONFIG.reach)
-			if behind and d <= bd then
+			if behind and d <= bd and clear_to(me, h) then
 				best, bd = h, d
 			end
 		end
@@ -443,6 +539,7 @@ local function assassinate(me, look, clock)
 				log("the game's melee task failed: " .. tostring(r))
 			end
 			local ok, why = kill(t)
+			doubt = { t = t, at = clock + 1.0 }
 			log(ok and "assassinated" or ("the kill could not be made: " .. tostring(why)))
 		end
 	end
@@ -609,8 +706,31 @@ local function lures(me, clock)
 		z = z, r = CONFIG.coin_reach })
 end
 
+-- ---- Prone ---------------------------------------------------------------------------------------
+local PRONE, prone_err = nil, false
+if CONFIG.prone then
+	local okr, lib = pcall(require, "contractor_prone")
+	if okr and type(lib) == "table" then
+		PRONE = lib
+		PRONE.say = function(text)
+			tip(text, 3)
+		end
+	else
+		log("lib\\contractor_prone.luau is missing: no lying down (" .. tostring(lib) .. ")")
+	end
+end
+
 -- ---- Every tick ----------------------------------------------------------------------------------
 local clock, look_at = 0, 0
+-- The game does not let you take out a weapon here (a safe place: it turns your weapon selection
+-- off; scripts\.disabled\open_access.luau reads it the same way: you, and 0).
+local unarmed_here = false
+local function no_weapons_here(me)
+	if not CONFIG.no_weapons then
+		return false
+	end
+	return ask("WEAPON::_IS_WEAPON_SELECTION_DISABLED_FOR_PED", "h,u32->b", me, 0)
+end
 vise.on_tick(function(dt)
 	dt = (type(dt) == "number" and dt > 0 and dt < 1) and dt or 1 / 30
 	clock += dt
@@ -629,6 +749,13 @@ vise.on_tick(function(dt)
 	if not ok or not valid(me) then
 		return
 	end
+	if PRONE ~= nil then
+		local okp, why = pcall(PRONE.tick, dt, me, edge("prone", held(CONFIG.prone_key) or held(CONFIG.prone_pad)))
+		if not okp and not prone_err then
+			prone_err = true
+			log("prone stopped: " .. tostring(why))
+		end
+	end
 	local look = clock >= look_at
 	if look then
 		look_at = clock + 0.2
@@ -643,7 +770,28 @@ vise.on_tick(function(dt)
 		return
 	end
 	scan(me, clock)
-	assassinate(me, look, clock)
+	if doubt ~= nil and clock >= doubt.at then
+		local t = doubt.t
+		doubt = nil
+		if exists(t) and not dead(t) then
+			unkillable[t] = true
+			prompt_off()
+			log("the game would not let them die (it protects them): no ASSASSINATE on them again (model "
+				.. tostring(STORY ~= nil and STORY.key(t) or "?") .. ")")
+		end
+	end
+	if look then
+		local was = unarmed_here
+		unarmed_here = no_weapons_here(me)
+		if unarmed_here ~= was then
+			log(unarmed_here and "no weapons here: ASSASSINATE is off" or "weapons allowed again: ASSASSINATE is back")
+		end
+	end
+	if unarmed_here and blow == nil then
+		prompt_off()
+	else
+		assassinate(me, look, clock)
+	end
 	hiding(me, clock)
 	if contract then
 		lures(me, clock)

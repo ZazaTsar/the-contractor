@@ -203,6 +203,22 @@ pcall(vise.events.on, "contractor_keys", function(t)
 	use_keys(t)
 	pcall(vise.storage.set, "keys", type(t) == "table" and t or {})
 end)
+-- The app's OPTIONS page (contractor.luau): the "... to take their clothes." tip on or off. Kept here
+-- too, for a load before contractor.luau says it.
+local tip_on = true
+do
+	local ok, kept = pcall(vise.storage.get, "options")
+	if ok and type(kept) == "table" and kept.disguise_tip == false then
+		tip_on = false
+	end
+end
+pcall(vise.events.on, "contractor_options", function(t)
+	if type(t) == "table" then
+		tip_on = t.disguise_tip ~= false
+		pcall(vise.storage.set, "options", { disguise_tip = tip_on })
+	end
+end)
+pcall(vise.events.emit, "contractor_options_ask", 0)
 local asked = false
 -- "B (or LS + RS on the controller)", as the key and buttons are now.
 local function how()
@@ -839,6 +855,8 @@ end
 local function role_of(h)
 	if GUARD[hex(h)] or STASH[hex(h)] then
 		return "guard"
+	elseif ROLES ~= nil and ROLES.swim(garments(h), h) then
+		return "swim"   -- (a bikini, trunks: a guest at any party)
 	elseif GUEST[hex(h)] then
 		return "guest"
 	elseif ask("PED::_IS_PED_A_COP", "h->b", h) then
@@ -1013,7 +1031,7 @@ local function cover_on(what, role)
 	law_reset()
 	cover, stars_then, stars_had, grace = timed and clock + CONFIG.seconds or math.huge, left, stars, clock + 3
 	pcall(vise.events.emit, "contractor_cover", timed and CONFIG.seconds or 1e9)
-	pcall(vise.events.emit, "contractor_disguise", role or "civilian")
+	pcall(vise.events.emit, "contractor_disguise", role == "swim" and "guest" or role or "civilian")
 	local mins = timed and string.format("for %d:%02d", CONFIG.seconds // 60, CONFIG.seconds % 60)
 		or "until someone sees through it"
 	local text = "You are in their clothes" .. (what ~= "" and (": " .. what) or "") .. ". "
@@ -1370,7 +1388,9 @@ local function scan()
 	prompt_tick()
 	if body ~= nil and told ~= body and prompt == nil then
 		told = body
-		say(tap_words() .. how() .. " to take their clothes.", 6)
+		if tip_on then
+			say(tap_words() .. how() .. " to take their clothes.", 6)
+		end
 	elseif body == nil then
 		told = nil     -- back in reach later: the tip again
 	end
@@ -1442,8 +1462,7 @@ local function blend_in(force)
 	if force ~= nil or ROLES == nil or not ROLES.on_now() then
 		roles_on(c)
 	end
-	local k = ROLES ~= nil and ROLES.kind_now() or "civilian"
-	pcall(vise.events.emit, "contractor_disguise", (k == "police" or k == "guard" or k == "guest") and k or "civilian")
+	pcall(vise.events.emit, "contractor_disguise", ROLES ~= nil and ROLES.role_now() or "civilian")
 	if WATCH ~= nil then
 		WATCH.set(0)
 	end
@@ -1584,6 +1603,7 @@ if ADMIN ~= nil then
 	end
 end
 
+local swim_at = 0
 vise.on_tick(function(dt)
 	if not CONFIG.enabled then
 		return
@@ -1673,6 +1693,12 @@ vise.on_tick(function(dt)
 	end
 	scan()
 	if ROLES ~= nil then
+		if clock >= swim_at then   -- your own swimwear: a guest at a party (lib\contractor_roles.luau)
+			swim_at = clock + 1
+			local party = next(GUEST) ~= nil and next(GUARD) ~= nil and GUARD or nil
+			local busy = worn ~= nil or change ~= nil or ROLES.on_now()
+			pcall(ROLES.own, not busy and (party and garments(player) or {}) or nil, party, player)
+		end
 		if change == nil then
 			pcall(ROLES.strip_tick, clock)
 		end

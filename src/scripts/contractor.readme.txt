@@ -19,7 +19,8 @@ mod's own (the rows on the phone's screen; the d-pad or the arrows, A or Enter, 
 and only the game's other buttons are held (drive_list = false: the game's list there too,
 which stops the car's controls):
 
-  * The app's first list is the kinds of work, each with its own pixel picture: HITS (a
+  * The app's first page is a choice: STORY MODE (the chain, below), CONTRACTS, RECORD and
+    MORE. CONTRACTS is the kinds of work, each with its own pixel picture: HITS (a
     pistol), STEALTH (a knife), KIDNAPPINGS & INTERROGATIONS (handcuffs), LONG SHOTS (a
     scope), DRIVE-BYS (a car), AT SEA (yacht parties and speedboat chases), then RECORD. The display shows each kind's picture, how many
     of its files you have closed and what the work is. A kind with nothing open yet is
@@ -58,8 +59,10 @@ which stops the car's controls):
 RB (or Q) again, or B on the first list, closes the app. B on a kind's list goes back to the
 first one.
 
-MORE, the last row of the first list, holds CONTROLS, HOW TO PLAY (the work in five lines) and
-ABOUT (the version, and where to report a fault). CONTROLS sets every key and button of the
+MORE, the last row of the first list, holds CONTROLS, DISGUISE TIP, HOW TO PLAY (the work in five
+lines) and ABOUT (the version, and where to report a fault). DISGUISE TIP is a switch: OFF takes
+away the note that names the key for taking someone's clothes when you stand over a body (the
+key still works); it is kept for the next game. CONTROLS sets every key and button of the
 mod: opening the app (a controller button and two keys), the no-phone key (F2), the mark's
 name while aiming (LT and the right mouse button), the disguise held (both sticks and B) and
 the disguise tapped (Y, the floating prompt's button; no key). The floating prompt can only
@@ -188,7 +191,11 @@ again at 40%. All the files are in scripts\lib\contractor_files.luau (a file's k
     guest's clothes, or security's, and nobody looks twice; only what you do gives you away
     (running, a gun raised, standing over a body, the kill seen). A disguise has its limits:
     a guest who hangs about right by the mark is noticed, and their lead knows his own
-    security, so don't stand right next to him for long in their clothes. Kill the mark
+    security, so don't stand right next to him for long in their clothes. Swimwear is a
+    guest's at any pool or boat party, whoever wore it, your own too: turn up in a bikini
+    or trunks and you are one of the party (SWIMWEAR on screen). A guest keeps away from
+    security all the same: within about 2.5 m of a guard who sees you, he works out in a
+    few seconds that nobody let you in. Kill the mark
     unseen and nobody ever knows you were there: no police at all. Then get 150 m clear.
     Aboard in your own clothes, the first guard who sees you warns you off, then they draw.
     Go loud (security draws on you, or the police get involved while you are aboard) and it
@@ -282,6 +289,13 @@ ASSASSINATE works on anyone, on a contract or off it. Come up behind someone who
 noticed you (not alerted, not fighting or running from you) and the game's prompt shows on
 them, from about two metres. Press its button: you take them in the game's own grab from
 behind, and they go down without a shot. Whoever sees it happen still sees it.
+It does not show: through anything solid (a wall, a door, a car: the game's ray from your chest
+to theirs); where the game does not let you take out a weapon (safe places), not even on a
+contract's people; on the story's people, the game's named characters (lib\contractor_story.luau
+lists their models; a contract never makes one its mark) and anyone the game's own missions
+put in place (the people this mod makes always count as ours); on someone the game would not let
+die once already (the log names their model). CONFIG in contractor_moves.luau has a switch for
+each: walls, no_weapons, story.
 Who sees what is worked out by the mod (lib\contractor_stealth.luau), for the bodyguards, the
 guards and the people who look at a disguise: a view cone (well ahead, less to the sides,
 nothing behind), a line of sight that walls, cars and anything solid stop, and how you move
@@ -301,16 +315,64 @@ heard from behind).
   * On a contract, H whistles (RS + D-pad left): the nearest guard within 14 m comes to where
     you stood. J throws a coin (RS + D-pad right) 12 m the way you look: the guard nearest to
     where it lands, within 10 m, goes to look. Four seconds between two lures.
+  * F3 (RS + D-pad down) lies you down, and gets you up again. Crawl with the stick. Lying,
+    you are seen from half as far and low walls hide you; with plugins\contractor-prone.asi a
+    gun stays in your hands and works. Its settings: scripts\lib\contractor_prone.luau.
 The keys and numbers are in CONFIG at the top of that file (strike = false makes ASSASSINATE
 drop them at once, with no move). Remove the file to turn the quiet moves off.
 
 The mansion ("A message to the cartel", MANSIONS in the app, $60,000, 25 minutes): a cartel
 boss at home in his mansion in the city, two bodyguards with him, six armed guards round the
-grounds, a pool party of twelve, and his tiger loose in the house. You are paid once the boss
-and the tiger are both dead and you are clear. In a guard's clothes the whole house takes you
-for one of theirs; the tiger is not fooled up close. The house is read when you come within
+grounds, a pool party of twelve, and his tiger out on the grounds by the pool (the house is
+shut). You are paid once the boss and the tiger are both dead and you are clear. In a guard's
+clothes the whole house takes you for one of theirs, and in swimwear you are one of the
+party; the tiger is not fooled up close. The house is read when you come within
 about 170 m (floors, roofs, the pool); if it cannot be read, the contract is void at no cost.
+The boss keeps a routine, round and round while the house is calm: his office, the pool with
+his guests, a spot by the house on his own, a back room on his own, and the office again
+(35 to 50 seconds at each). One bodyguard goes with him and keeps about 7 m back at the two
+stops he wants to himself; the other stays at the office. Every second guard on the grounds
+walks a beat of three stops and back, the others keep their posts. A found body holds all of
+it until the house is calm again; once the house is loud it is over.
 
+The patron ("A patron of the concert hall", LONG SHOTS in the app, $30,000, 25 minutes): a long
+shot at a place chosen by hand. The objective takes you to Maven Residences, then up to its
+roof (a lift inside goes up): the helipad is the nest. Far below, about 250 m north, the
+walkway by the concert hall fills while you go up: the mark and nine people walking it end to
+end, two of them dressed like him. He has the contract's marker over him; he is also the
+man in the suit who keeps stopping (the others never do), and his round takes him out of your sight and back. Hit
+somebody else and it costs a quarter of the pay; that, or a shot landing near them, and they
+all run: he is gone in 40 seconds. The kill counts from up high only, as any long shot.
+The walkway's shape is read from the game once the mark stands on it; if it cannot be read
+(vise.log says "loose"), everyone walks about near one point instead.
+
+STORY MODE (the chain): one story, played in order, from the bottom of a chain of money,
+blackmail and protection to the top. The app shows it as a ladder of the chapters made so far,
+each one decrypted when you cut the one below it. Each chapter keeps your best run as up to three
+marks (done, professional, silent assassin), and COLD BLOODED if you earned it. The story
+plays like any contract (the same disguises, bodyguards and pay), with the Cicada's texts
+along the way. Chapters also count for your record and rank.
+
+The chapters: 1 THE COURIER (the rooftop bar of Effluvia), 2 THE PATRON (the long shot from
+the helipad of Maven Residences), 3 CARTEL MESSAGE (the mansion: the boss and his tiger) and
+4 THE FINANCIER (the party on his yacht). Chapters 2 to 4 were contracts: they moved to STORY
+MODE, and whatever you had done of them stays done. MANSIONS is no longer a kind of contract,
+since its one house is chapter 3 now.
+
+Chapter 1, the courier ("A courier with a habit", $15,000, 30 minutes): a courier who carries
+uncut stones drinks every night at the rooftop bar of Effluvia, with one bodyguard, two of
+security and a crowd of ten. First get a parachute from Ammu-Nation (it is the one quick way
+off that roof): the nearest one is marked, with the pink route going there. If the cash you carry
+there is under $1,000, the Cicada fronts the rest, and it comes off your fee. Then go up to
+the bar. He keeps a round there like the mansion's boss. Once he knows (the bar goes loud, his
+bodyguard draws, or you aim at him from within about 30 m) he does not run, there is nowhere
+to go: he is scared and puts his hands up where he stands. Face to face with him (within about
+3.5 m) he goes down and begs; what he says is the objective line. Kill him then for the COLD
+BLOODED bonus (+10%). The roof is read when you come within about 170 m.
+
+Every contract's area (the pink circle on the map) has the game's route going to it, in pink.
+A waypoint of your own takes over while you have one; once you clear it or reach it, the pink
+route to the contract comes back. It is gone when the contract ends.
 
 WHAT IT STANDS ON, AND WHAT IT CANNOT DO
 ----------------------------------------
@@ -362,15 +424,18 @@ FILES
   scripts\lib\contractor_font.luau     the letters the app is drawn with
   scripts\lib\contractor_files.luau    every file, of every kind
   scripts\lib\contractor_snipe.luau    the long shots: the nest, the mark below it, the shot
+  scripts\lib\contractor_stage.luau    a long shot at a place chosen by hand: the helipad and the walkway
   scripts\lib\contractor_yacht.luau    work at sea: the yacht, its decks, the party, going loud; the chases
   scripts\lib\contractor_kit.luau      what the agency gives you: the boat, the inside man, the intel
   scripts\lib\contractor_tile.luau     the app's tile on the phone's home screen
   scripts\lib\contractor_carlist.luau  the app's list in a vehicle, which leaves you the driving
   scripts\lib\contractor_stealth.luau  who sees what: view cones, walls, bushes
   scripts\lib\contractor_mansion.luau  the mansion: reading the house, its people, the tiger
+  scripts\lib\contractor_routine.luau  people who keep a routine: the boss's day, the guards' beats
   scripts\contractor_moves.luau        the quiet moves: ASSASSINATE, the whistle, the coin, hiding a body
   scripts\lib\contractor_screen.luau   the app's pages and the drawing into the phone
   scripts\lib\contractor_crew.luau     the marks, bodyguards, crews and cars it makes
+  scripts\lib\contractor_story.luau    the story's named characters, never assassinated or marked
   scripts\lib\contractor_rank.luau     the ratings and the ranks
   scripts\lib\contractor_icon.png      the app's tile on the phone's home screen
   plugins\contractor-dress.asi         puts a body's clothes on you (Lucia and Jason)

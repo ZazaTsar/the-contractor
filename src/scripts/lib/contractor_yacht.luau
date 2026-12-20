@@ -82,8 +82,8 @@ local C = {
 	spot_you = 90,      -- once locked on, they see you coming within this many metres
 	lose = 450,         -- metres ahead of you the mark gets away at (once running)
 	reseat_for = 30,    -- seconds after the boats set out anyone out of their seat is put back
-	-- Every contract (M.guide): the game's own objective line at the bottom of the screen. (Your
-	-- own map waypoint is never touched: the way there is the gold marker and the satnav path.)
+	-- Every contract (M.guide): the game's own objective line at the bottom of the screen, and the
+	-- pink route to the contract's circle (a waypoint of your own takes over until it is gone).
 	objective = true,
 	-- The way there (M.route): the game's own mission route in gold. OFF, and leave it off: on this
 	-- game (1.0.2.1 under VODKA) PATH::_STOP_ROUTE_IN_GPS_SLOT and VISE::_START_GPS_ROUTE fault
@@ -122,6 +122,8 @@ local KIT = require("contractor_kit")
 local TAG = "contractor: yacht: "
 local CREW = require("contractor_crew")
 local MANSION = require("contractor_mansion")   -- the mansion levels, run from here (kind "mansion")
+local BARGE = require("contractor_barge")       -- the party barge, run from here (a sea file with barge = true)
+local STAGE = require("contractor_stage")       -- long shots at places chosen by hand (a file with stage = ...)
 local M = { C = C, SPOTS = SPOTS }
 
 local function log(text)
@@ -141,10 +143,14 @@ end
 
 -- Where a sea file's work is (nil for any other file).
 function M.at(c, _px, _py)
-	if c.kind == "mansion" then
+	if c.stage then
+		return STAGE.at(c)   -- (a long shot at a place chosen by hand: its street door)
+	elseif c.kind == "mansion" then
 		return MANSION.at(c)
 	elseif c.kind ~= "yacht" then
 		return nil
+	elseif c.barge then
+		return BARGE.at(c)
 	end
 	local s = SPOTS[c.spot or 1] or SPOTS[1]
 	return s.x, s.y, 1.0
@@ -1189,8 +1195,12 @@ function M.tick(job, player, clock, sms, wanted, here_x, here_y)
 	local c = job.c
 	if c.kind == "mansion" then
 		return MANSION.tick(job, player, clock, sms, wanted, here_x, here_y)
+	elseif c.stage then
+		return STAGE.void(job)
 	elseif c.kind ~= "yacht" then
 		return nil
+	elseif c.barge then
+		return BARGE.tick(job, player, clock, sms, wanted, here_x, here_y)
 	end
 	local s = job.sea
 	if s == nil then
@@ -1257,6 +1267,9 @@ local function show(text)
 	end
 end
 local function goal(job, line, line2)
+	if job.tip ~= nil then
+		return job.tip   -- (what a button does here and now: the barge's "hold to tie up")
+	end
 	local t = string.gsub(line or "", ": %d.*$", "")
 	t = string.gsub(t, "^Get clear$", "Get clear of the body")
 	if t == "Go to the marked area" then
@@ -1328,6 +1341,10 @@ local function route_watch()
 end
 
 function M.guide(job, line, line2)
+	-- The route to the pink circle (lib\contractor_crew.luau): job.route { blip, x, y } when a level
+	-- marks a place of its own (a shop), else the area's circle.
+	local r = job ~= nil and (job.route or (job.blip_area and { job.blip_area, job.x, job.y })) or nil
+	pcall(CREW.route, r and r[1], r and r[2], r and r[3], now())
 	local text = job ~= nil and C.objective and goal(job, line, line2) or nil
 	if text ~= G.text then
 		G.text = text
@@ -1337,6 +1354,9 @@ function M.guide(job, line, line2)
 	if job == nil then
 		route_off()
 		pcall(KIT.stop)
+		pcall(MANSION.off)
+		pcall(BARGE.off)
+		pcall(BARGE.sweep)
 	else
 		route_watch()
 	end

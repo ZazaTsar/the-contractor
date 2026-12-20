@@ -38,6 +38,7 @@ S.C = {
 	eye = 0.6,         -- metres above a person's middle their eyes are,
 	chest = 0.25,      -- and the point on you they look for
 	low = 0.15,        -- and on a body lying down
+	prone = 0.5,       -- of the distance you are seen from when you lie prone (and the point looked for is the low one)
 	solid = 19,        -- the game's ray: the map, vehicles and objects (1 + 2 + 16),
 	foliage = 256,     -- and its foliage
 	leaf_reach = 2.5,  -- metres round a spot leaves are looked for in,
@@ -132,13 +133,15 @@ function S.stats()
 end
 
 local clock = 0
-local kept, leafy = {}, {}
+local kept, leafy, lies = {}, {}, {}
 function S.tick(dt)
 	clock += dt
+	S.now = clock
 	if clock > (S.swept or 0) + 5 then
 		S.swept = clock
 		table.clear(kept)
 		table.clear(leafy)
+		table.clear(lies)
 	end
 end
 -- Whether `t`, standing at x, y, z, has leaves round them (asked once for all who look at them).
@@ -151,6 +154,23 @@ function S.in_leaves(t, x, y, z)
 	return e[2]
 end
 
+-- Loud music (a party barge's: lib\contractor_barge.luau sets S.muffle = { x, y, r, t } and keeps
+-- t ahead of S.now while it plays): a watcher within r of it does not hear running steps.
+function S.muffled(x, y)
+	local m = S.muffle
+	return m ~= nil and (S.now or 0) < m.t and (x - m.x) ^ 2 + (y - m.y) ^ 2 <= m.r ^ 2
+end
+-- Whether `t` lies prone (the game's stance count: 0 standing, 1 crouching, 2 prone).
+local function lying(t)
+	local m = lies[t]
+	if m ~= nil and clock < m.t then
+		return m.v
+	end
+	local ok, r = pcall(N, "PED::_GET_PED_MODE", "h->i32", t)
+	local v = ok and r == 2
+	lies[t] = { t = clock + C.keep, v = v }
+	return v
+end
 -- Whether watcher `w` sees `t`. `body`: `t` is someone lying down (still, low). Returns whether,
 -- and why not ("far", "behind", "wall", "leaves") or how ("seen", "heard", "touch").
 local function look(w, t, body)
@@ -162,7 +182,8 @@ local function look(w, t, body)
 	local d = math.sqrt((tx - wx) ^ 2 + (ty - wy) ^ 2 + (tz - wz) ^ 2)
 	local v = body and 0 or speed(t)
 	local running, slow = v > C.run_speed, v < C.slow_speed
-	local far = body and C.body or C.far * (running and C.fast or (slow and C.slow or 1))
+	local prone = not body and lying(t)
+	local far = body and C.body or C.far * (running and C.fast or (slow and C.slow or 1)) * (prone and C.prone or 1)
 	if d > math.max(far, C.hear_run) then
 		return false, "far"
 	end
@@ -174,7 +195,7 @@ local function look(w, t, body)
 			if d > C.body_touch then
 				return false, "behind"
 			end
-		elseif running and d <= C.hear_run then
+		elseif running and d <= C.hear_run and not S.muffled(wx, wy) then
 			how = "heard"
 		elseif not slow and d <= C.touch then
 			how = "touch"
@@ -187,7 +208,7 @@ local function look(w, t, body)
 	if how == "heard" or how == "touch" then
 		return true, how
 	end
-	local ez, lz = wz + C.eye, tz + (body and C.low or C.chest)
+	local ez, lz = wz + C.eye, tz + ((body or prone) and C.low or C.chest)
 	local wall = S.ray(wx, wy, ez, tx, ty, lz, C.solid)
 	if wall == nil then
 		-- No ray: the game's own answer, as before.

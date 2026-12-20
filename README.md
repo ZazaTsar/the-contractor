@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%208-eafff2?style=for-the-badge" alt="Version 2.0 beta 8">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%209-eafff2?style=for-the-badge" alt="Version 2.0 beta 9">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -34,6 +34,18 @@ Then you get paid, into Buckme, and **rated**.
 
 ## Features
 
+### 📖 STORY MODE, new in beta 9
+One story, played in order, from the bottom of a chain of money, blackmail and protection to the top. The app shows it as a ladder: each chapter is decrypted once you cut the one below it, with its own dossier and the Cicada's texts along the way.
+
+| | |
+|---|---|
+| **1 · THE COURIER** | A courier drinks every night on the rooftop bar of Effluvia. Get a parachute first. Face to face he begs; kill him then for **COLD BLOODED**. |
+| **2 · THE PATRON** | One shot from the helipad of Maven Residences, into a crowd 250 m below. |
+| **3 · CARTEL MESSAGE** | The mansion: a cartel boss who keeps his routine, his guards on their beats, and his tiger. |
+| **4 · THE FINANCIER** | His party on a superyacht. Blend in, or don't. |
+
+More chapters are coming soon.
+
 ### 🎯 Six kinds of work
 | | |
 |---|---|
@@ -58,8 +70,10 @@ Then you get paid, into Buckme, and **rated**.
 - **Guards see for themselves.** They see well ahead, less to the sides and nothing behind them. Walls, cars and anything solid block their view. Stand still or walk slowly and you are seen from less far; run and you are seen from further, and heard from behind.
 - **Bushes hide you, and the bodies.** With leaves round you nobody sees you unless they are right on top of you. Low hedges count too (beta 7). Pick a body up the game's own way, carry it into bushes and put it down there, or drop it in water (beta 7), and nobody finds it.
 - **Lures.** On a contract, **H** whistles a guard over to where you stood, and **J** throws a coin for the nearest guard to go and look at.
-- **A mansion to clear.** "A message to the cartel": a cartel boss at home, his bodyguards, armed guards round the grounds, a pool party, and his tiger loose in the house. The job is the boss and the tiger, both.
+- **A mansion to clear.** "A message to the cartel": a cartel boss at home, his bodyguards, armed guards round the grounds, a pool party, and his tiger. The job is the boss and the tiger, both. Since beta 9 it is chapter 3 of the story.
 - **The app while you drive.** In a vehicle the app keeps its own list and leaves you the steering and the pedals.
+- **Prone** (beta 9). Lie down and crawl, and keep a gun in your hands. Lying down, you are seen from half as far.
+- **A detection meter** (beta 9) under the compass while guards notice you.
 
 ### 🛡️ Marks with real protection
 - **One to three armoured bodyguards** on the bigger files. They warn you off, close ranks, and turn on you while the mark runs.
@@ -99,7 +113,7 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 ## Install in one minute
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.8.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.9.zip`** from **[Releases](../../releases)** and unzip it anywhere.
 3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
 4. Start the game as usual.
 
@@ -147,11 +161,13 @@ Open an **[issue](../../issues/new/choose)** and attach **`vise.log`**, which si
 
 **The Contractor by ZazaTsar** © 2026 ZazaTsar. **Free and open source** under the [GNU GPL v3.0 only](LICENSE), with [additional terms](ADDITIONAL-TERMS.md).
 
-The full source is in this repository: the scripts in [`src/scripts`](src/scripts), the two plugins' C code in [`src/plugins`](src/plugins), and the installer in [`installer`](installer). [SOURCE.md](SOURCE.md) explains what each file in the download is, what the plugins do, how to build them, and the checksums to check a download against.
+The full source is in this repository: the scripts in [`src/scripts`](src/scripts), the three plugins' C code in [`src/plugins`](src/plugins), and the installer in [`installer`](installer). [SOURCE.md](SOURCE.md) explains what each file in the download is, what the plugins do, how to build them, and the checksums to check a download against.
 
 You may share, study and change it. If you publish a changed version, it must stay under the same licence with its source, keep the credit "Based on The Contractor by ZazaTsar", say clearly that it is changed, and use **its own name and logo** (not "The Contractor by ZazaTsar", "ZazaTsar" or the cicada). The website, screenshots and videos are not under the GPL: all rights reserved. Full wording: [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md).
 
 - **VISE** (the VI Script Extender) and **Luau**: MIT licence, included in the download.
+- **Bug fixes in beta 9:** sent in by **rune**. Thank you.
+- **Prone:** from **worldsmith by worldsmithh**, in **Zyder**'s prone edition (GPL-3.0-or-later). Notice: [licenses/WORLDSMITH-NOTICE.md](licenses/WORLDSMITH-NOTICE.md).
 - **Whole looks:** the method of putting a person's whole look on the player is credited to **KLVS and Z-ROX** and to **Modmee**. Modmee is not needed for this mod.
 - **contractor-helper.bin** is the Drug Dealer mod's helper plugin (`drug-inv.asi`) under another file name, and belongs to that mod's author.
 - **VODKA** by skuza (GPL-3.0-or-later). None of it is bundled here.

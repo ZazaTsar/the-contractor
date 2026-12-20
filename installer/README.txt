@@ -1,12 +1,15 @@
 ZAZATSAR HITMAN MOD (BETA) for GTA VI, on VODKA
 ===============================================
-Hit contracts from the Contractor, an app on the game's phone: hits, stealth, kidnappings &
-interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay into Buckme, and
-disguises taken from a body. This folder installs it on VODKA
+Hit contracts from the Contractor, an app on the game's phone: a story mode, hits, stealth,
+kidnappings & interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay
+into Buckme, and disguises taken from a body. This folder installs it on VODKA
 (https://github.com/skuza-oss/vodka).
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 8 (17 December 2026):
-one fix, for a disguise that left you undressed (see "WHAT IS NEW IN BETA 8"). Beta 7 made it
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 9 (20 December 2026):
+STORY MODE, four chapters played in order; the courier on the rooftop of Effluvia; a long shot
+from a helipad; a party barge; lying prone with a gun; a pink route to every contract; and the
+bug fixes sent in by rune (see "WHAT IS NEW IN BETA 9"). Beta 8 fixed a disguise that left you
+undressed (see "WHAT IS NEW IN BETA 8"). Beta 7 made it
 install beside the Drug Dealer mod without the two sharing a file, made low hedges hide you,
 let bodies go in the water, and moved the mansion to a house that stays open (see "WHAT IS
 NEW IN BETA 7"). Beta 6 was the stealth update: ASSASSINATE from behind, guards who see and hear
@@ -28,6 +31,52 @@ WHAT YOU NEED
     and if you have that mod, the two now sit side by side: neither touches the other's files.
   * Install: close the game, double-click Install.cmd, start the game as you always do. In the
     game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+
+
+WHAT IS NEW IN BETA 9: STORY MODE
+---------------------------------
+  * STORY MODE, the first row of the app. One story, played in order, from the bottom of a
+    chain of money, blackmail and protection to the top. The app shows it as a ladder: each
+    chapter is decrypted once you cut the one below it, with a dossier and the Cicada's texts
+    along the way. Each chapter keeps your best run (done, professional, silent assassin).
+      1 THE COURIER     the rooftop bar of Effluvia (new)
+      2 THE PATRON      a long shot from the helipad of Maven Residences (new)
+      3 CARTEL MESSAGE  the mansion: the boss and his tiger
+      4 THE FINANCIER   the party on his yacht
+    More chapters are coming. The mansion and the yacht party moved into the story; whatever
+    you had done of them stays done. MANSIONS is no longer a kind of contract.
+  * Chapter 1, the courier: he drinks every night on the rooftop of Effluvia with a bodyguard,
+    security and a crowd. Get a parachute from Ammu-Nation first: that roof has one quick way
+    down. Once he knows you are there he does not run, there is nowhere to go: he is scared
+    and puts his hands up. Face to face he goes down on his knees and begs. Kill him then for
+    the COLD BLOODED bonus (+10%).
+  * Chapter 2, the patron: from the helipad on the roof of Maven Residences, a long shot at a
+    crowd walking by the concert hall, about 250 m below. The mark has the contract's marker
+    over him. Hit somebody else and it costs a quarter of the pay, and they all run.
+  * The mansion's boss keeps a routine (his office, the pool, a quiet spot, a back room) with
+    a bodyguard on his heels, and every second guard walks a beat. A found body stops it all.
+  * THE SHOWMAN (AT SEA): his car show on a party barge on the waterways, with music, supercars,
+    SUVs with product in the boots, and a jetski for you. New and rough: see KNOWN ISSUES.
+  * Prone: F3, or the right stick pressed in with D-pad down, lies you down; the same again
+    gets you up. Crawl with the stick. Lying, you are seen from half as far and low walls hide
+    you, and with plugins\contractor-prone.asi a gun stays in your hands. prone_key and
+    prone_pad in CONFIG at the top of scripts\contractor_moves.luau. From worldsmith by
+    worldsmithh, in Zyder's prone edition (see SOURCE AND CREDITS).
+  * A pink route to every contract's area (the pink circle on the map), instead of the white
+    waypoint that went away whenever you set one of your own. A waypoint of your own takes over
+    while you have it; clear it or reach it and the pink route comes back.
+  * A detection meter at the top of the screen, under the compass, fills while a contract's
+    guards see you where you should not be or grow suspicious. Full, they draw.
+  * Swimwear counts as a guest's at any pool or boat party, your own bikini or trunks too
+    (SWIMWEAR on screen). A guard who sees you up close still works out nobody let you in.
+  * Bug fixes and changes sent in by rune, merged and checked:
+      - ASSASSINATE no longer shows through walls, doors or cars, nor where the game does not
+        let you take out a weapon, nor on the story's named characters or the people the
+        game's own missions put in place (the people the mod makes always count). CONFIG in
+        contractor_moves.luau has a switch for each: walls, no_weapons, story.
+      - MORE has DISGUISE TIP: switch off the note that names the key for taking someone's
+        clothes (the key still works). It is kept for the next game.
+      - The MORE page is drawn tighter, and words fit their rows.
 
 
 WHAT IS NEW IN BETA 8
@@ -220,6 +269,7 @@ Everything in the "files" folder, as it is:
                                            so the two mods never share a file (see below)
   plugins\contractor-pay.asi               the Contractor's own plugin: the pay into Buckme
   plugins\contractor-dress.asi             and the one that puts a body's clothes on you
+  plugins\contractor-prone.asi             and the one that lets you keep and use a gun lying down
   scripts\contractor.luau                  the mod (its settings are at the top)
   scripts\contractor_cover.luau            cover and clothes from a body
   scripts\contractor_moves.luau            the quiet moves: ASSASSINATE, the whistle, the coin,
@@ -227,7 +277,9 @@ Everything in the "files" folder, as it is:
   scripts\lib\contractor_*.luau            its screen and letters, its files, the long shots,
                                            the people it makes, the ratings, the work at sea,
                                            the agency kit, the phone tile, who sees what, the
-                                           mansion, the app's list in a vehicle
+                                           mansion, the app's list in a vehicle, the story,
+                                           the routines, prone, the helipad, the barge
+  scripts\lib\contractor_party.wav         the barge's music (made for the mod)
   scripts\contractor.readme.txt            how it plays, what it stands on
 
 and contractor-install.json, the list Uninstall.cmd works from. Nothing of VODKA's own is
@@ -293,8 +345,14 @@ KNOWN ISSUES
 ------------
   * ASSASSINATE: the game plays its grab from behind and then they drop; there is no finishing
     move of its own yet.
-  * The mansion is new and has only been run offline. If the house cannot be read when you
-    get there, the contract is void at no cost: send the "mansion:" lines of vise.log.
+  * The mansion: if the house cannot be read when you get there, the contract is void at no
+    cost: send the "mansion:" lines of vise.log.
+  * THE SHOWMAN (the barge) is new and rough: the barge can run aground on its way down the
+    waterway, and the game may put its own cargo on the deck. If the deck cannot be cleared
+    the contract is void at no cost.
+  * Chapter 1: no Ammu-Nation is marked on the map yet. The objective tells you to get a
+    parachute; buy one at any Ammu-Nation before you go up.
+  * Prone: aiming and firing lying down are new; moving while aiming does not work.
   * Yacht parties: the game only loads a yacht's full shape when you are close, so from far off
     the party can look as if it stands above the yacht; within about 130 m it is read again and
     everyone is put on the decks. Tell us if anyone still floats (send vise.log).
@@ -323,7 +381,8 @@ SOURCE AND CREDITS
 ------------------
 The Contractor by ZazaTsar (c) 2026 ZazaTsar. Free and open source under the GNU General
 Public License v3.0 only (LICENSE.txt), with the additional terms in ADDITIONAL-TERMS.txt: the
-mod's scripts, its plugins (contractor-pay.asi, contractor-dress.asi), installer and pictures.
+mod's scripts, its plugins (contractor-pay.asi, contractor-dress.asi, contractor-prone.asi),
+installer and pictures.
 Source code, and how to build every file of ours from it:
 https://github.com/ZazaTsar/the-contractor . You may share and change it; changed copies must
 stay under the same licence with their source, keep the credit "Based on The Contractor by
@@ -331,6 +390,13 @@ ZazaTsar", say they are changed, and use their own name and logo.
   * VISE, the VI Script Extender, and Luau: MIT licence, texts in files\licenses. The VISE
     helper libraries in scripts\lib (game_ui, vise_helpers and the other *_helpers) are VISE's.
   * The VISE UI kit in scripts\lib (ui_kit_draw, ui_kit_font, ui_kit_atlas.png) is VISE's too.
+  * Bug fixes in beta 9 (ASSASSINATE's checks, DISGUISE TIP, the named characters list, the
+    MORE page): sent in by rune. Thank you.
+  * Prone, and firing while prone (scripts\lib\contractor_prone.luau, contractor-prone.asi):
+    from worldsmith by worldsmithh, in Zyder's prone edition of it (GPL-3.0-or-later):
+    the game's stance call, the way down and up, the timings and the three places in the
+    game's code that keep a gun out of a lying person's hands. Written anew for VISE. Its
+    notice is files\licenses\WORLDSMITH-NOTICE.md and stays with every copy.
   * Whole looks (contractor-dress.asi): the method of putting a person's whole look on the
     player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.
   * contractor-helper.bin is the Drug Dealer mod's plugin, drug-inv.asi, and belongs to that
