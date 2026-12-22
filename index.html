@@ -234,7 +234,7 @@ h4.ic{display:flex;align-items:center;gap:12px}
   </ul>
   <a class="get js-download" href="#download">Download beta</a>
 </nav>
-<div class="beta-strip">EARLY BETA &middot; v2.0 beta 9 &middot; open source &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
+<div class="beta-strip">EARLY BETA &middot; v2.0 beta 9.1 &middot; open source &middot; playable now, more to come soon &middot; <a href="#beta">read what that means</a></div>
 
 <header class="hero">
   <img src="img/hero-yacht.jpg" width="1920" height="1026" alt="A white superyacht at anchor off Vice City's beach, the player's speedboat alongside. The message at top left reads: CONTRACTOR: You're close. Enzo Reyes is around here. Give me a moment to spot them.">
@@ -534,8 +534,8 @@ h4.ic{display:flex;align-items:center;gap:12px}
   <div class="wrap">
     <span class="label">Out of character</span>
     <h2 id="h-download">Download and install</h2>
-    <div class="warnbox"><p><b>Early beta (v2.0 beta 9).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
-    <p><a class="js-download" href="#download"><b>Download The-Contractor-by-ZazaTsar-v2.0-beta.9.zip</b></a> from the Releases page.</p>
+    <div class="warnbox"><p><b>Early beta (v2.0 beta 9.1).</b> Fully playable, still being tested, and more is coming soon. Please <a class="js-issues" href="#download">report bugs</a> with your <code>vise.log</code>.</p></div>
+    <p><a class="js-download" href="#download"><b>Download The-Contractor-by-ZazaTsar-v2.0-beta.9.1.zip</b></a> from the Releases page.</p>
     <h3>What you need</h3>
     <ul>
       <li>GTA VI (build 1.0.2.1) running on PC through <a href="https://github.com/skuza-oss/vodka">VODKA</a>.</li>
@@ -544,16 +544,17 @@ h4.ic{display:flex;align-items:center;gap:12px}
     <h3>Install</h3>
     <ol>
       <li>Close the game.</li>
-      <li>Unzip the download anywhere and double-click <code>Install.cmd</code>. It finds VODKA by itself, or asks where <code>vodka.exe</code> is.</li>
+      <li>Unzip the download anywhere and open the folder <code>vodka.exe</code> is in (with the AmericasLauncher: <code>%LOCALAPPDATA%\AmericasLauncher\sources\vodka\target\release</code>).</li>
+      <li>Copy everything inside <code>1 - VISE</code> into it (skip this if you already have VISE), then everything inside <code>2 - The Contractor</code>, and say yes to merging and replacing. Coming from beta 9 or older, delete <code>plugins\contractor-helper.bin</code>.</li>
       <li>Start the game as usual. Take your phone out (Up arrow or D-pad up), then pick the cicada tile, or press <b>RB</b> (<b>Q</b>).</li>
     </ol>
-    <p>To uninstall, close the game and double-click <code>Uninstall.cmd</code>. Nothing of VODKA's is changed and nothing goes into the game folder.</p>
+    <p>Nothing in the zip runs by itself: there is no installer. To uninstall, close the game and delete the Contractor's files (the list is in <code>README.txt</code>). Nothing of VODKA's is changed and nothing goes into the game folder.</p>
     <h3>Credits and terms</h3>
     <p>The Contractor by ZazaTsar &copy; 2026 ZazaTsar. Free and open source under the GNU General Public License v3.0 only, with additional terms. The full source, what every file in the download is, and how to build and check it are on <a class="js-repo" href="#download">GitHub</a>. You may share, study and change it. A changed version you publish stays under the same licence with its source, keeps the credit &ldquo;Based on The Contractor by ZazaTsar&rdquo;, says it is changed, and uses its own name and logo. This website, its screenshots and videos are not under the GPL: all rights reserved.</p>
     <ul>
       <li>VISE, the VI Script Extender, and Luau: MIT licence, included in the download.</li>
       <li>Whole looks: the method of putting a person's whole look on the player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.</li>
-      <li><code>contractor-helper.bin</code> is the Drug Dealer mod's helper plugin (<code>drug-inv.asi</code>) under another file name, and belongs to that mod's author.</li>
+      <li><code>contractor-helper.dll</code> is the Drug Dealer mod's helper plugin (<code>drug-inv.asi</code>) under another file name, and belongs to that mod's author.</li>
       <li>VODKA by skuza (GPL-3.0-or-later). None of it is bundled.</li>
     </ul>
     <p>A fan-made mod. Not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or IO Interactive. All trademarks belong to their owners.</p>

@@ -139,7 +139,7 @@ function Install([string]$target) {
         $written.Add(@{ path = $rel; sha256 = $new })
     }
     # The helper plugin. Earlier Contractors put it in as plugins\drug-inv.asi, which is the Drug Dealer mod's own
-    # file name; now it is plugins\contractor-helper.bin and that file is never written or removed again. One left
+    # file name; now it is plugins\contractor-helper.dll and that file is never written or removed again. One left
     # by an earlier Contractor is taken away only if it is still the file we wrote and that mod is not installed.
     $legacy = 'plugins\drug-inv.asi'
     $legacyPath = Join-Path $target $legacy
@@ -148,7 +148,7 @@ function Install([string]$target) {
         $drugMod = Test-Path -LiteralPath (Join-Path $target 'scripts\drug_dealer.luau')
         if ($ours.ContainsKey($legacy) -and -not $drugMod -and (Hash $legacyPath) -eq $ours[$legacy]) {
             Remove-Item -LiteralPath $legacyPath -Force
-            $legacyNote = '  Removed plugins\drug-inv.asi, which an earlier Contractor put there: the helper is now plugins\contractor-helper.bin.'
+            $legacyNote = '  Removed plugins\drug-inv.asi, which an earlier Contractor put there: the helper is now plugins\contractor-helper.dll.'
         } else {
             $legacyNote = '  The Drug Dealer mod''s plugins\drug-inv.asi is there and is not touched: the Contractor uses it while it is (contractor-pay.log says).'
         }

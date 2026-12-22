@@ -386,13 +386,13 @@ static void *target(const uint8_t *fn, int off)
 // ---- The helper plugin ---------------------------------------------------------------------------
 // The Contractor's scripts ask a helper plugin for the phone's screen, the controller, the satnav
 // route and cash ("drug_menu:" and "drug_dealer:" lines in vise.log). That helper is the Drug Dealer
-// mod's plugin, drug-inv.asi. The Contractor brings its own copy as contractor-helper.bin, a name
+// mod's plugin, drug-inv.asi. The Contractor brings its own copy as contractor-helper.dll, a name
 // VISE does not load by itself, so that neither mod ever writes or removes the other's file.
 // Only one copy may run (two would each pay and each take the controller). So: when the Drug
 // Dealer mod's drug-inv.asi is in the plugins folder, VISE loads that one and ours stays on the
 // disk; when it is not, this plugin loads ours and hands it VISE's start-up call, which VISE
 // makes to every plugin through the export vise_plugin_init (VISE's vise.h, plugin ABI 1).
-#define HELPER_OWN L"contractor-helper.bin"
+#define HELPER_OWN L"contractor-helper.dll"
 #define HELPER_THEIRS L"drug-inv.asi"
 struct vise_view { const char *data; size_t len; };
 struct vise_info { uint32_t size; uint16_t abi_major, abi_minor; struct vise_view name, version, author; };
@@ -404,18 +404,18 @@ __declspec(dllexport) uint32_t __cdecl vise_plugin_init(const void *host, struct
     wchar_t path[MAX_PATH];
     _snwprintf(path, MAX_PATH, L"%ls" HELPER_THEIRS, g_plug);
     if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) {
-        say("helper: the Drug Dealer mod's drug-inv.asi is in the plugins folder: that one is used (contractor-helper.bin is not loaded)");
+        say("helper: the Drug Dealer mod's drug-inv.asi is in the plugins folder: that one is used (contractor-helper.dll is not loaded)");
     } else {
         _snwprintf(path, MAX_PATH, L"%ls" HELPER_OWN, g_plug);
         g_helper = LoadLibraryW(path);
         vise_entry entry = g_helper ? (vise_entry)(void *)GetProcAddress(g_helper, "vise_plugin_init") : NULL;
         if (entry) {
             uint32_t r = entry(host, info);  // the helper fills in the plugin's name for VISE
-            say("helper: contractor-helper.bin loaded and started (there is no drug-inv.asi in the plugins folder): answer %u", r);
+            say("helper: contractor-helper.dll loaded and started (there is no drug-inv.asi in the plugins folder): answer %u", r);
             if (r == 0)
                 return 0;
         } else {
-            say("helper: contractor-helper.bin could not be loaded (error %lu): the app's screen stays blank and the controller is not read",
+            say("helper: contractor-helper.dll could not be loaded (error %lu): the app's screen stays blank and the controller is not read",
                 GetLastError());
         }
     }

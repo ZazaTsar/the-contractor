@@ -2,10 +2,12 @@ ZAZATSAR HITMAN MOD (BETA) for GTA VI, on VODKA
 ===============================================
 Hit contracts from the Contractor, an app on the game's phone: a story mode, hits, stealth,
 kidnappings & interrogations, long shots, drive-bys, yacht parties and speedboat chases, pay
-into Buckme, and disguises taken from a body. This folder installs it on VODKA
-(https://github.com/skuza-oss/vodka).
+into Buckme, and disguises taken from a body. For VODKA (https://github.com/skuza-oss/vodka).
+Nothing in this zip runs by itself: you copy two folders, see "INSTALL" below.
 
-Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 9 (20 December 2026):
+Game build 1.0.2.1. Put together against VODKA v0.6.3. Version 2.0 beta 9.1 (21 December
+2026) is beta 9 packed again, with the same game: no installer any more (you copy the files
+yourself) and the helper plugin is now plugins\contractor-helper.dll. Beta 9 (20 December 2026):
 STORY MODE, four chapters played in order; the courier on the rooftop of Effluvia; a long shot
 from a helipad; a party barge; lying prone with a gun; a pink route to every contract; and the
 bug fixes sent in by rune (see "WHAT IS NEW IN BETA 9"). Beta 8 fixed a disguise that left you
@@ -26,11 +28,11 @@ debrief. A BETA: see "KNOWN ISSUES" below, and send vise.log with any report.
 WHAT YOU NEED
 -------------
   * GTA VI (build 1.0.2.1) running on PC through VODKA. That is all: everything else the mod
-    uses (the VISE script extender, its plugins, the scripts) is in this folder, and
-    Install.cmd puts it beside vodka.exe. You do not need the Drug Dealer mod or anything else,
-    and if you have that mod, the two now sit side by side: neither touches the other's files.
-  * Install: close the game, double-click Install.cmd, start the game as you always do. In the
-    game: phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
+    uses (the VISE script extender, its plugins, the scripts) is in this zip. You do not need
+    the Drug Dealer mod or anything else, and if you have that mod, the two sit side by side:
+    neither touches the other's files.
+  * Install: copy the two folders' contents beside vodka.exe (see "INSTALL"). In the game:
+    phone out (Up arrow / D-pad up), then RB (Q) for the Contractor app.
 
 
 WHAT IS NEW IN BETA 9: STORY MODE
@@ -99,7 +101,7 @@ WHAT IS NEW IN BETA 7
 ---------------------
   * Beside the Drug Dealer mod. Earlier betas installed their helper plugin as
     plugins\drug-inv.asi, which is that mod's own file name, so installing or removing one mod
-    could change or break the other. The Contractor's copy is now plugins\contractor-helper.bin
+    could change or break the other. The Contractor's copy is now plugins\contractor-helper.dll
     and its installer never writes or removes drug-inv.asi again. With the Drug Dealer mod
     installed, its plugin serves both mods; without it, the Contractor starts its own copy.
     contractor-pay.log (beside vodka.exe) says which, on a line starting "helper:".
@@ -242,28 +244,42 @@ WHAT IS NEW IN VERSION 2
 INSTALL
 -------
 1. Close the game.
-2. Double-click Install.cmd.
-   It finds VODKA (the AmericasLauncher's copy, or an installed one). If it cannot, it asks for
-   the folder vodka.exe is in; you can also drag that folder onto Install.cmd.
-3. Start the game the way you always do.
+2. Open the folder vodka.exe is in. With the AmericasLauncher it is
+     %LOCALAPPDATA%\AmericasLauncher\sources\vodka\target\release
+   (paste that into the address bar of a File Explorer window and press Enter).
+3. Folder "1 - VISE": copy everything INSIDE it into that folder. Skip this step if you
+   already have VISE 0.5.0 or newer there (vise_core.dll beside vodka.exe): yours stays.
+   If another mod already has an xinput1_4.dll there that is not VISE's, stop: VISE loads the
+   same way and only one of them can.
+4. Folder "2 - The Contractor": copy everything INSIDE it into that same folder. Say yes when
+   Windows asks to merge the folders (plugins, scripts, licenses) and to replace files.
+   If you changed CONFIG at the top of a contractor script, keep a copy of it first.
+5. Updating from beta 9 or older: delete plugins\contractor-helper.bin (the helper's old
+   name; it is now contractor-helper.dll). From beta 6 or older, delete plugins\drug-inv.asi
+   too, unless you have the Drug Dealer mod (then that file is the mod's own: leave it).
+6. Start the game the way you always do.
+
+Your progress is kept: it is in scripts\.data, which this zip does not touch.
+VISE loads no script at all if scripts\ (beside vodka.exe) holds more than 8 .luau files: the
+Contractor puts 3 there.
 
 In the game: take the phone out (Up arrow, or D-pad up), then choose the Contractor's cicada
 tile among the phone's apps, or press RB (Q, or mouse button 5).
 How it plays is in files\scripts\contractor.readme.txt (after the install: scripts\ beside
 vodka.exe).
 
-If VODKA is updated and the mod stops showing, run Install.cmd again: it puts back what is
-missing and leaves your progress and settings alone.
+If VODKA is updated and the mod stops showing, copy the two folders again: your progress
+stays.
 
 
-WHAT IT PUTS BESIDE vodka.exe
------------------------------
-Everything in the "files" folder, as it is:
+WHAT GOES BESIDE vodka.exe
+--------------------------
+"1 - VISE" is the first three rows; "2 - The Contractor" is the rest:
 
   xinput1_4.dll, vise_core.dll, vise.ini   VISE 0.5.0, the script extender (MIT licence). VODKA
   profiles\, licenses\                     loads xinput1_4.dll by itself; that
   plugins\vise-luau.asi, scripts\lib\      file is VISE's loader and passes the controller on.
-  plugins\contractor-helper.bin            the helper: draws the app into the phone, reads the
+  plugins\contractor-helper.dll            the helper: draws the app into the phone, reads the
                                            controller, satnav path, the pay. It is the Drug
                                            Dealer mod's plugin under the Contractor's own name,
                                            so the two mods never share a file (see below)
@@ -282,14 +298,12 @@ Everything in the "files" folder, as it is:
   scripts\lib\contractor_party.wav         the barge's music (made for the mod)
   scripts\contractor.readme.txt            how it plays, what it stands on
 
-and contractor-install.json, the list Uninstall.cmd works from. Nothing of VODKA's own is
-changed, nothing goes into the game's folder, and your saves are not touched. The installer
-stops, changing nothing, if another mod already has an xinput1_4.dll there; it keeps a VISE
-that is already there and a vise.ini of yours, and it never writes or removes the Drug Dealer
-mod's plugins\drug-inv.asi. An older VISE kept
-that way (0.3.2) cannot make people: the marks then come from the crowd, without bodyguards.
+Nothing of VODKA's own is changed, nothing goes into the game's folder, and your saves are not
+touched. The Contractor never writes or removes the Drug Dealer mod's plugins\drug-inv.asi.
+An older VISE (0.3.2) cannot make people: the marks then come from the crowd, without
+bodyguards.
 
-Only VISE's Luau host is installed, not VISE's menu, its mouse-and-keyboard plugin or its file
+"1 - VISE" is only VISE's Luau host, not VISE's menu, its mouse-and-keyboard plugin or its file
 plugin: the Contractor does not use them, and VODKA has its own controls.
 
 
@@ -308,15 +322,23 @@ CONTROLS AND OPTIONS
     These two are not on the CONTROLS page yet: they are whistle_key, whistle_pad, coin_key
     and coin_pad in CONFIG at the top of scripts\contractor_moves.luau.
   * VISE's overlay starts OFF, so the small on-screen tracker is not drawn (it has not been
-    tried on VODKA). Tracker-Overlay-On.cmd turns it on, Tracker-Overlay-Off.cmd off; close the
-    game first. The app, LOCATE TARGET and the messages say the same things without it.
+    tried on VODKA). To turn it on, close the game and set enable_overlay = true in vise.ini
+    beside vodka.exe. The app, LOCATE TARGET and the messages say the same things without it.
 
 
 UNINSTALL
 ---------
-Close the game, double-click Uninstall.cmd. It removes what Install.cmd put there and the mod's
-logs. Your progress and the ledger stay for a later install ("Uninstall.cmd purge" from a
-command prompt removes them too). If other scripts or plugins of yours need VISE, VISE stays.
+Close the game, then delete from the folder vodka.exe is in:
+  plugins\contractor-pay.asi, contractor-dress.asi, contractor-prone.asi, contractor-helper.dll
+  scripts\contractor.luau, contractor_cover.luau, contractor_moves.luau, contractor.readme.txt
+  scripts\lib\contractor_* (all of them) and scripts\lib\disguise
+  licenses\WORLDSMITH-NOTICE.md, and what the plugins write: contractor-pay.log,
+  contractor-pay.native, contractor-dress.log, contractor-prone.log
+Your progress is scripts\.data\contractor.json and what is still to be paid is
+contractor-pay.ledger: keep them for a later install, or delete them too. If nothing else of
+yours uses VISE, you can also delete what "1 - VISE" put there.
+An install made by Install.cmd in an earlier beta can be removed this way too (and its list,
+contractor-install.json).
 
 
 WHAT HAS BEEN TRIED, AND WHAT HAS NOT (13 December 2026)
@@ -399,8 +421,8 @@ ZazaTsar", say they are changed, and use their own name and logo.
     notice is files\licenses\WORLDSMITH-NOTICE.md and stays with every copy.
   * Whole looks (contractor-dress.asi): the method of putting a person's whole look on the
     player is credited to KLVS and Z-ROX and to Modmee. Modmee is not needed for this mod.
-  * contractor-helper.bin is the Drug Dealer mod's plugin, drug-inv.asi, and belongs to that
+  * contractor-helper.dll is the Drug Dealer mod's plugin, drug-inv.asi, and belongs to that
     mod; only the file's name is the Contractor's. With the Drug Dealer mod installed its own
-    drug-inv.asi is used for both mods and contractor-helper.bin is not loaded (only one copy
-    may run); without it, contractor-pay.asi loads contractor-helper.bin.
+    drug-inv.asi is used for both mods and contractor-helper.dll is not loaded (only one copy
+    may run); without it, contractor-pay.asi loads contractor-helper.dll.
   * VODKA by skuza, GPL-3.0-or-later; nothing of it is in this folder.

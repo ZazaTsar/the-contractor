@@ -1,5 +1,5 @@
 -- The Contractor app's screen (scripts\contractor.luau): its pages, drawn into the game's phone
--- by the helper plugin (plugins\contractor-helper.bin, the Drug Dealer mod's; "GFX" lines in vise.log, as
+-- by the helper plugin (plugins\contractor-helper.dll, the Drug Dealer mod's; "GFX" lines in vise.log, as
 -- drug_menu.luau draws its own). Its letters are in contractor_font.luau.
 -- After editing, save contractor.luau too so it reloads with this file.
 local M = {}

@@ -376,11 +376,11 @@ route to the contract comes back. It is gone when the contract ends.
 
 WHAT IT STANDS ON, AND WHAT IT CANNOT DO
 ----------------------------------------
-  * It needs a helper plugin, which comes with this install as plugins\contractor-helper.bin.
+  * It needs a helper plugin, which comes with this install as plugins\contractor-helper.dll.
     It is the Drug Dealer mod's plugin (drug-inv.asi) under a name of the Contractor's own, so
     that neither mod's installer ever touches the other's file. Only one copy may run: with
     the Drug Dealer mod installed, its drug-inv.asi serves both mods; without it,
-    contractor-pay.asi loads contractor-helper.bin when the game starts (contractor-pay.log
+    contractor-pay.asi loads contractor-helper.dll when the game starts (contractor-pay.log
     says which, on a line starting "helper:"). The plugin draws the app into the
     phone's own screen, the way that mod's TRAP app is drawn; it reads the controller (VISE
     sees no controller in this setup, so RB / R1 works only through it); it draws the satnav
@@ -442,7 +442,7 @@ FILES
   scripts\contractor_cover.luau        cover taken from a body (remove it to turn that off)
   scripts\contractor.readme.txt        this file
   scripts\.data\contractor.json        your progress (delete it to start over)
-  plugins\contractor-helper.bin        the helper plugin (the Drug Dealer mod's, see above)
+  plugins\contractor-helper.dll        the helper plugin (the Drug Dealer mod's, see above)
 
 VISE takes a script or library of at most 65536 bytes under an older vise.ini; contractor.luau
 is about 60100, so new things go into lib\ files or scripts of their own.

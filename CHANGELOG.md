@@ -4,6 +4,16 @@ Every release of **The Contractor by ZazaTsar**, newest first. All are early-bet
 
 ---
 
+## v2.0 beta 9.1: no installer (22 December 2026)
+
+Beta 9 packed again, with the same game.
+
+### Changed
+- **No installer.** Nothing in the zip runs by itself. It holds two folders, `1 - VISE` and `2 - The Contractor`, that you copy beside `vodka.exe` yourself. Antivirus programs took the old installer for a trojan.
+- The helper plugin is now `plugins\contractor-helper.dll` (it was `contractor-helper.bin`). Coming from beta 9 or older, delete the old `.bin`.
+
+---
+
 ## v2.0 beta 9: STORY MODE (20 December 2026)
 
 ### New

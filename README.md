@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/status-EARLY%20BETA-ff3b5c?style=for-the-badge" alt="Early beta">
   <img src="https://img.shields.io/badge/GTA%20VI-build%201.0.2.1-39ff88?style=for-the-badge" alt="GTA VI build 1.0.2.1">
   <img src="https://img.shields.io/badge/runner-VODKA-1f5c36?style=for-the-badge" alt="Runs on VODKA">
-  <img src="https://img.shields.io/badge/version-2.0%20beta%209-eafff2?style=for-the-badge" alt="Version 2.0 beta 9">
+  <img src="https://img.shields.io/badge/version-2.0%20beta%209.1-eafff2?style=for-the-badge" alt="Version 2.0 beta 9.1">
   <a href="LICENSE"><img src="https://img.shields.io/badge/open%20source-GPL--3.0-7ee8c4?style=for-the-badge" alt="Open source: GPL-3.0"></a>
 </p>
 
@@ -110,16 +110,20 @@ Each bodyguard you kill takes 5% off the pay. Climb the ranks from **UNKNOWN →
 - **GTA VI (build 1.0.2.1)** running on PC through **[VODKA](https://github.com/skuza-oss/vodka)**.
 - That's it. The script extender (VISE), its plugins and all the mod's files are **included in the download**. You don't need any other mod. If you have the Drug Dealer mod, the two install side by side: since beta 7 neither touches the other's files.
 
-## Install in one minute
+## Install in two minutes
 
 1. **Close the game.**
-2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.9.zip`** from **[Releases](../../releases)** and unzip it anywhere.
-3. Double-click **`Install.cmd`**. It finds VODKA by itself. If it can't, it asks you where `vodka.exe` is.
-4. Start the game as usual.
+2. Download **`The-Contractor-by-ZazaTsar-v2.0-beta.9.1.zip`** from **[Releases](../../releases)** and unzip it anywhere.
+3. Open the folder `vodka.exe` is in. With the AmericasLauncher it is `%LOCALAPPDATA%\AmericasLauncher\sources\vodka\target\release` (paste it into File Explorer's address bar).
+4. Copy everything **inside** `1 - VISE (skip if you already have VISE)` into it. Skip this if you already have VISE 0.5.0 or newer.
+5. Copy everything **inside** `2 - The Contractor` into it, and say yes to merging folders and replacing files.
+6. Coming from beta 9 or older, delete `plugins\contractor-helper.bin`. Start the game as usual: your progress is kept.
+
+Nothing in the zip runs by itself: there is no installer, you copy the files yourself.
 
 **In the game:** take your phone out (**Up arrow** / **D-pad up**), then tap the **cicada tile** or press **RB** (**Q** or **mouse button 5**).
 
-**To uninstall:** close the game and double-click **`Uninstall.cmd`**. Nothing of VODKA's is changed, nothing goes into the game folder, and your saves are never touched.
+**To uninstall:** close the game and delete the Contractor's files (the list is in `README.txt`). Nothing of VODKA's is changed, nothing goes into the game folder, and your saves are never touched.
 
 ## 🧪 This is an early beta
 
@@ -155,7 +159,9 @@ Open an **[issue](../../issues/new/choose)** and attach **`vise.log`**, which si
 
 **Can I play as Lucia or Jason?** Both. You can only wear clothes from someone of your character's sex.
 
-**VODKA updated and the app disappeared?** Run `Install.cmd` again. It puts back what's missing and keeps your progress.
+**VODKA updated and the app disappeared?** Copy the two folders again. Your progress is kept.
+
+**My antivirus says it's a trojan.** It's a false positive: like any script extender, the mod loads into the game and changes its memory, which is what antivirus programs notice. Every file of ours is built from the code here ([SOURCE.md](SOURCE.md) has the checksums). Please open an issue instead of reporting the mod.
 
 ## Credits & terms
 
@@ -169,7 +175,7 @@ You may share, study and change it. If you publish a changed version, it must st
 - **Bug fixes in beta 9:** sent in by **rune**. Thank you.
 - **Prone:** from **worldsmith by worldsmithh**, in **Zyder**'s prone edition (GPL-3.0-or-later). Notice: [licenses/WORLDSMITH-NOTICE.md](licenses/WORLDSMITH-NOTICE.md).
 - **Whole looks:** the method of putting a person's whole look on the player is credited to **KLVS and Z-ROX** and to **Modmee**. Modmee is not needed for this mod.
-- **contractor-helper.bin** is the Drug Dealer mod's helper plugin (`drug-inv.asi`) under another file name, and belongs to that mod's author.
+- **contractor-helper.dll** is the Drug Dealer mod's helper plugin (`drug-inv.asi`) under another file name, and belongs to that mod's author.
 - **VODKA** by skuza (GPL-3.0-or-later). None of it is bundled here.
 
 *This is a fan-made mod. It is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or IO Interactive. All trademarks belong to their owners.*

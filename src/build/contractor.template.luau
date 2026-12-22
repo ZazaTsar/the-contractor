@@ -1,7 +1,7 @@
 -- Contractor: hit contracts as an app on the game's phone (VISE Luau script, GTA VI 1.0.2.1; for VODKA).
 -- Phone out, then RB / R1 (Q or mouse button 5). How it plays: contractor.readme.txt, beside this
 -- file. Its parts are in lib\: contractor_screen (pages), _font, _files, _snipe, _crew (who it makes),
--- _rank. Needs plugins\contractor-helper.bin (the screen, the
+-- _rank. Needs plugins\contractor-helper.dll (the screen, the
 -- pad, the satnav path, the pay). The game call for random cars is never used: it faulted.
 -- Edit CONFIG below and save: the file reloads while the game runs (close the app first).
 
