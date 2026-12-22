@@ -1,6 +1,6 @@
 ## The Contractor by ZazaTsar, v2.0 beta 9.1: no installer (early beta, open source)
 
-> ⚠️ **Antivirus: it's a false positive.** Some antivirus programs (including Windows Defender and Chrome) may flag this mod. Like any script extender, it loads into the game and changes the game's memory, and that is what they notice. It's open source: every file of ours in the zip is built from the code in this repository. Reported to Microsoft as a false positive (review pending). Got a warning? Open an issue instead of reporting the mod.
+> ⚠️ **Antivirus: it's a false positive.** Some antivirus programs (including Windows Defender and Chrome) may flag this mod. Like any script extender, it loads into the game and changes the game's memory, and that is what they notice. It's open source: every file of ours in the zip is built from the code in this repository. Got a warning? Open an issue instead of reporting the mod.
 
 **This is beta 9 packed again, with the same game.** What changed is how it comes:
 - **No installer.** Nothing in the zip runs by itself: there are no `.cmd` or PowerShell files. You copy two folders yourself.
