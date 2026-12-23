@@ -1165,7 +1165,6 @@ end
 -- A surface is put on the phone and the helper plugin draws into it, asked as drug_menu.luau
 -- asks ("GFX" lines in vise.log). It keeps what was drawn: only changed bands are sent.
 local rt = { id = -1, ent = nil, was = -1, fail = 0, queue = {}, at = 1, wait = 0, live = false, painted = {}, gen = -1 }
-local VEH_PAGE = 4   -- seconds the page shows across the screen when the app is opened while not on foot (0: never)
 local DOT = string.format("%04X%04X", math.floor(65535 / 230 + 0.5), math.floor(65535 / 402 + 0.5))
 
 local function gfx(s)
@@ -1301,16 +1300,7 @@ end
 -- Otherwise the phone's own screen is given back.
 local function real_step()
 	local show = app ~= nil and rt.fail < 2 and phone.out and phone.ent ~= nil
-	if show and phone.veh then
-		-- Not on foot (driving, swimming) no phone is in your hand: the game shows the surface large and
-		-- see-through across the whole screen, and every change of the page flickers over it. Liked as
-		-- an effect, not as a constant: it shows for VEH_PAGE seconds when the app opens, then the
-		-- surface is given back and the app's list is all there is (17 Dec 2026).
-		if rt.flash ~= app then
-			rt.flash, rt.flash_end = app, clock + VEH_PAGE
-		end
-		show = clock < rt.flash_end
-	end
+	-- In a vehicle too: without the page the open app still holds the buttons, and the phone looks frozen.
 	if not show then
 		real_end()
 		return
