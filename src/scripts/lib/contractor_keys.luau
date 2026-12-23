@@ -297,6 +297,16 @@ function M.cancel()
 	cap = nil
 end
 
+-- Every tick the app is open: the phone's own X and Y (its reminders) are off, by all the names the
+-- game has for them. The app does not use them, and the phone would act behind its page.
+local GUARD = { "INPUT_FRONTEND_X", "INPUT_GAME_MENU_OPTION", "INPUT_SCRIPT_RLEFT",
+	"INPUT_FRONTEND_Y", "INPUT_GAME_MENU_EXTRA_OPTION", "INPUT_SCRIPT_RUP" }
+function M.guard()
+	for _, c in GUARD do
+		pcall(vise.native.call, "PAD::DISABLE_CONTROL_ACTION", "i32,u32,b->", 0, vise.joaat(c), false)
+	end
+end
+
 -- The game's control the app's prompt on the phone shows: the open button's, if the game has one.
 local CONTROL = { [0xC7] = "input_frontend_rb", [0xC5] = "input_frontend_x", [0xC6] = "input_frontend_y",
 	[0xCB] = "input_frontend_up", [0xCC] = "input_frontend_down", [0xCD] = "input_frontend_left",
