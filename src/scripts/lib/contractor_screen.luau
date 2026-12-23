@@ -1394,6 +1394,9 @@ function M.compose(S)
 end
 function M.step(S)
 	take(S)
+	if app ~= nil and phone.out then
+		KEYS.guard()
+	end
 	real_step()
 end
 M.stop = real_end
