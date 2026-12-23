@@ -1164,6 +1164,7 @@ end
 -- ---- Drawn into the phone's own display (the Drug Dealer mod's helper plugin) --------------
 -- A surface is put on the phone and the helper plugin draws into it, asked as drug_menu.luau
 -- asks ("GFX" lines in vise.log). It keeps what was drawn: only changed bands are sent.
+local PICTURE = require("contractor_picture")
 local rt = { id = -1, ent = nil, was = -1, fail = 0, queue = {}, at = 1, wait = 0, live = false, painted = {}, gen = -1 }
 local VEH_PAGE = 4   -- seconds the page shows across the screen when the app is opened while not on foot (0: never)
 local DOT = string.format("%04X%04X", math.floor(65535 / 230 + 0.5), math.floor(65535 / 402 + 0.5))
@@ -1366,9 +1367,17 @@ local function real_step()
 		if tick % 900 == 0 then
 			table.clear(rt.painted)   -- now and then all of it again, should a list have been lost
 		end
+		local whole = PICTURE.page(rt.id, bands, gen, GLYPH, BG)
+		if whole == true then
+			return     -- being painted: the page before it stays
+		end
 		rt.gen = gen
 		table.clear(q)
 		rt.at = 1
+		if whole ~= nil then
+			table.move(whole, 1, #whole, 1, q)
+			return
+		end
 		local all = {}
 		for i, bd in bands do
 			local items = band_items(bd)

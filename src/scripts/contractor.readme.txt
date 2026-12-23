@@ -428,6 +428,7 @@ FILES
   scripts\lib\contractor_yacht.luau    work at sea: the yacht, its decks, the party, going loud; the chases
   scripts\lib\contractor_kit.luau      what the agency gives you: the boat, the inside man, the intel
   scripts\lib\contractor_tile.luau     the app's tile on the phone's home screen
+  scripts\lib\contractor_picture.luau the app's page as one picture on the phone's screen
   scripts\lib\contractor_carlist.luau  the app's list in a vehicle, which leaves you the driving
   scripts\lib\contractor_stealth.luau  who sees what: view cones, walls, bushes
   scripts\lib\contractor_mansion.luau  the mansion: reading the house, its people, the tiger
