@@ -1,0 +1,87 @@
+O CONTRATADO — VERSÃO PT-BR (Baseado em The Contractor por ZazaTsar v2.0 beta 9.1)
+================================================================================
+
+MODIFICAÇÃO TRADUZIDA PARA PORTUGUÊS DO BRASIL (PT-BR).
+Baseado em The Contractor by ZazaTsar (© 2026 ZazaTsar), licenciado sob GNU GPL v3.0
+(veja LICENSE e ADDITIONAL-TERMS.md na pasta do projeto).
+Tradução PT-BR: Markus Corazzione.
+
+AVISO: Esta é uma versão modificada (tradução PT-BR) do mod original.
+Código original: https://github.com/ZazaTsar/the-contractor
+
+COMO ABRIR O APP NO JOGO
+------------------------
+- Pegue o celular (Seta para Cima / D-pad para Cima).
+- Toque no ícone "Contratado" (cigarra) ou pressione RB / R1 (Q ou Botão 5 do mouse).
+- Dentro do app, navegue com as setas / D-pad, confirme com Enter / A e volte com Backspace / B.
+- Em veículos, a lista muda para o modo próprio do mod para que você possa continuar dirigindo.
+
+MODOS DE TRABALHO
+-----------------
+- Modo História: cadeia de capítulos em ordem crescente, com dossiê e mensagens da Cigarra.
+- Contratos (Eliminações): dez dossiês principais em ordem; cada um libera o próximo.
+- Furtivo: ninguém pode ver você agir; polícia ou alerta anulam o contrato.
+- Sequestros e Interrogatórios: capture o alvo vivo sob mira e leve-o até o encontro.
+- Tiros Longos: suba em um local alto dentro da zona e elimine o alvo lá de cima.
+- Drive-Bys: a eliminação só conta se você estiver dentro de um veículo.
+- No Mar: festas em superiates, balsa de carros e perseguições de lancha.
+- Mansões: invada propriedades protegidas com guardas e elimine os alvos.
+
+DISFARCES E MOVIMENTAÇÃO
+------------------------
+- Pegar disfarce: derrube alguém do seu mesmo sexo (Lucia -> roupas femininas; Jason -> masculinas),
+  aproxime-se e aperte Y (prompt "PEGAR DISFARCE") ou segure B (ou LS+RS no controle).
+- Voltar à roupa própria: segure B / LS+RS sem nenhum corpo por perto.
+- Uniformes reconhecidos: polícia, segurança, obra, piloto, tripulação, bombeiro, médico,
+  militar, marinha, funcionário, guarda-costas, festa e roupa de banho.
+- Cartões de veículo: uniformes abrem veículos do mesmo serviço sem ligação direta.
+- Suspeita: superiores e colegas desconfiam se você ficar perto demais, correr, sacar arma
+  ou permanecer ao lado de corpos.
+- Esconder corpos: carregue o corpo e solte em arbustos ou na água.
+- Esconder-se em arbustos: agache/ande devagar dentro da folhagem.
+- Iscas: assobie ou jogue uma moeda para atrair guardas (configurável em contractor_moves.luau).
+- Deitar (prone): deite e rasteje mantendo a arma em punho (com contractor-prone.asi).
+
+AVALIAÇÃO E RANQUES
+-------------------
+- Assassino Silencioso (100%): sem alerta, sem polícia e sem corpos extras.
+- Profissional (80%): aviso, corpo encontrado ou guarda-costas eliminado.
+- Contratado (60%): alarme ou polícia acionada.
+- Carniceiro (35%): 3 ou mais guarda-costas eliminados.
+- Bônus extras: rápido (+5%), silencioso (+5%), sangue frio (+10%) e sequência (até +10%).
+- Pagamento: depositado diretamente no Buckme (requer contractor-pay.asi) ou em dinheiro.
+
+CONTROLES E CONFIGURAÇÕES
+-------------------------
+- Todos os botões e teclas podem ser alterados dentro do próprio app em: MAIS > CONTROLES.
+- A dica de disfarce pode ser ligada/desligada em: MAIS > DICA DISFARCE.
+- Configurações avançadas estão no bloco CONFIG no topo de scripts\contractor.luau,
+  scripts\contractor_cover.luau e scripts\contractor_moves.luau.
+
+NOTAS TÉCNICAS (PT-BR)
+----------------------
+- Os textos do app na tela do celular e da barra de disfarce passam por uma conversão
+  automática de acentos para ASCII (scripts\lib\contractor_ascii.luau), porque a fonte
+  raster do celular (contractor_font.luau) e o atlas do UI Kit não possuem todos os acentos
+  do português. Assim nenhum caractere aparece como "?".
+- Prompts flutuantes, legendas/dicas do jogo e o overlay de contrato usam UTF-8 completo
+  com acentuação correta em PT-BR.
+
+ARQUIVOS DO MOD (PARA DESINSTALAR)
+----------------------------------
+Remova apenas estes arquivos da pasta onde está o vodka.exe:
+- plugins\contractor-dress.asi
+- plugins\contractor-pay.asi
+- plugins\contractor-prone.asi
+- plugins\contractor-helper.dll
+- scripts\contractor.luau
+- scripts\contractor_cover.luau
+- scripts\contractor_moves.luau
+- scripts\contractor.readme.txt
+- scripts\lib\contractor_*.luau
+- scripts\lib\contractor_icon.png
+- scripts\lib\contractor_party.wav
+- scripts\lib\disguise\contractor_dis_*.png
+- licenses\WORLDSMITH-NOTICE.md
+
+Não remova arquivos do VISE (xinput1_4.dll, vise_core.dll, vise.ini, plugins\vise-*.asi).
