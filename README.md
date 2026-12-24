@@ -16,7 +16,8 @@
   <b><a href="../../releases">⬇ Download the beta</a></b> ·
   <a href="#install-in-one-minute">Install</a> ·
   <a href="#-this-is-an-early-beta">Beta notes</a> ·
-  <a href="../../issues/new/choose">Report a bug</a>
+  <a href="../../issues/new/choose">Report a bug</a> ·
+  <a href="translations/pt-BR/README.md">🇧🇷 Português (BR)</a>
 </p>
 
 ---
@@ -124,6 +125,14 @@ Nothing in the zip runs by itself: there is no installer, you copy the files you
 **In the game:** take your phone out (**Up arrow** / **D-pad up**), then tap the **cicada tile** or press **RB** (**Q** or **mouse button 5**).
 
 **To uninstall:** close the game and delete the Contractor's files (the list is in `README.txt`). Nothing of VODKA's is changed, nothing goes into the game folder, and your saves are never touched.
+
+## 🌐 Translations
+
+Community translations live in [`translations/`](translations). Install the base release first, then copy the translation's `scripts/` folder over your `scripts/` folder (merge and replace).
+
+| Language | Guide & install | Files |
+|---|---|---|
+| **Português (Brasil)** | [🇧🇷 Leia em Português (BR)](translations/pt-BR/README.md) | [`translations/pt-BR/scripts`](translations/pt-BR/scripts) |
 
 ## 🧪 This is an early beta
 
