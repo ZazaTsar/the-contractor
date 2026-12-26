@@ -55,6 +55,7 @@ local RANK = require("contractor_rank")
 local YACHT = require("contractor_yacht")
 local KEYS = require("contractor_keys")
 local MORE = require("contractor_more")
+local PAYOUT = require("contractor_payout")
 MORE.init(KEYS)
 KEYS.owner(CONFIG, function(t) vise.log("contractor: " .. t) end)
 local MAIN = 10
@@ -588,25 +589,7 @@ local function let_go()
 	job.target, job.crew, job.suv = nil, nil, nil
 end
 local function balances()
-	local ok, inv = pcall(N, "INVENTORY::_INVENTORY_GET_INVENTORY_ID_FROM_PED", "h->i32", player)
-	if not ok or type(inv) ~= "number" or inv == -1 or inv == 0 then
-		return nil
-	end
-	local b = { all = cash_of(player) }
-	for place in PLACES do
-		local ok2, n = pcall(N, "INVENTORY::_INVENTORY_GET_ITEM_QUANTITY_IN_PATHSET", "i32,u32,u32->i64", inv, CASH, place)
-		if ok2 and type(n) == "number" and n >= 0 then
-			b[place] = n
-		end
-	end
-	return b
-end
-local function balance_words(b)
-	local words = {}
-	for place, name in PLACES do
-		table.insert(words, name .. " " .. (b[place] ~= nil and money(b[place]) or "unreadable"))
-	end
-	return table.concat(words, ", ")
+	return PAYOUT.balances(N, player, cash_of(player), CASH, PLACES)
 end
 local SPOTS = { 0x5C0000000000, 0x4C0000000000, 0x3C0000000000, 0x2C0000000000 }
 local block = nil
@@ -656,7 +639,7 @@ local function pay_start()
 		pay_at = clock + 5
 		return
 	end
-	if save.owed <= 0 or not CONFIG.pay_with_helper or player == nil then
+	if save.owed <= 0 or not CONFIG.pay_with_helper or player == nil or PAYOUT.unclear then
 		return
 	end
 	local b = balances()
@@ -666,15 +649,19 @@ local function pay_start()
 	end
 	block = block or find_block()
 	local layout = 0
-	if block and CONFIG.pay_to_buckme then
+	if CONFIG.pay_to_buckme and PAYOUT.can() then
+		layout = 9
+	elseif block and CONFIG.pay_to_buckme then
 		local v = peek(block + 8, 4)
 		layout = (v ~= nil and buffer.readu32(v, 0) >= 8) and 4 or 3
 	end
 	paying = { before = b, amount = save.owed, stop = clock + 30, q = clock + 2, layout = layout, id = math.random(1, 999999999) }
 	local cut = math.clamp(math.floor(save.owed * CONFIG.cash_cut), 0, math.max(0, save.owed - 1))
 	paying.cut = cut
-	log("paying " .. money(save.owed) .. (layout > 0 and " into Buckme" or " in cash") .. "; before: " .. balance_words(b))
-	if layout > 0 then
+	log("paying " .. money(save.owed) .. (layout > 0 and " into Buckme" or " in cash") .. "; before: " .. PAYOUT.words(b, PLACES, money))
+	if layout == 9 then
+		PAYOUT.start(paying, hex(player), clock)
+	elseif layout > 0 then
 		vise.log(string.format("contractor_pay: %d %08x %d %d", paying.id, CONFIG.buckme_slot, layout, paying.amount - cut))
 		cash_list()
 	else
@@ -684,7 +671,19 @@ end
 local function pay_watch()
 	local p = paying
 	local got = nil
-	if p.layout > 0 then
+	if p.layout == 9 then
+		got = PAYOUT.watch(p, player and hex(player), cash_of(player), clock)
+		if got == "no" then
+			log("Buckme refused it; paying cash")
+			return cash_ask(p)
+		elseif got == "unclear" then
+			tell(PAYOUT.UNCLEAR, 12)
+			paying = nil
+			return
+		elseif got == nil then
+			return
+		end
+	elseif p.layout > 0 then
 		local r = peek(block + 12, 20)
 		if r ~= nil and buffer.readu32(r, 0) == p.id then
 			if buffer.readu32(r, 16) == 1 then

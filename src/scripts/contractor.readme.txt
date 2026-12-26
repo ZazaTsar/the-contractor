@@ -431,6 +431,7 @@ FILES
   scripts\lib\contractor_carlist.luau  the app's list in a vehicle, which leaves you the driving
   scripts\lib\contractor_stealth.luau  who sees what: view cones, walls, bushes
   scripts\lib\contractor_mansion.luau  the mansion: reading the house, its people, the tiger
+  scripts\lib\contractor_payout.luau   pay into Buckme through a newer helper plugin (0.45 or up)
   scripts\lib\contractor_routine.luau  people who keep a routine: the boss's day, the guards' beats
   scripts\contractor_moves.luau        the quiet moves: ASSASSINATE, the whistle, the coin, hiding a body
   scripts\lib\contractor_screen.luau   the app's pages and the drawing into the phone

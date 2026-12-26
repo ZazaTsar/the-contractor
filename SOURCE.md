@@ -27,6 +27,7 @@ All three are loaded by VISE from `plugins\` beside `vodka.exe`. A fourth file t
 - Takes requests from `vise.log` lines written by `contractor.luau`, and answers in a memory block it allocates at a fixed address.
 - Starts the helper plugin. If the Drug Dealer mod's own `plugins\drug-inv.asi` is there, VISE has loaded that one and it serves both mods. If not, this plugin loads `plugins\contractor-helper.dll` (the same plugin under the Contractor's own file name) and passes VISE's start-up call, `vise_plugin_init`, on to it. Only one copy ever runs, and the Contractor's installer never writes or removes `drug-inv.asi`.
 - Pays with a real game transaction through the game's own inventory routines. To run on the right thread it redirects one call inside the helper (14 bytes) to itself.
+- Is not asked when the helper is `drug-inv.asi` 0.45 or newer: `lib/contractor_payout.luau` then has the helper put the pay into Buckme (`INV K`), with no search of the game's memory.
 - Fallback: finds the Buckme cash record in the game's memory and changes its amount, then checks it worked and puts it back if not.
 - Writes `contractor-pay.log`, `contractor-pay.ledger` (payouts to restore at the next start) and `contractor-pay.native` (a crash guard) beside `vodka.exe`.
 
