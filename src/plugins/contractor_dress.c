@@ -692,8 +692,9 @@ static SHORT WINAPI keys(int vk)
     return next ? next(vk) : 0;
 }
 
-// The slot vise-luau.asi calls GetAsyncKeyState through: found by its code
-// (mov rax,[rip+X]; mov ecx,ebx; call rax; shr ax,0Fh), not by a fixed offset.
+// The slot vise-luau.asi calls GetAsyncKeyState through: found by its code, not by a fixed offset.
+// VISE up to 0.9: mov rax,[rip+X]; mov ecx,ebx; call rax; shr ax,0Fh
+// VISE 1.0:       mov rdx,[rip+X]; test cl,cl; je; mov ecx,edi; call rdx; shr ax,0Fh
 static uintptr_t key_slot(void)
 {
     HMODULE m = GetModuleHandleW(L"vise-luau.asi");
@@ -705,11 +706,17 @@ static uintptr_t key_slot(void)
     for (int i = 0; i < nt->FileHeader.NumberOfSections; i++, s++) {
         if (memcmp(s->Name, ".text", 6) != 0)
             continue;
-        uint8_t *p = b + s->VirtualAddress, *end = p + s->Misc.VirtualSize - 16;
+        uint8_t *p = b + s->VirtualAddress, *end = p + s->Misc.VirtualSize - 19;
         static const uint8_t tail[] = { 0x8B, 0xCB, 0xFF, 0xD0, 0x66, 0xC1, 0xE8, 0x0F };
-        for (; p < end; p++)
-            if (p[0] == 0x48 && p[1] == 0x8B && p[2] == 0x05 && memcmp(p + 7, tail, sizeof tail) == 0)
+        static const uint8_t tail1[] = { 0x8B, 0xCF, 0xFF, 0xD2, 0x66, 0xC1, 0xE8, 0x0F };
+        for (; p < end; p++) {
+            if (p[0] != 0x48 || p[1] != 0x8B)
+                continue;
+            if ((p[2] == 0x05 && memcmp(p + 7, tail, sizeof tail) == 0)
+                || (p[2] == 0x15 && p[7] == 0x84 && p[8] == 0xC9 && p[9] == 0x74
+                    && memcmp(p + 11, tail1, sizeof tail1) == 0))
                 return (uintptr_t)(p + 7 + *(int32_t *)(p + 3));
+        }
     }
     return 0;
 }
