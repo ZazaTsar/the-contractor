@@ -685,11 +685,9 @@ static volatile fn_keys before = NULL;
 
 static SHORT WINAPI keys(int vk)
 {
-    if (vk == MAGIC_KEY) {
-        if (game)
-            run_job();
-        return 0;
-    }
+    // The helper plugin answers this code too ("paid into Buckme"): its answer is passed on.
+    if (vk == MAGIC_KEY && game)
+        run_job();
     fn_keys next = before;
     return next ? next(vk) : 0;
 }
